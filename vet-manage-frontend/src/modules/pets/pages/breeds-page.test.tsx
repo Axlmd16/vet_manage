@@ -12,8 +12,11 @@ vi.mock('../services/breed.service', () => ({
     listBreeds: vi.fn(),
     registerBreed: vi.fn(),
     updateBreed: vi.fn(),
+<<<<<<< HEAD
     inactivateBreed: vi.fn(),
     activateBreed: vi.fn(),
+=======
+>>>>>>> a7269c0 (feat(razas): buscar, filtrar y ver el detalle de razas en el catálogo (HU-20))
     getBreed: vi.fn(),
   },
 }));
