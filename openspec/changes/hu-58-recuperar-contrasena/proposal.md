@@ -18,11 +18,16 @@ Documentación funcional de referencia:
 - Al restablecer: `mustChangePassword = false`, reinicio del contador de intentos y del bloqueo temporal, y cierre de todas las sesiones abiertas de la cuenta.
 - Auditoría en la misma transacción con dos acciones nuevas del catálogo: **"Solicitar recuperación"** (cuando el correo pertenece a una cuenta activa) y **"Restablecer contraseña"**. Nunca se guarda el token ni la contraseña.
 <<<<<<< HEAD
+<<<<<<< HEAD
 - Límite de **3 solicitudes por correo cada 15 minutos**, aprobado por el PO como nuevo criterio de aceptación (HU-58 Esc. 8, agregado en `docs/modulo-1-historial-clinico/historias-usuario/08-autenticacion-usuarios.md`).
 - Pruebas con casos positivos, negativos y de valor límite (vigencia 29:59 / 30:00, contraseña de 7 / 8 caracteres, 3.ª / 4.ª solicitud).
 =======
 - Límite de solicitudes por correo para evitar el envío masivo de correos.
 >>>>>>> be08b13 (docs(openspec): proponer el cambio de HU-58 recuperar contraseña)
+=======
+- Límite de **3 solicitudes por correo cada 15 minutos**, aprobado por el PO como nuevo criterio de aceptación (HU-58 Esc. 8, agregado en `docs/modulo-1-historial-clinico/historias-usuario/08-autenticacion-usuarios.md`).
+- Pruebas con casos positivos, negativos y de valor límite (vigencia 29:59 / 30:00, contraseña de 7 / 8 caracteres, 3.ª / 4.ª solicitud).
+>>>>>>> a03d3ae (docs(hu-58): límite de solicitudes como criterio de aceptación y casos límite)
 - Frontend: enlace «¿Olvidó su contraseña?» en `LoginPage` (reemplaza el texto de ayuda actual), página pública `/forgot-password` y página pública `/reset-password?token=…`.
 
 ## Capabilities
