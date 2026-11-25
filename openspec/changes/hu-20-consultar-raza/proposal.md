@@ -31,8 +31,13 @@ Documentación funcional de referencia:
   - Sin cambios de esquema ni de catálogo de auditoría.
 - **Frontend (`vet-manage-frontend`)**: `src/modules/pets/pages/breeds-page.tsx`, `services/breed.service.ts`, `types.ts` y sus pruebas.
 <<<<<<< HEAD
+<<<<<<< HEAD
 - **Permisos:** el Administrador no tiene acceso a las razas (matriz 2.4, ya aplicado en `development`); se fija con pruebas.
 - Pruebas con casos positivos, negativos y de valor límite.
 =======
 >>>>>>> c741737 (docs(openspec): proponer el cambio de HU-20 consultar raza)
+=======
+- **Permisos:** el Administrador no tiene acceso a las razas (matriz 2.4, ya aplicado en `development`); se fija con pruebas.
+- Pruebas con casos positivos, negativos y de valor límite.
+>>>>>>> 0b0ce81 (docs(openspec): HU-20 con casos límite y sin acceso del Administrador a razas)
 - **Fuera de alcance**: paginación (el catálogo de razas es pequeño); activar e inactivar razas (HU-19).

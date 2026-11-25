@@ -18,10 +18,14 @@
 - Paginación: el catálogo de razas es pequeño; se reconsidera si supera unos cientos de registros.
 - Activar e inactivar razas (HU-19).
 <<<<<<< HEAD
+<<<<<<< HEAD
 - Cambiar permisos: el Administrador ya no tiene permisos de razas en development (matriz 2.4); este cambio solo lo fija con pruebas.
 =======
 - Cambiar los permisos del Administrador sobre razas (ver preguntas abiertas).
 >>>>>>> c741737 (docs(openspec): proponer el cambio de HU-20 consultar raza)
+=======
+- Cambiar permisos: el Administrador ya no tiene permisos de razas en development (matriz 2.4); este cambio solo lo fija con pruebas.
+>>>>>>> 0b0ce81 (docs(openspec): HU-20 con casos límite y sin acceso del Administrador a razas)
 
 ## Decisions
 
@@ -58,7 +62,11 @@ Sin migraciones. Verificación con `make up` (API `3080`, frontend `5174`).
 ## Open Questions
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 Ninguna. El PO confirmó que el Administrador no debe tener acceso a las razas (matriz de roles, sección 2.4).
 =======
 - La matriz de roles (2.4) no da al Administrador acceso a razas, pero hoy tiene `breeds:*` (PR #21 corrigió lo mismo para especies). ¿Se corrige también para razas en esta HU o en una tarea aparte?
 >>>>>>> c741737 (docs(openspec): proponer el cambio de HU-20 consultar raza)
+=======
+Ninguna. El PO confirmó que el Administrador no debe tener acceso a las razas (matriz de roles, sección 2.4).
+>>>>>>> 0b0ce81 (docs(openspec): HU-20 con casos límite y sin acceso del Administrador a razas)
