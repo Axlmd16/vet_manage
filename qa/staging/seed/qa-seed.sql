@@ -10,7 +10,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105010001', 'Andrea', 'Administradora QA', 'qa.admin@vetmanage.test', '0991100001', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105010001'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -24,7 +24,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105010373', 'Gabriel', 'Gerente QA', 'qa.gerente@vetmanage.test', '0991100002', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105010373'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -38,7 +38,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105010746', 'Valeria', 'Veterinaria QA', 'qa.veterinario@vetmanage.test', '0991100003', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105010746'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -52,7 +52,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105011116', 'Tomás', 'Técnico QA', 'qa.tecnico@vetmanage.test', '0991100004', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105011116'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -66,7 +66,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105011488', 'Rebeca', 'Recepcionista QA', 'qa.recepcion@vetmanage.test', '0991100005', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105011488'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -80,7 +80,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105011850', 'Camilo', 'Cajero QA', 'qa.cajero@vetmanage.test', '0991100006', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105011850'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -94,7 +94,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105012221', 'Bruno', 'Bodeguero QA', 'qa.bodeguero@vetmanage.test', '0991100007', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105012221'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -108,7 +108,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105012593', 'Clara', 'Cliente QA', 'qa.cliente@vetmanage.test', '0991100008', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105012593'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -125,7 +125,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105012965', 'Jorge', 'Solís', 'qa.multirol@vetmanage.test', '0991100009', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105012965'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -144,7 +144,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105013336', 'Carlos', 'Pérez', 'qa.cperez@vetmanage.test', '0991100010', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105013336'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -158,7 +158,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105013708', 'Luis', 'Ríos', 'qa.lrios@vetmanage.test', '0991100011', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'DEACTIVATED', FALSE, NOW(), NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'DEACTIVATED', FALSE, NOW(), NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105013708'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -172,7 +172,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105014078', 'Irene', 'Inactiva QA', 'qa.inactivo@vetmanage.test', '0991100012', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'INACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'INACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105014078'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -186,7 +186,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105014441', 'Teresa', 'Temporal QA', 'qa.temporal@vetmanage.test', '0991100013', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', TRUE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', TRUE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105014441'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -200,7 +200,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105014813', 'Bernardo', 'Bloqueo QA', 'qa.bloqueo@vetmanage.test', '0991100014', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105014813'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -214,7 +214,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105015182', 'Cecilia', 'Contador QA', 'qa.contador@vetmanage.test', '0991100015', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105015182'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -228,7 +228,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105015554', 'Bianca', 'Bloqueo API QA', 'qa.bloqueo.api@vetmanage.test', '0991100016', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105015554'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -242,7 +242,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105015927', 'María', 'López', 'mlopez@vetmanage.com', '0991100017', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105015927'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -256,7 +256,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105016297', 'Diego', 'Rotación QA', 'qa.rotacion@vetmanage.test', '0991100018', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105016297'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -270,7 +270,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105021008', 'Carlos', 'Pérez Permisos QA', 'qa.carlos.permisos@vetmanage.test', '0991100019', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105021008'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -289,7 +289,7 @@ INSERT INTO persons (id, identification, first_name, last_name, email, phone, cr
 VALUES (gen_random_uuid(), '1105021057', 'Ana', 'Correo QA', 'ana@correo.com', '0991100020', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105021057'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -298,12 +298,12 @@ FROM users u JOIN persons p ON p.id = u.person_id JOIN roles r ON r.name = 'clie
 WHERE p.identification = '1105021057'
   AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
 
--- HU-61 (pendiente de integración) Esc. 1/2/7/8: cuenta activa a dar de baja.
+-- HU-61 Esc. 1/2/7/8: cuenta activa a dar de baja.
 INSERT INTO persons (id, identification, first_name, last_name, email, phone, created_at, updated_at)
 VALUES (gen_random_uuid(), '1105021016', 'Luis', 'Torres', 'qa.luis.torres@vetmanage.test', '0991100021', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105021016'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -312,12 +312,12 @@ FROM users u JOIN persons p ON p.id = u.person_id JOIN roles r ON r.name = 'vete
 WHERE p.identification = '1105021016'
   AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
 
--- HU-61 (pendiente de integración) Esc. 5: baja desde cuenta inactiva.
+-- HU-61 Esc. 5: baja desde cuenta inactiva.
 INSERT INTO persons (id, identification, first_name, last_name, email, phone, created_at, updated_at)
 VALUES (gen_random_uuid(), '1105021024', 'Luis', 'Torres Inactivo QA', 'qa.luis.torres.inactivo@vetmanage.test', '0991100022', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'INACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'INACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105021024'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -326,12 +326,12 @@ FROM users u JOIN persons p ON p.id = u.person_id JOIN roles r ON r.name = 'vete
 WHERE p.identification = '1105021024'
   AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
 
--- HU-61 (pendiente de integración) Esc. 3/6: cuenta ya dada de baja.
+-- HU-61 Esc. 3/6: cuenta ya dada de baja.
 INSERT INTO persons (id, identification, first_name, last_name, email, phone, created_at, updated_at)
 VALUES (gen_random_uuid(), '1105021032', 'Luis', 'Torres Baja QA', 'qa.luis.torres.baja@vetmanage.test', '0991100023', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'DEACTIVATED', FALSE, NOW(), 'Renuncia', NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'DEACTIVATED', FALSE, NOW(), 'Renuncia', NOW(), NOW()
 FROM persons p WHERE p.identification = '1105021032'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -340,12 +340,12 @@ FROM users u JOIN persons p ON p.id = u.person_id JOIN roles r ON r.name = 'vete
 WHERE p.identification = '1105021032'
   AND NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id);
 
--- HU-61 (pendiente de integración) Esc. 11: persona con rol Cajero y Cliente.
+-- HU-61 Esc. 11: persona con rol Cajero y Cliente.
 INSERT INTO persons (id, identification, first_name, last_name, email, phone, created_at, updated_at)
 VALUES (gen_random_uuid(), '1105021040', 'Ana', 'Ruiz Dual QA', 'qa.ana.ruiz.dual@vetmanage.test', '0991100024', NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', FALSE, NULL, NULL, NOW(), NOW()
 FROM persons p WHERE p.identification = '1105021040'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
@@ -371,7 +371,7 @@ INSERT INTO clients (id, person_id, status, created_at, updated_at)
 SELECT gen_random_uuid(), p.id, 'ACTIVE', NOW(), NOW() FROM persons p WHERE p.identification = '1105016669'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105016669'
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105016669'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
 SELECT gen_random_uuid(), u.id, r.id, NOW(), NOW()
@@ -387,7 +387,7 @@ INSERT INTO clients (id, person_id, status, created_at, updated_at)
 SELECT gen_random_uuid(), p.id, 'ACTIVE', NOW(), NOW() FROM persons p WHERE p.identification = '1105017030'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105017030'
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105017030'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
 SELECT gen_random_uuid(), u.id, r.id, NOW(), NOW()
@@ -403,7 +403,7 @@ INSERT INTO clients (id, person_id, status, created_at, updated_at)
 SELECT gen_random_uuid(), p.id, 'ACTIVE', NOW(), NOW() FROM persons p WHERE p.identification = '1105017402'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105017402'
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105017402'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
 SELECT gen_random_uuid(), u.id, r.id, NOW(), NOW()
@@ -419,7 +419,7 @@ INSERT INTO clients (id, person_id, status, created_at, updated_at)
 SELECT gen_random_uuid(), p.id, 'INACTIVE', NOW(), NOW() FROM persons p WHERE p.identification = '1105017774'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105017774'
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105017774'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
 SELECT gen_random_uuid(), u.id, r.id, NOW(), NOW()
@@ -435,7 +435,7 @@ INSERT INTO clients (id, person_id, status, created_at, updated_at)
 SELECT gen_random_uuid(), p.id, 'DEACTIVATED', NOW(), NOW() FROM persons p WHERE p.identification = '1105018145'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105018145'
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105018145'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
 SELECT gen_random_uuid(), u.id, r.id, NOW(), NOW()
@@ -451,7 +451,7 @@ INSERT INTO clients (id, person_id, status, created_at, updated_at)
 SELECT gen_random_uuid(), p.id, 'ACTIVE', NOW(), NOW() FROM persons p WHERE p.identification = '1105021073'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105021073'
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105021073'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
 SELECT gen_random_uuid(), u.id, r.id, NOW(), NOW()
@@ -467,7 +467,7 @@ INSERT INTO clients (id, person_id, status, created_at, updated_at)
 SELECT gen_random_uuid(), p.id, 'INACTIVE', NOW(), NOW() FROM persons p WHERE p.identification = '1105021065'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO users (id, person_id, password, status, must_change_password, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$4wVWgfALBUWfXcbhH5J48w==$ojo9slPs/k8P9hv40fGom6ygCZNqDKIpnaec1PmNUpm5FzA/rdITu+INbeyvxEhO7PENqGlV/8ASIvBLZWWlSw==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105021065'
+SELECT gen_random_uuid(), p.id, 'scrypt$16384$8$1$llYjImcrRlci8AxLg0GNXg==$ApTgcZXiUgM1vnlvno4BoVboPG4N0YVgNCeM+5FQHJBD96rly+AlFMv8WuaMqMyPReO7Ix/pOSTs9vLrfkkxYg==', 'ACTIVE', TRUE, NOW(), NOW() FROM persons p WHERE p.identification = '1105021065'
 ON CONFLICT (person_id) DO NOTHING;
 INSERT INTO user_roles (id, user_id, role_id, created_at, updated_at)
 SELECT gen_random_uuid(), u.id, r.id, NOW(), NOW()
