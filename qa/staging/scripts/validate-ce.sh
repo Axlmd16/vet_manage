@@ -31,37 +31,49 @@ hu_scenarios() { # hu_scenarios <archivo> <HU>
   echo "$n escenarios, $gherkin bloques Gherkin"
   [[ $n -gt 0 && $n -eq $gherkin ]]
 }
-check CE-01 "HU-51 documentada con criterios Gherkin" hu_scenarios 08-autenticacion-usuarios.md HU-51
-check CE-01 "HU-54 documentada con criterios Gherkin" hu_scenarios 08-autenticacion-usuarios.md HU-54
-check CE-01 "HU-57 documentada con criterios Gherkin" hu_scenarios 08-autenticacion-usuarios.md HU-57
-check CE-01 "HU-01 documentada con criterios Gherkin" hu_scenarios 01-clientes.md HU-01
-check CE-01 "HU-07 documentada con criterios Gherkin" hu_scenarios 02-pacientes.md HU-07
-check CE-01 "HU-13 documentada con criterios Gherkin" hu_scenarios 03-especies-razas.md HU-13
+check CE-01 "HU-53 documentada con criterios Gherkin" hu_scenarios 08-autenticacion-usuarios.md HU-53
+check CE-01 "HU-02 documentada con criterios Gherkin" hu_scenarios 01-clientes.md HU-02
+check CE-01 "HU-05 documentada con criterios Gherkin" hu_scenarios 01-clientes.md HU-05
+check CE-01 "HU-15 documentada con criterios Gherkin" hu_scenarios 03-especies-razas.md HU-15
+check CE-01 "HU-16 documentada con criterios Gherkin" hu_scenarios 03-especies-razas.md HU-16
+check CE-01 "HU-19 documentada con criterios Gherkin" hu_scenarios 03-especies-razas.md HU-19
+check CE-01 "HU-56 documentada con criterios Gherkin" hu_scenarios 08-autenticacion-usuarios.md HU-56
+check CE-01 "HU-61 documentada con criterios Gherkin" hu_scenarios 08-autenticacion-usuarios.md HU-61
 
 # ── CE-02: funcionalidad integrada (PR aprobados en development) y desplegada en Staging ──
 git -C "$ROOT" fetch -q origin development 2>/dev/null
-merged() { # merged <rama remota>
-  git -C "$ROOT" fetch -q origin "$1" 2>/dev/null
-  if git -C "$ROOT" merge-base --is-ancestor "origin/$1" origin/development; then echo "origin/$1 integrada en development"; else echo "origin/$1 NO integrada"; return 1; fi
+integrated() {
+  local branch=$1 pattern=${2:-}
+  git -C "$ROOT" fetch -q origin "$branch" 2>/dev/null
+  if git -C "$ROOT" merge-base --is-ancestor "origin/$branch" origin/development; then echo "origin/$branch integrada en development"; return 0; fi
+  if [[ -n "$pattern" ]] && git -C "$ROOT" log --oneline --grep="$pattern" origin/development | grep -q .; then echo "squash con '$pattern' integrado en development"; return 0; fi
+  echo "origin/$branch NO integrada (sin merge ni squash)"
+  return 1
 }
-check CE-02 "PR HU-51 integrado" merged feature/modulo1/HU-51-registrar-usuario
-check CE-02 "PR HU-54 integrado" merged feature/modulo1/HU-54-asignar-y-quitar-roles-usuario
-check CE-02 "PR HU-57 integrado" merged feature/modulo1/HU-57-iniciar-sesion
-check CE-02 "PR HU-01 integrado" merged feature/modulo1/HU-01-regisrar-cliente
-check CE-02 "PR HU-07 integrado" merged feature/modulo1/HU-07-registrar-paciente
-check CE-02 "PR HU-13 integrado" merged feature/modulo1/HU-13-registrar-especie
+check CE-02 "HU-53 integrada" integrated feature/modulo1/HU-53-actualizar-usuario HU-53
+check CE-02 "HU-02 integrada" integrated feature/modulo1/HU-02-actualizar-cliente
+check CE-02 "HU-05 integrada" integrated feature/modulo1/HU-05-activar-cliente
+check CE-02 "HU-15 integrada" integrated feature/modulo1/HU-15-activar-inactivar-especie
+check CE-02 "HU-16 integrada" integrated feature/modulo1/HU-16-consultar-especie
+check CE-02 "HU-19 integrada" integrated feat/hu-19-activar-inactivar-raza
+check CE-02 "HU-56 integrada" integrated feature/modulo1/HU-56-gestionar-permisos-por-rol
+check CE-02 "HU-61 integrada" integrated feature/modulo1/HU-61-dar-de-baja-usuario HU-61
 
-deployed() { # deployed <método> <ruta>: la ruta existe si responde 401 (pide sesión) y no 404
+deployed() {
   local code
   code=$(curl -s -o /dev/null -w '%{http_code}' -X "$1" -H 'content-type: application/json' -d '{}' "$API_URL$2")
   echo "$1 $2 → HTTP $code"
   [[ $code == 401 ]]
 }
-check CE-02 "Endpoint HU-51 desplegado" deployed POST /users
-check CE-02 "Endpoint HU-54 desplegado" deployed PUT /users/00000000-0000-4000-8000-000000000000/role-assignment
-check CE-02 "Endpoint HU-01 desplegado" deployed POST /clients
-check CE-02 "Endpoint HU-07 desplegado" deployed POST /pets
-check CE-02 "Endpoint HU-13 desplegado" deployed POST /pets/species
+DUMMY_ID=00000000-0000-4000-8000-000000000000
+check CE-02 "Endpoint HU-53 desplegado" deployed PATCH "/users/$DUMMY_ID"
+check CE-02 "Endpoint HU-02 desplegado" deployed PATCH "/clients/$DUMMY_ID"
+check CE-02 "Endpoint HU-05 desplegado" deployed PATCH "/clients/$DUMMY_ID/activate"
+check CE-02 "Endpoint HU-15 desplegado" deployed PATCH "/pets/species/$DUMMY_ID/status"
+check CE-02 "Endpoint HU-16 desplegado" deployed GET /pets/species
+check CE-02 "Endpoint HU-19 desplegado" deployed PATCH "/pets/breeds/$DUMMY_ID/activate"
+check CE-02 "Endpoint HU-56 desplegado" deployed GET /roles/permissions
+check CE-02 "Endpoint HU-61 desplegado" deployed PATCH "/users/$DUMMY_ID/deactivate"
 login_ok() {
   local code
   code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' \
@@ -69,7 +81,7 @@ login_ok() {
   echo "POST /auth/login (qa.admin) → HTTP $code"
   [[ $code == 200 ]]
 }
-check CE-02 "Endpoint HU-57 desplegado (login sin blockers)" login_ok
+check CE-02 "Login QA disponible (prerrequisito)" login_ok
 
 # ── CE-03: ambiente y herramientas operativas ──
 check CE-03 "API Staging lista (PostgreSQL, Redis, RabbitMQ)" curl -fsS "$API_URL/health/ready"

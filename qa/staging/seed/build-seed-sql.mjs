@@ -20,7 +20,7 @@ const hash = hashPassword(data.password);
 const lines = [];
 const out = (line = '') => lines.push(line);
 
-out('-- Datos semilla QA – Sprint 1 (VetManage, Módulo 1).');
+out('-- Datos semilla QA – Sprint 2 (VetManage, Módulo 1).');
 out('-- GENERADO por build-seed-sql.mjs desde qa-seed.data.json. No editar a mano.');
 out(`-- Contraseña común de las cuentas QA: ${data.password}`);
 out('-- Requiere: migraciones aplicadas, roles creados por la API al arrancar y el seed de la app (especies/razas).');
@@ -33,8 +33,8 @@ for (const user of data.users) {
   out(`INSERT INTO persons (id, identification, first_name, last_name, email, phone, created_at, updated_at)
 VALUES (gen_random_uuid(), ${q(user.identification)}, ${q(user.firstName)}, ${q(user.lastName)}, ${q(user.email)}, ${q(user.phone)}, NOW(), NOW())
 ON CONFLICT (identification) DO NOTHING;`);
-  out(`INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, created_at, updated_at)
-SELECT gen_random_uuid(), p.id, ${q(hash)}, '${user.status ?? 'ACTIVE'}', ${user.mustChangePassword ? 'TRUE' : 'FALSE'}, ${user.status === 'DEACTIVATED' ? 'NOW()' : 'NULL'}, NOW(), NOW()
+  out(`INSERT INTO users (id, person_id, password, status, must_change_password, deactivated_at, deactivation_reason, created_at, updated_at)
+SELECT gen_random_uuid(), p.id, ${q(hash)}, '${user.status ?? 'ACTIVE'}', ${user.mustChangePassword ? 'TRUE' : 'FALSE'}, ${user.status === 'DEACTIVATED' ? 'NOW()' : 'NULL'}, ${q(user.deactivationReason)}, NOW(), NOW()
 FROM persons p WHERE p.identification = ${q(user.identification)}
 ON CONFLICT (person_id) DO NOTHING;`);
   for (const role of user.roles) {
@@ -84,7 +84,17 @@ ON CONFLICT (name) DO NOTHING;`);
 }
 out();
 
-out('-- 4. Pacientes');
+out('-- 4. Razas adicionales');
+for (const breed of data.breeds ?? []) {
+  out(`-- ${breed.purpose}`);
+  out(`INSERT INTO breeds (id, name, description, is_active, species_id, created_at, updated_at)
+SELECT gen_random_uuid(), ${q(breed.name)}, ${q(breed.description)}, ${breed.isActive ? 'TRUE' : 'FALSE'}, s.id, NOW(), NOW()
+FROM species s WHERE s.name = ${q(breed.species)}
+ON CONFLICT (species_id, name) DO NOTHING;`);
+}
+out();
+
+out('-- 5. Pacientes');
 for (const pet of data.pets) {
   const owner = data.clients.find((client) => client.key === pet.client);
   out(`INSERT INTO patients (id, name, gender, birth_date, weight_kg, height_cm, reproductive_status, color, status, client_id, species_id, breed_id, created_at, updated_at)
@@ -100,4 +110,30 @@ out('COMMIT;');
 out();
 
 writeFileSync(join(here, 'qa-seed.sql'), lines.join('\n'), 'utf8');
-console.log(`qa-seed.sql generado: ${data.users.length} usuarios, ${data.clients.length} clientes, ${data.pets.length} pacientes.`);
+
+const overrideLines = [];
+const outOverride = (line = '') => overrideLines.push(line);
+outOverride('-- Overrides opcionales de permisos para HU-56. No se aplican en el dump dorado.');
+outOverride('BEGIN;');
+outOverride();
+for (const override of data.rolePermissionOverrides ?? []) {
+  outOverride(`-- ${override.purpose}`);
+  outOverride(`UPDATE roles SET permissions_customized = TRUE, updated_at = NOW() WHERE name = ${q(override.role)};`);
+  for (const key of override.revoke ?? []) {
+    const [module, action] = key.split(':');
+    outOverride(`DELETE FROM role_permissions rp USING roles r, permissions p
+WHERE rp.role_id = r.id AND rp.permission_id = p.id AND r.name = ${q(override.role)} AND p.module = ${q(module)} AND p.action = ${q(action)};`);
+  }
+  for (const key of override.grant ?? []) {
+    const [module, action] = key.split(':');
+    outOverride(`INSERT INTO role_permissions (role_id, permission_id, granted_at, created_at, updated_at)
+SELECT r.id, p.id, NOW(), NOW(), NOW() FROM roles r JOIN permissions p ON p.module = ${q(module)} AND p.action = ${q(action)}
+WHERE r.name = ${q(override.role)}
+ON CONFLICT (role_id, permission_id) DO NOTHING;`);
+  }
+  outOverride();
+}
+outOverride('COMMIT;');
+writeFileSync(join(here, 'qa-seed-hu56-overrides.sql'), overrideLines.join('\n'), 'utf8');
+console.log(`qa-seed.sql generado: ${data.users.length} usuarios, ${data.clients.length} clientes, ${(data.breeds ?? []).length} razas QA, ${data.pets.length} pacientes.`);
+console.log(`qa-seed-hu56-overrides.sql generado: ${(data.rolePermissionOverrides ?? []).length} perfiles de permisos.`);

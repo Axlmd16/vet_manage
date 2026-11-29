@@ -1,5 +1,5 @@
 {
-  "$comment": "Datos semilla QA del Sprint 1. Fuente única: la usan build-seed-sql.mjs (genera qa-seed.sql) y la documentación. Las cédulas cumplen el dígito verificador módulo 10.",
+  "$comment": "Datos semilla QA del Sprint 2 (HU-53, HU-02, HU-05, HU-15, HU-16, HU-19, HU-56 y datos preparatorios de HU-61). Fuente única de build-seed-sql.mjs. Las cédulas cumplen el dígito verificador módulo 10. HU-61 sigue sin integrarse en development: sus datos están listos pero no deben probarse hasta el merge.",
   "password": "QaVet2026",
   "users": [
     { "key": "admin", "identification": "1105010001", "firstName": "Andrea", "lastName": "Administradora QA", "email": "qa.admin@vetmanage.test", "phone": "0991100001", "roles": ["administrator"], "purpose": "Rol 1/8 Administrador: registra usuarios (HU-51) y asigna roles (HU-54)." },
@@ -19,17 +19,37 @@
     { "key": "counter", "identification": "1105015182", "firstName": "Cecilia", "lastName": "Contador QA", "email": "qa.contador@vetmanage.test", "phone": "0991100015", "roles": ["veterinarian"], "purpose": "HU-57 Esc. 7: reinicio del contador de intentos." },
     { "key": "lockoutApi", "identification": "1105015554", "firstName": "Bianca", "lastName": "Bloqueo API QA", "email": "qa.bloqueo.api@vetmanage.test", "phone": "0991100016", "roles": ["veterinarian"], "purpose": "HU-57 Esc. 5-6 en la suite de integración (independiente del E2E)." },
     { "key": "maria", "identification": "1105015927", "firstName": "María", "lastName": "López", "email": "mlopez@vetmanage.com", "phone": "0991100017", "roles": ["receptionist"], "purpose": "HU-51 Esc. 7: correo ya registrado." },
-    { "key": "roleTarget", "identification": "1105016297", "firstName": "Diego", "lastName": "Rotación QA", "email": "qa.rotacion@vetmanage.test", "phone": "0991100018", "roles": ["receptionist"], "purpose": "PNF-04 / R-12: quitarle el rol con sesión abierta y verificar bloqueo inmediato." }
+    { "key": "roleTarget", "identification": "1105016297", "firstName": "Diego", "lastName": "Rotación QA", "email": "qa.rotacion@vetmanage.test", "phone": "0991100018", "roles": ["receptionist"], "purpose": "PNF-04 / R-12: quitarle el rol con sesión abierta y verificar bloqueo inmediato." },
+    { "key": "carlosPermisos", "identification": "1105021008", "firstName": "Carlos", "lastName": "Pérez Permisos QA", "email": "qa.carlos.permisos@vetmanage.test", "phone": "0991100019", "roles": ["cashier", "receptionist"], "purpose": "HU-56 Esc. 3: permisos sumados de Cajero y Recepcionista." },
+    { "key": "anaCorreo", "identification": "1105021057", "firstName": "Ana", "lastName": "Correo QA", "email": "ana@correo.com", "phone": "0991100020", "roles": ["client"], "purpose": "HU-53 Esc. 3: correo ya registrado por otro usuario." },
+    { "key": "luisTorresActive", "identification": "1105021016", "firstName": "Luis", "lastName": "Torres", "email": "qa.luis.torres@vetmanage.test", "phone": "0991100021", "roles": ["veterinarian"], "purpose": "HU-61 (pendiente de integración) Esc. 1/2/7/8: cuenta activa a dar de baja." },
+    { "key": "luisTorresInactive", "identification": "1105021024", "firstName": "Luis", "lastName": "Torres Inactivo QA", "email": "qa.luis.torres.inactivo@vetmanage.test", "phone": "0991100022", "roles": ["veterinarian"], "status": "INACTIVE", "purpose": "HU-61 (pendiente de integración) Esc. 5: baja desde cuenta inactiva." },
+    { "key": "luisTorresDeactivated", "identification": "1105021032", "firstName": "Luis", "lastName": "Torres Baja QA", "email": "qa.luis.torres.baja@vetmanage.test", "phone": "0991100023", "roles": ["veterinarian"], "status": "DEACTIVATED", "deactivationReason": "Renuncia", "purpose": "HU-61 (pendiente de integración) Esc. 3/6: cuenta ya dada de baja." },
+    { "key": "anaRuizDual", "identification": "1105021040", "firstName": "Ana", "lastName": "Ruiz Dual QA", "email": "qa.ana.ruiz.dual@vetmanage.test", "phone": "0991100024", "roles": ["cashier", "client"], "client": "ACTIVE", "purpose": "HU-61 (pendiente de integración) Esc. 11: persona con rol Cajero y Cliente." }
   ],
   "clients": [
     { "key": "ana", "identification": "1105016669", "firstName": "Ana", "lastName": "Ruiz", "email": "ana.ruiz@correo.test", "phone": "0987000001", "address": "Av. Universitaria y 10 de Agosto, Loja", "status": "ACTIVE", "purpose": "HU-51 Esc. 3: ya es Cliente; HU-06 búsqueda; dueña de pacientes QA." },
     { "key": "pedro", "identification": "1105017030", "firstName": "Pedro", "lastName": "Castillo", "email": "pedro.castillo@correo.test", "phone": "0987000002", "address": "Calle Sucre 12-34, Loja", "status": "ACTIVE", "purpose": "HU-06 y HU-12: búsqueda exacta por cédula y dueño de Firulais y Luna." },
     { "key": "lucia", "identification": "1105017402", "firstName": "Lucía", "lastName": "Ordóñez", "email": "lucia.ordonez@correo.test", "phone": "0987000003", "address": null, "status": "ACTIVE", "purpose": "HU-06 búsqueda de nombre sin tilde; HU-12 búsqueda de dueña; sin dirección." },
     { "key": "rosa", "identification": "1105017774", "firstName": "Rosa", "lastName": "Jaramillo", "email": "rosa.jaramillo@correo.test", "phone": "0987000004", "address": "Barrio El Valle, Loja", "status": "INACTIVE", "purpose": "HU-07: cliente inactivo no disponible (R-08)." },
-    { "key": "hugo", "identification": "1105018145", "firstName": "Hugo", "lastName": "Vivanco", "email": "hugo.vivanco@correo.test", "phone": "0987000005", "address": "Av. Cuxibamba, Loja", "status": "DEACTIVATED", "purpose": "HU-07 Esc. 5: cliente dado de baja." }
+    { "key": "hugo", "identification": "1105018145", "firstName": "Hugo", "lastName": "Vivanco", "email": "hugo.vivanco@correo.test", "phone": "0987000005", "address": "Av. Cuxibamba, Loja", "status": "DEACTIVATED", "purpose": "HU-07 Esc. 5: cliente dado de baja." },
+    { "key": "clienteActivoQa", "identification": "1105021073", "firstName": "Cliente", "lastName": "Activo Sprint 2 QA", "email": "cliente.activo.sprint2@correo.test", "phone": "0987000006", "address": "Av. Independencia 10-20, Loja", "status": "ACTIVE", "purpose": "HU-02 Esc. 1-3: cliente activo dedicado a edición." },
+    { "key": "clienteInactivoQa", "identification": "1105021065", "firstName": "Cliente", "lastName": "Inactivo Sprint 2 QA", "email": "cliente.inactivo.sprint2@correo.test", "phone": "0987000007", "address": "Calle Bolívar 11-22, Loja", "status": "INACTIVE", "purpose": "HU-05 Esc. 1/4: cliente inactivo dedicado a activación." }
   ],
   "species": [
-    { "key": "ferret", "name": "Hurón", "description": "Especie inactiva para pruebas negativas.", "isActive": false, "purpose": "HU-07: especie inactiva no disponible; HU-17: especie no seleccionable para registrar razas." }
+    { "key": "ferret", "name": "Hurón", "description": "Especie inactiva para pruebas negativas.", "isActive": false, "purpose": "HU-07: especie inactiva no disponible; HU-17: especie no seleccionable para registrar razas." },
+    { "key": "speciesQaActiva", "name": "Especie QA Activa", "description": "Especie activa dedicada a Sprint 2.", "isActive": true, "purpose": "HU-15 Esc. 1/3/5 y HU-16 Esc. 1/3: búsqueda y cambio de estado desde activa." },
+    { "key": "speciesQaInactiva", "name": "Especie QA Inactiva", "description": "Especie inactiva dedicada a Sprint 2.", "isActive": false, "purpose": "HU-15 Esc. 2/3 y HU-16 Esc. 3: activación y detalle de especie inactiva." },
+    { "key": "speciesQaCancelacion", "name": "Especie QA Cancelación", "description": "Especie para verificar cancelación del cambio de estado.", "isActive": true, "purpose": "HU-15 Esc. 5: cancelar sin modificar isActive." }
+  ],
+  "breeds": [
+    { "key": "breedQaActiva", "name": "Raza QA Activa", "description": "Raza activa dedicada a Sprint 2.", "isActive": true, "species": "Canino", "purpose": "HU-19 Esc. 1/3/4/5: inactivar, seleccionar y cancelar desde activa." },
+    { "key": "breedQaInactiva", "name": "Raza QA Inactiva", "description": "Raza inactiva dedicada a Sprint 2.", "isActive": false, "species": "Felino", "purpose": "HU-19 Esc. 2/3/6: activar, no seleccionable y conservación de datos." },
+    { "key": "breedQaConservacion", "name": "Raza QA Conservación", "description": "Raza con datos conocidos para verificar conservación.", "isActive": true, "species": "Canino", "purpose": "HU-19 Esc. 6: conservar nombre, descripción y especie tras el cambio de estado." }
+  ],
+  "rolePermissionOverrides": [
+    { "key": "hu56SinClientsCreate", "role": "receptionist", "revoke": ["clients:create"], "grant": [], "purpose": "HU-56 Esc. 1: estado inicial del Recepcionista sin registrar clientes. No se aplica en qa-seed.sql; se ejecuta desde qa-seed-hu56-overrides.sql." },
+    { "key": "hu56ConMedicalHistory", "role": "cashier", "revoke": [], "grant": ["medical-history:read"], "purpose": "HU-56 Esc. 2: estado inicial del Cajero con ver historial clínico. No se aplica en qa-seed.sql; se ejecuta desde qa-seed-hu56-overrides.sql." }
   ],
   "pets": [
     { "key": "firulais", "name": "Firulais", "species": "Canino", "breed": "Labrador Retriever", "sex": "MALE", "birthDate": "2021-03-15", "weightKg": 28.5, "heightCm": 60, "reproductiveStatus": "STERILIZED", "color": "Dorado", "client": "pedro", "purpose": "HU-06 y HU-12: búsqueda por nombre y código (PAC-000001)." },
