@@ -36,7 +36,12 @@ export async function fillLogin(page: Page, email: string, password: string) {
 }
 
 export async function login(page: Page, email: string, password = PASSWORD) {
-  await fillLogin(page, email, password);
+  await page.context().clearCookies();
+  await page.goto('/login');
+  await expect(page.locator('#login-email')).toBeVisible();
+  await page.locator('#login-email').fill(email);
+  await page.locator('#login-password').fill(password);
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
   await expect(page).not.toHaveURL(/\/login/);
 }
 
