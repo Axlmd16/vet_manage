@@ -8,6 +8,7 @@
     "matrices": "node sprint-2/tools/build-matrices.mjs",
     "seed:sql": "node staging/seed/build-seed-sql.mjs",
     "api:newman": "newman run sprint-2/api/vetmanage-sprint2.postman_collection.json -e sprint-2/api/staging.postman_environment.json -r cli,htmlextra,junit --reporter-htmlextra-export sprint-2/reports/newman/newman-report.html --reporter-junit-export sprint-2/reports/newman/newman-junit.xml",
+    "api:evidencias": "node sprint-2/tools/api-evidence.mjs",
     "e2e:playwright": "playwright test -c sprint-2/e2e/playwright.config.ts",
     "e2e:cucumber": "cucumber-js -c sprint-2/e2e/cucumber.cjs",
     "e2e": "npm run e2e:playwright && npm run e2e:cucumber"

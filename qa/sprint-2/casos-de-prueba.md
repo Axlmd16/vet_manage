@@ -787,3 +787,391 @@
   1. Como Carlos, i... *(texto cortado en el origen)*
 - **Datos de prueba:** *(Incompleto en el texto original)*
 - **Resultado esperado:** *(Incompleto en el texto original)*
+
+### CP-249: Escenario 11 (Positivo / Negativo) - Baja de personal con rol dual Cliente (conserva acceso Cliente y revoca rol Cajero)
+
+* **ID HU:** HU-61
+* **Prioridad:** Alta
+* **Roles:** Administrador, Cajero, Cliente
+* **Precondición:** Ana Ruiz tiene asignados los roles Cajero y Cliente.
+* **Pasos de ejecución:**
+1. Administrador da de baja la cuenta de personal de `"Ana Ruiz"`.
+2. Ana inicia sesión con su cuenta y verifica acceso como Cliente (Positivo).
+3. Ana intenta acceder a endpoints/pantallas de Cajero (Negativo).
+
+
+* **Datos de prueba:**
+* Usuario: `Ana Ruiz` (Roles iniciales: `Cajero + Cliente`)
+
+
+* **Resultado esperado:** Retira únicamente el rol Cajero; Ana sigue ingresando como Cliente, pero recibe HTTP 403 ante cualquier operación de Cajero.
+
+---
+
+### CP-250: Escenario 12 (Negativo) - Denegación de baja de usuarios a todos los roles sin permiso
+
+* **ID HU:** HU-61
+* **Prioridad:** Crítica
+* **Roles:** Gerente, Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Bodeguero, Cliente
+* **Precondición:**
+1. Usuario objetivo activo `USR-19` (`'Oscar Paredes'`).
+2. Cuentas activas y tokens JWT de los 7 roles sin permiso: Gerente, Veterinario, Recepcionista, Cajero, Técnico Veterinario, Bodeguero y Cliente.
+
+
+* **Pasos de ejecución:**
+1. Iniciar sesión con cada uno de los 7 roles, verificar ausencia de acceso a `/usuarios` y navegar directamente a `/usuarios/USR-19`.
+2. Enviar petición `POST /api/usuarios/USR-19/baja` con el token JWT de cada rol y payload `{"motivo":"Intento no autorizado"}`.
+
+
+* **Datos de prueba:**
+* Usuario objetivo: `USR-19` (`'Oscar Paredes'`)
+* Roles sin permiso: `Gerente`, `Veterinario`, `Recepcionista`, `Cajero`, `Técnico Veterinario`, `Bodeguero`, `Cliente`
+* Endpoint: `POST /api/usuarios/USR-19/baja`
+
+
+* **Resultado esperado:** Para los 7 roles la UI bloquea el acceso mostrando `'No tiene permisos para realizar esta acción'` y la API responde HTTP 403 Forbidden sin cambiar el estado de `USR-19` en PostgreSQL.
+
+---
+
+### CP-251: RNF-01 / PNF-02, PNF-03 / OC-01, OC-03 (Negativo - Automatizado Jest/Supertest) - Autenticación JWT e integridad en endpoints SP02
+
+* **ID HU:** HU-02, HU-05, HU-15, HU-19, HU-53, HU-56, HU-61 (RNF-01)
+* **Prioridad:** Crítica
+* **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Gerente, Cliente, Bodeguero
+* **Precondición:**
+1. Endpoints de SP02 desplegados en Staging (`/api/usuarios/USR-05`, `/api/roles/Cajero/permisos`, `/api/clientes/CLI-001`, `/api/especies/ESP-01/estado`, `/api/razas/RAZ-01/estado`).
+2. Suite Jest + Supertest con tokens JWT válidos, expirados y con firma alterada.
+
+
+* **Pasos de ejecución:**
+1. Ejecutar suite Supertest enviando `PUT /api/clientes/CLI-001`, `PUT /api/usuarios/USR-05`, `PUT /api/roles/Cajero/permisos`, `PATCH /api/especies/ESP-01/estado` y `PATCH /api/razas/RAZ-01/estado` sin cabecera `Authorization`, con token expirado y con firma alterada.
+2. Ejecutar las mismas peticiones usando token válido de rol `'Cliente'` (sin permiso de escritura).
+3. Consultar conteo y checksums de tablas afectadas en PostgreSQL.
+
+
+* **Datos de prueba:**
+* Tokens: `Sin header`, `JWT expirado`, `JWT firma alterada`, `JWT Cliente`
+* Endpoints: `/api/clientes/CLI-001`, `/api/usuarios/USR-05`, `/api/roles/Cajero/permisos`, `/api/especies/ESP-01/estado`, `/api/razas/RAZ-01/estado`
+
+
+* **Resultado esperado:** El 100 % de peticiones sin JWT válido recibe HTTP 401 Unauthorized, el 100 % de peticiones sin rol autorizado recibe HTTP 403 Forbidden y el 0 % de registros en PostgreSQL sufre modificación.
+
+---
+
+### CP-252: RNF-02 / PNF-09 / OC-06 (Positivo / Valor límite) - Respaldos automatizados y restauración PostgreSQL (<= 30 min)
+
+* **ID HU:** HU-02, HU-05, HU-15, HU-16, HU-19, HU-53, HU-56, HU-61 (RNF-02)
+* **Prioridad:** Alta
+* **Roles:** Administrador
+* **Precondición:**
+1. Base de datos aislada de pruebas `'vetmanage_restore_test'` en Staging para no afectar el entorno compartido.
+2. Archivo de respaldo diario `'backup_vetmanage.dump'` generado por cron job `pg_dump` con conteo conocido de registros en usuarios, roles, permisos, clientes, especies y razas.
+
+
+* **Pasos de ejecución:**
+1. Verificar integridad y fecha del archivo `'backup_vetmanage.dump'` en el repositorio de backups.
+2. Eliminar y recrear la BD aislada `'vetmanage_restore_test'` simulando pérdida total.
+3. Ejecutar `'pg_restore -d vetmanage_restore_test backup_vetmanage.dump'` cronometrando duración total.
+4. Ejecutar consultas SQL de conteo e integridad referencial (FKs) sobre las 8 tablas de SP02.
+
+
+* **Datos de prueba:**
+* BD aislada: `vetmanage_restore_test`
+* Respaldo: `backup_vetmanage.dump`
+* Umbral RTO máximo: `<= 30 minutos (1800 s)`
+
+
+* **Resultado esperado:** La restauración completa finaliza en <= 30 minutos recuperando el 100 % de los registros originales (0 registros perdidos) y sin errores de claves foráneas en PostgreSQL.
+
+---
+
+### CP-253: RNF-03 / PNF-01 / OC-02 (Negativo - Automatizado Supertest/OWASP ZAP) - Confidencialidad y resistencia a accesos no autorizados (IDOR)
+
+* **ID HU:** HU-02, HU-05, HU-53, HU-56, HU-61 (RNF-03)
+* **Prioridad:** Crítica
+* **Roles:** Cajero, Bodeguero, Cliente
+* **Precondición:**
+1. Registros reales existentes en BD: clientes `CLI-001` a `CLI-010` y usuarios `USR-01` a `USR-10`.
+2. Tokens JWT de Cajero, Bodeguero y Cliente (propietario únicamente de su propio perfil `USR-18`).
+
+
+* **Pasos de ejecución:**
+1. Con token JWT de Bodeguero y Cajero, enviar `GET /api/clientes/CLI-001..CLI-010` y `GET /api/usuarios/USR-01..USR-10`.
+2. Con token JWT de Cliente (`USR-18`), intentar consultar `GET /api/usuarios/USR-05` y `PUT /api/usuarios/USR-05` (IDOR horizontal).
+3. Consultar registros en `'auditoria_eventos'` en PostgreSQL.
+
+
+* **Datos de prueba:**
+* IDs reales: `CLI-001..CLI-010`, `USR-01..USR-10`
+* Roles: `Bodeguero`, `Cajero`, `Cliente (USR-18)`
+* Endpoints: `GET/PUT /api/clientes/:id` y `/api/usuarios/:id`
+
+
+* **Resultado esperado:** El 100 % de intentos IDOR recibe HTTP 403 Forbidden sin exponer cédulas, correos ni teléfonos en el cuerpo de respuesta, y cada intento queda registrado en `'auditoria_eventos'`.
+
+---
+
+### CP-254: RNF-04 (Positivo / Seguridad) - Protección de datos personales (Cifrado TLS/HTTPS en tránsito y protección en reposo)
+
+* **ID HU:** HU-02, HU-53 (RNF-04)
+* **Prioridad:** Crítica
+* **Roles:** Administrador
+* **Precondición:**
+1. Entorno Staging con certificado TLS 1.2/1.3 activo y acceso de lectura SQL a PostgreSQL.
+2. Herramienta de inspección de red (DevTools / Wireshark).
+
+
+* **Pasos de ejecución:**
+1. Capturar tráfico de red al ejecutar `PUT /api/clientes/CLI-001` (HU-02) y `PUT /api/usuarios/USR-05` (HU-53), verificando protocolo TLS y cabeceras HSTS.
+2. Ejecutar `SELECT password_hash, cedula, correo, telefono FROM usuarios WHERE id='USR-05'` y `SELECT cedula, correo, telefono FROM clientes WHERE id='CLI-001'` directamente en PostgreSQL.
+
+
+* **Datos de prueba:**
+* Endpoints: `PUT /api/clientes/CLI-001`, `PUT /api/usuarios/USR-05`
+* Tablas BD: `usuarios`, `clientes`
+
+
+* **Resultado esperado:** El 100 % del tráfico viaja cifrado sobre TLS >= 1.2 (sin texto plano en red); en PostgreSQL `'password_hash'` está almacenado como hash bcrypt/argon2 (`$2b$...`) y las columnas PII sensibles en reposo están cifradas/protegidas conforme a la política de seguridad.
+
+---
+
+### CP-255: RNF-05 / PNF-04 / Riesgo R-12 (Muy alto - 16) (Negativo - Automatizado Jest/Supertest/Playwright) - Control de acceso basado en 7 roles y revocación en caliente
+
+* **ID HU:** HU-56, HU-61 (RNF-05)
+* **Prioridad:** Crítica
+* **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Bodeguero, Gerente
+* **Precondición:**
+1. Matriz completa de los 7 roles operativos configurada en Staging con sesiones JWT activas.
+2. Endpoints críticos de SP02: `GET/PUT /api/clientes/CLI-001`, `PATCH /api/clientes/CLI-002/activar`, `PATCH /api/especies/ESP-01/estado`, `PATCH /api/razas/RAZ-01/estado`, `GET/PUT /api/usuarios/USR-05`, `PUT /api/roles/Cajero/permisos`, `POST /api/usuarios/USR-10/baja`.
+
+
+* **Pasos de ejecución:**
+1. Ejecutar la matriz automatizada Jest/Supertest (7 roles x 9 endpoints) verificando permisos permitidos (HTTP 200) y denegados (HTTP 403).
+2. Retirar permiso `'Consultar historia clínica'` a Cajero (HU-56) con sesión abierta y ejecutar `GET /api/historias/1`.
+3. Dar de baja usuario Veterinario (HU-61) con sesión abierta y ejecutar `GET /api/pacientes`.
+
+
+* **Datos de prueba:**
+* Matriz: `7 roles operativos x 9 endpoints SP02`
+* Eventos en caliente: `revocación permiso HU-56` y `baja usuario HU-61`
+
+
+* **Resultado esperado:** El 100 % de acciones no autorizadas responde HTTP 403 Forbidden; tras revocar permiso o dar de baja en caliente la siguiente petición HTTP inmediata bloquea con HTTP 403 / HTTP 401 mostrando `'No tiene permisos para realizar esta acción'`.
+
+---
+
+### CP-256: RNF-06 / OC-03 (Positivo / Negativo / Valor límite) - Cierre automático de sesión por inactividad (límite 30 minutos)
+
+* **ID HU:** HU-53, HU-56, HU-61 (RNF-06)
+* **Prioridad:** Alta
+* **Roles:** Veterinario, Recepcionista
+* **Precondición:**
+1. Regla de seguridad RNF-06 / OC-03: tiempo máximo de inactividad de sesión = 30 minutos (1800 s).
+2. Sesión iniciada en el navegador como Veterinario (`vet@vetmanage.test`).
+
+
+* **Pasos de ejecución:**
+1. Permanecer sin interacción de UI ni peticiones API durante 29 minutos y 50 segundos (1790 s), luego navegar a `/clientes` y ejecutar `GET /api/clientes`.
+2. Permanecer sin interacción durante 30 minutos y 05 segundos (1805 s), luego intentar navegar a `/usuarios` y ejecutar `GET /api/clientes`.
+
+
+* **Datos de prueba:**
+* Tiempos límite RNF-06: `29m 50s` (activo) vs. `30m 05s` (expirado)
+
+
+* **Resultado esperado:** A los 29m 50s la sesión continúa activa y `GET /api/clientes` responde HTTP 200; al superar los 30m 05s el sistema cierra la sesión automáticamente, rechaza `GET /api/clientes` con HTTP 401 Unauthorized y redirige a `/login` con `'Su sesión ha expirado por inactividad'`.
+
+---
+
+### CP-257: RNF-07 / PNF-05 / OC-04 (Positivo / Negativo - Automatizado Cucumber.js/Supertest/SQL) - Registro de auditoría completo e inmutable
+
+* **ID HU:** HU-02, HU-05, HU-53, HU-56, HU-61 (RNF-07)
+* **Prioridad:** Crítica
+* **Roles:** Administrador, Recepcionista
+* **Precondición:**
+1. Tabla `'auditoria_eventos'` en PostgreSQL configurada con permisos solo `INSERT`/`SELECT` para el usuario de aplicación (sin `UPDATE`/`DELETE`).
+2. Ejecutadas operaciones críticas: edición cliente `CLI-001` (HU-02), activación cliente `CLI-002` (HU-05), edición usuario `USR-05` (HU-53), cambio permisos Cajero (HU-56), baja usuario `USR-10` (HU-61) y login fallido.
+
+
+* **Pasos de ejecución:**
+1. Consultar `SELECT * FROM auditoria_eventos ORDER BY fecha_hora DESC LIMIT 6` en PostgreSQL verificando columnas obligatorias.
+2. Ejecutar sentencia SQL `UPDATE auditoria_eventos SET accion='ALTERADA' WHERE id=1`.
+3. Ejecutar sentencia SQL `DELETE FROM auditoria_eventos WHERE id=1`.
+
+
+* **Datos de prueba:**
+* Tabla: `auditoria_eventos` en PostgreSQL
+* Operaciones: `UPDATE_CLIENTE`, `ACTIVATE_CLIENTE`, `UPDATE_USUARIO`, `UPDATE_PERMISOS`, `BAJA_USUARIO`, `LOGIN_FAIL`
+
+
+* **Resultado esperado:** Los 6 eventos contienen `usuario_id`, `rol`, `fecha_hora`, `accion`, `entidad_id`, `valor_anterior` y `valor_nuevo`; PostgreSQL rechaza `UPDATE` y `DELETE` con error de permisos/trigger (`'permission denied for table auditoria_eventos'`).
+
+---
+
+### CP-259: RNF-11 (Positivo / Valor límite) - Diseño responsivo y consistencia visual (React + Tailwind) en Desktop y Tablet
+
+* **ID HU:** HU-02, HU-05, HU-15, HU-16, HU-19, HU-53, HU-56, HU-61 (RNF-11)
+* **Prioridad:** Media
+* **Roles:** Administrador, Recepcionista, Veterinario
+* **Precondición:**
+1. Aplicación desplegada en Staging.
+2. Pantallas críticas de SP02: `/clientes` y `/clientes/CLI-001/editar` (HU-02, HU-05), `/catalogos/especies` (HU-15, HU-16), `/catalogos/razas` (HU-19), `/usuarios` y `/usuarios/USR-05/editar` (HU-53, HU-61) y `/roles/permisos` (HU-56).
+
+
+* **Pasos de ejecución:**
+1. Abrir las 8 rutas especificadas en resolución Desktop `1920x1080` y verificar layout.
+2. Repetir navegación en Desktop `1366x768`.
+3. Repetir navegación en Tablet `768x1024` (orientación vertical) verificando tablas, modales y botones de acción.
+
+
+* **Datos de prueba:**
+* Rutas SP02: `/clientes`, `/clientes/CLI-001/editar`, `/catalogos/especies`, `/catalogos/razas`, `/usuarios`, `/usuarios/USR-05/editar`, `/roles/permisos`
+* Resoluciones: `1920x1080`, `1366x768`, `768x1024`
+
+
+* **Resultado esperado:** En las 3 resoluciones todas las pantallas conservan alineación, legibilidad y acceso completo a botones y modales sin scroll horizontal no deseado (`document.documentElement.scrollWidth <= window.innerWidth`).
+
+---
+
+### CP-260: RNF-12 (Positivo / Negativo) - Claridad visual y textual de mensajes de validación en formularios
+
+* **ID HU:** HU-02, HU-53, HU-61 (RNF-12)
+* **Prioridad:** Media
+* **Roles:** Recepcionista, Administrador
+* **Precondición:** Formularios abiertos en Staging: `/clientes/CLI-001/editar` (HU-02), `/usuarios/USR-05/editar` (HU-53) y modal `'Dar de baja'` en `/usuarios/USR-10` (HU-61).
+* **Pasos de ejecución:**
+1. En `/clientes/CLI-001/editar`, dejar Teléfono vacío (`""`) e ingresar Correo `'cliente@'`, luego presionar `'Guardar Cambios'`.
+2. En `/usuarios/USR-05/editar`, ingresar Teléfono `'099ABC1234'` y dejar Nombre vacío (`""`), luego presionar `'Guardar'`.
+3. En modal `'Dar de baja'` de `USR-10`, dejar Motivo vacío (`""`) y presionar `'Confirmar baja'`.
+
+
+* **Datos de prueba:**
+* HU-02: Teléfono `""`, Correo `'cliente@'`
+* HU-53: Nombre `""`, Teléfono `'099ABC1234'`
+* HU-61: Motivo `""`
+
+
+* **Resultado esperado:** Cada campo erróneo se resalta con borde rojo y muestra el mensaje exacto de su HU (`'Por favor, complete todos los campos obligatorios'`, `'Formato no válido'`, `'Complete los campos obligatorios'` e `'Ingrese el motivo de la baja'`) antes de enviar al servidor.
+
+---
+
+### CP-261: RNF-13 (Positivo) - Facilidad de aprendizaje e intuición en formularios y catálogos de SP02
+
+* **ID HU:** HU-02, HU-15, HU-16, HU-19, HU-53 (RNF-13)
+* **Prioridad:** Baja
+* **Roles:** Recepcionista, Veterinario, Administrador
+* **Precondición:**
+1. Tres participantes representativos (1 Recepcionista, 1 Veterinario, 1 Administrador) sin capacitación previa ni manual de usuario.
+2. Entorno Staging con datos reales de prueba y cronómetro de evaluación de usabilidad RNF-13.
+
+
+* **Pasos de ejecución:**
+1. Solicitar al Recepcionista editar el teléfono de `CLI-001` en `/clientes/CLI-001/editar` (HU-02).
+2. Solicitar al Veterinario buscar la especie `'Canina'` (HU-16), inactivar/activar `'Exótica'` (HU-15) y activar `'Persa'` (HU-19).
+3. Solicitar al Administrador actualizar el teléfono de `USR-05` en `/usuarios/USR-05/editar` (HU-53).
+
+
+* **Datos de prueba:**
+* Roles reales: `Recepcionista` (HU-02), `Veterinario` (HU-15, HU-16, HU-19), `Administrador` (HU-53)
+* Criterio RNF-13: presencia de etiquetas, asteriscos (`*`) y placeholders
+
+
+* **Resultado esperado:** Los 3 usuarios identifican los campos obligatorios (`*`) y completan el 100 % de las 5 tareas asignadas en <= 2 minutos por tarea sin solicitar asistencia técnica ni cometer errores de navegación.
+
+---
+
+### CP-262: RNF-14 / OC-11, OC-12 (Positivo / Valor límite) - Modularidad, separación de capas y cobertura de pruebas en CI/CD
+
+* **ID HU:** HU-02, HU-15, HU-53, HU-56 (RNF-14)
+* **Prioridad:** Media
+* **Roles:** Equipo de desarrollo
+* **Precondición:**
+1. Repositorio GitHub con pipeline GitHub Actions y SonarQube activos.
+2. Umbrales definidos en OC-12: cobertura unitaria mínima bloqueante >= 70 % por módulo en Pull Request y meta global de calidad del Sprint >= 90 %.
+
+
+* **Pasos de ejecución:**
+1. Crear un Pull Request modificando un servicio de lógica de negocio en Módulo I (Clientes/Usuarios).
+2. Ejecutar el pipeline automático de pruebas unitarias (Jest) e integración por módulo.
+3. Revisar el reporte de cobertura en SonarQube y validar que las suites de otros módulos pasen sin regresión.
+
+
+* **Datos de prueba:**
+* Ejecutor: `Equipo de Desarrollo`
+* Umbral mínimo bloqueante PR (OC-12): `>= 70 %`
+* Meta global Sprint: `>= 90 %`
+
+
+* **Resultado esperado:** El pipeline CI/CD aprueba el Quality Gate con cobertura unitaria >= 70 % en el módulo modificado (cumpliendo meta global >= 90 % del sprint) y el 100 % de pruebas de integración de los demás módulos pasa en verde.
+
+---
+
+### CP-264: RNF-16 (Positivo) - Compatibilidad multi-navegador sin plugins externos
+
+* **ID HU:** HU-02, HU-05, HU-15, HU-16, HU-19, HU-53, HU-56, HU-61 (RNF-16)
+* **Prioridad:** Alta
+* **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Gerente, Cliente, Bodeguero
+* **Precondición:** Entornos de prueba definidos en RNF-16: Windows 11 (Chrome v130/v131, Firefox v132/v133, Edge v130/v131) y macOS Sequoia (Safari v17.6/v18.1) sin plugins externos instalados.
+* **Pasos de ejecución:**
+1. Ejecutar suite E2E Playwright en Chrome, Firefox y Edge (2 últimas versiones) cubriendo edición de cliente/usuario, activación, búsqueda de especies/razas, matriz de permisos y baja de usuario.
+2. Ejecutar validación funcional equivalente en Safari v17.6 y v18.1 sobre macOS.
+
+
+* **Datos de prueba:**
+* SO: `Windows 11` y `macOS Sequoia`
+* Navegadores: `Chrome (130-131)`, `Firefox (132-133)`, `Edge (130-131)`, `Safari (17.6-18.1)`
+
+
+* **Resultado esperado:** El 100 % de los flujos, modales, validaciones y tablas de las 8 HU de SP02 funcionan y renderizan sin errores de consola ni fallos de CSS en los 4 navegadores.
+
+---
+
+### CP-266: PNF-06 / OC-05 (Negativo - Plan APE7) - Tolerancia a fallos ante corte de conexión o caída del servidor durante guardado
+
+* **ID HU:** HU-02, HU-05, HU-53, HU-56, HU-61 (PNF-06)
+* **Prioridad:** Alta
+* **Roles:** Administrador, Recepcionista
+* **Precondición:**
+1. Entorno Staging con proxy de inyección de fallos (Toxiproxy / DevTools Offline) y registro `USR-05` (`'Carlos Pérez'`, teléfono `'0991111111'`) en PostgreSQL.
+2. Sesión activa como Administrador en `/usuarios/USR-05/editar`.
+
+
+* **Pasos de ejecución:**
+1. En `/usuarios/USR-05/editar`, modificar Teléfono a `'0998887777'` y Correo a `'corte@correo.com'`.
+2. Configurar Toxiproxy para cortar la conexión TCP 50 ms después de recibir `PUT /api/usuarios/USR-05` (antes del `COMMIT`).
+3. Presionar `'Guardar'`, restablecer la red y consultar la tabla `'usuarios'` y `'auditoria_eventos'` en PostgreSQL.
+
+
+* **Datos de prueba:**
+* Usuario ID: `USR-05` (Teléfono inicial: `0991111111`)
+* Fallo inyectado: `Corte de conexión TCP durante PUT /api/usuarios/USR-05`
+
+
+* **Resultado esperado:** La UI muestra `'Error de conexión con el servidor. Intente nuevamente'` y PostgreSQL garantiza atomicidad (rollback completo): `USR-05` conserva teléfono `'0991111111'` y correo original, con 0 % de datos parciales o corruptos.
+
+---
+
+### CP-267: PNF-07 / OC-05 (Negativo - Plan APE7) - Idempotencia ante doble clic o envío repetido de peticiones
+
+* **ID HU:** HU-05, HU-15, HU-19, HU-61 (PNF-07)
+* **Prioridad:** Alta
+* **Roles:** Administrador, Recepcionista, Veterinario
+* **Precondición:**
+1. Cliente `CLI-008` en estado `'Inactivo'` (HU-05), Especie `ESP-01` en estado `'Activa'` (HU-15), Raza `RAZ-02` en estado `'Inactiva'` (HU-19) y Usuario `USR-20` en estado `'Activo'` (HU-61).
+2. Tokens JWT válidos de Recepcionista, Veterinario y Administrador.
+
+
+* **Pasos de ejecución:**
+1. Disparar 2 peticiones simultáneas (<100 ms) `PATCH /api/clientes/CLI-008/activar` con token de Recepcionista.
+2. Disparar 2 peticiones simultáneas (<100 ms) `PATCH /api/especies/ESP-01/estado` con `{"estado":"Inactiva"}` con token de Veterinario.
+3. Disparar 2 peticiones simultáneas (<100 ms) `PATCH /api/razas/RAZ-02/estado` con `{"estado":"Activa"}` con token de Veterinario.
+4. Disparar 2 peticiones simultáneas (<100 ms) `POST /api/usuarios/USR-20/baja` con `{"motivo":"Renuncia"}` con token de Administrador.
+5. Consultar la tabla `'auditoria_eventos'` en PostgreSQL.
+
+
+* **Datos de prueba:**
+* Endpoints: `PATCH /api/clientes/CLI-008/activar`, `PATCH /api/especies/ESP-01/estado`, `PATCH /api/razas/RAZ-02/estado`, `POST /api/usuarios/USR-20/baja`
+* Concurrencia: `2 peticiones idénticas en <100 ms`
+
+
+* **Resultado esperado:** En cada par de peticiones idénticas, la primera se ejecuta con HTTP 200 OK y la segunda es rechazada con HTTP 409 Conflict (`'La operación ya fue procesada o el estado ya está aplicado'`), registrando exactamente 1 evento por operación en `'auditoria_eventos'`.

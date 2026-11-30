@@ -1,22 +1,37 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
+  addApiEvidenceCheck,
+  API_URL,
   api,
   applyHu56Overrides,
   auditCount,
   auditOf,
+  beginApiEvidence,
   breedId,
   clientId,
   clearLoginCache,
+  databaseSnapshot,
+  expiredJwt,
+  initApiEvidence,
+  jwtPayload,
   literal,
   loginAs,
   permissionsOf,
+  postgresCommand,
   psql,
   psqlJson,
   psqlNumber,
   restoreStaging,
   roleId,
   speciesId,
+  STAGING_DB,
+  tableChecksum,
+  tableCount,
+  tamperedJwt,
   userId,
+  writeApiEvidence,
 } from './support.qa.js';
 
 const EMAIL = {
@@ -34,6 +49,7 @@ const EMAIL = {
   luisTorresInactive: 'qa.luis.torres.inactivo@vetmanage.test',
   anaRuizDual: 'qa.ana.ruiz.dual@vetmanage.test',
   multiRole: 'qa.multirol@vetmanage.test',
+  client: 'qa.cliente@vetmanage.test',
 };
 
 const CLIENT_ACTIVE = 'cliente.activo.sprint2@correo.test';
@@ -112,9 +128,18 @@ const patientPayload = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+beforeAll(() => {
+  initApiEvidence();
+});
+
 beforeEach(() => {
   restoreStaging();
   clearLoginCache();
+  beginApiEvidence();
+});
+
+afterEach(() => {
+  writeApiEvidence(expect.getState().currentTestName ?? '');
 });
 
 afterAll(() => {
@@ -994,5 +1019,391 @@ describe('HU-61 · Dar de baja usuario', () => {
     expect(response.status).toBe(403);
     expect(response.body.message).toBe('No tiene permisos para realizar esta acción');
     expect(userRecord(userId(EMAIL.luisTorres))?.status).toBe('ACTIVE');
+  });
+});
+
+describe('SP02 · Seguridad, RNF y resiliencia', () => {
+  const roleNamesOf = (id: string) =>
+    psqlJson<string[]>(
+      `SELECT coalesce(jsonb_agg(r.name ORDER BY r.name), '[]'::jsonb)::text
+       FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${literal(id)}`,
+    ) ?? [];
+
+  it('CP-249 da de baja a una persona con rol dual y conserva únicamente el acceso Cliente', async () => {
+    const adminToken = await loginAs(EMAIL.admin);
+    const id = userId(EMAIL.anaRuizDual);
+    expect(roleNamesOf(id)).toEqual(expect.arrayContaining(['cashier', 'client']));
+
+    const response = await deactivateUser(EMAIL.anaRuizDual, adminToken);
+    expect(response.status).toBe(200);
+    expect(roleNamesOf(id)).toEqual(['client']);
+
+    const login = await api('POST', '/auth/login', { body: { email: EMAIL.anaRuizDual, password: 'QaVet2026' } });
+    expect(login.status).toBe(200);
+    const clientToken = login.body.data.accessToken as string;
+    const session = await api('GET', '/auth/me', { token: clientToken });
+    expect(session.status).toBe(200);
+    expect(session.body.data.user.roles.map((role: { name: string }) => role.name)).toEqual(['client']);
+
+    const denied = await api('GET', '/users', { token: clientToken });
+    const deniedRoles = await api('GET', '/roles/permissions', { token: clientToken });
+    expect(denied.status).toBe(403);
+    expect(deniedRoles.status).toBe(403);
+    addApiEvidenceCheck('Acceso Cliente conservado', session.status === 200);
+    addApiEvidenceCheck('Acceso Cajero revocado', denied.status === 403 && deniedRoles.status === 403);
+  });
+
+  it('CP-250 niega la baja de personal a los 7 roles sin permiso (USR-19 mapeado a luisTorresActive)', async () => {
+    const target = EMAIL.luisTorres;
+    const targetId = userId(target);
+    const before = userRecord(targetId);
+    const roles = [EMAIL.manager, EMAIL.veterinarian, EMAIL.technician, EMAIL.receptionist, EMAIL.cashier, EMAIL.warehouse, EMAIL.client];
+    const responses: number[] = [];
+    for (const email of roles) {
+      const token = await loginAs(email);
+      expect(await permissionsOf(token)).not.toContain('users:deactivate');
+      const users = await api('GET', '/users?q=1105021016', { token });
+      const detail = await api('GET', `/users/${targetId}`, { token });
+      const deactivate = await deactivateUser(target, token, 'Intento no autorizado');
+      responses.push(users.status, detail.status, deactivate.status);
+    }
+    expect(new Set(responses)).toEqual(new Set([403]));
+    expect(userRecord(targetId)).toEqual(before);
+    addApiEvidenceCheck('7 roles reciben HTTP 403', responses.every((status) => status === 403), responses);
+    addApiEvidenceCheck('Usuario objetivo sin cambios', userRecord(targetId)?.status === before?.status);
+  });
+
+  it('CP-251 rechaza JWT ausente, expirado, alterado y tokens Cliente sin modificar PostgreSQL', async () => {
+    const adminToken = await loginAs(EMAIL.admin);
+    const expired = expiredJwt(adminToken);
+    const tampered = tamperedJwt(adminToken);
+    const clientToken = await loginAs(EMAIL.client);
+    const endpoints = [
+      { method: 'PATCH', path: `/clients/${clientId(CLIENT_ACTIVE)}`, body: clientContact },
+      { method: 'PATCH', path: `/users/${userId(EMAIL.carlos)}`, body: userContact(EMAIL.carlos) },
+      { method: 'PUT', path: `/roles/${roleId('cashier')}/permissions`, body: { permissionKeys: rolePermissionKeys('cashier') } },
+      { method: 'PATCH', path: `/pets/species/${speciesId('Especie QA Activa')}/status`, body: { isActive: false } },
+      { method: 'PATCH', path: `/pets/breeds/${breedId('Raza QA Inactiva')}/inactivate` },
+    ];
+    const before = databaseSnapshot();
+    const invalidStatuses: number[] = [];
+    const clientStatuses: number[] = [];
+    for (const endpoint of endpoints) {
+      for (const token of [undefined, expired, tampered]) {
+        const response = await api(endpoint.method, endpoint.path, { token, body: endpoint.body });
+        invalidStatuses.push(response.status);
+      }
+      const response = await api(endpoint.method, endpoint.path, { token: clientToken, body: endpoint.body });
+      clientStatuses.push(response.status);
+    }
+    expect(new Set(invalidStatuses)).toEqual(new Set([401]));
+    expect(new Set(clientStatuses)).toEqual(new Set([403]));
+    expect(databaseSnapshot()).toEqual(before);
+    addApiEvidenceCheck('100% JWT inválidos reciben 401', invalidStatuses.every((status) => status === 401), invalidStatuses);
+    addApiEvidenceCheck('100% Cliente sin escritura recibe 403', clientStatuses.every((status) => status === 403), clientStatuses);
+    addApiEvidenceCheck('PostgreSQL sin modificaciones', JSON.stringify(databaseSnapshot()) === JSON.stringify(before));
+  });
+
+  it('CP-252 respalda y restaura una base aislada conservando filas y checksums', async () => {
+    const restoreDb = 'vetmanage_cp252_restore';
+    const dump = '/qa-backups/cp252-vetmanage.dump';
+    try {
+      postgresCommand('pg_dump', ['-U', 'vetmanage', '-h', '127.0.0.1', '-p', '56432', '-Fc', '-f', dump, STAGING_DB]);
+      const dumpList = postgresCommand('pg_restore', ['-l', dump]);
+      expect(dumpList).toContain('TABLE DATA public users');
+      addApiEvidenceCheck('Backup generado y legible', dumpList.includes('TABLE DATA public clients'));
+
+      postgresCommand('dropdb', ['-U', 'vetmanage', '-h', '127.0.0.1', '-p', '56432', '--if-exists', restoreDb]);
+      postgresCommand('createdb', ['-U', 'vetmanage', '-h', '127.0.0.1', '-p', '56432', restoreDb]);
+      postgresCommand('pg_restore', ['-U', 'vetmanage', '-h', '127.0.0.1', '-p', '56432', '-d', restoreDb, '--no-owner', '--no-privileges', dump]);
+
+      const tables = ['users', 'persons', 'clients', 'species', 'breeds'];
+      for (const table of tables) {
+        const sourceCount = tableCount(STAGING_DB, table);
+        const restoredCount = tableCount(restoreDb, table);
+        expect(restoredCount, `${table}: filas restauradas`).toBe(sourceCount);
+        const sourceChecksum = tableChecksum(STAGING_DB, table, ['id']);
+        const restoredChecksum = tableChecksum(restoreDb, table, ['id']);
+        expect(restoredChecksum, `${table}: checksum de ids`).toBe(sourceChecksum);
+      }
+      addApiEvidenceCheck('Restauración íntegra en BD aislada', true);
+    } finally {
+      try {
+        postgresCommand('dropdb', ['-U', 'vetmanage', '-h', '127.0.0.1', '-p', '56432', '--if-exists', restoreDb]);
+        postgresCommand('rm', ['-f', dump]);
+      } catch {
+        // La limpieza no debe ocultar el resultado del respaldo/restauración.
+      }
+    }
+  });
+
+  it('CP-253 bloquea IDOR de Bodeguero, Cajero y Cliente y audita los intentos', async () => {
+    const bodeguero = await loginAs(EMAIL.warehouse);
+    const cajero = await loginAs(EMAIL.cashier);
+    const cliente = await loginAs(EMAIL.client);
+    const clientIds = psqlJson<string[]>('SELECT jsonb_agg(id::text ORDER BY id)::text FROM (SELECT id FROM clients ORDER BY id LIMIT 10) t') ?? [];
+    const userIds = psqlJson<string[]>('SELECT jsonb_agg(id::text ORDER BY id)::text FROM (SELECT id FROM users ORDER BY id LIMIT 10) t') ?? [];
+    const before = auditCount('1=1');
+    let attempts = 0;
+    const statuses: number[] = [];
+    const piiLeaks: string[] = [];
+    for (const token of [bodeguero, cajero]) {
+      for (const id of clientIds) {
+        const response = await api('GET', `/clients/${id}`, { token });
+        attempts += 1;
+        statuses.push(response.status);
+        if (![403, 404].includes(response.status)) piiLeaks.push(JSON.stringify(response.body));
+      }
+      for (const id of userIds) {
+        const response = await api('GET', `/users/${id}`, { token });
+        attempts += 1;
+        statuses.push(response.status);
+        if (response.status !== 403) piiLeaks.push(JSON.stringify(response.body));
+      }
+    }
+    const carlosId = userId(EMAIL.carlos);
+    const clientDirect = await api('GET', `/users/${carlosId}`, { token: cliente });
+    const clientPatch = await api('PATCH', `/users/${carlosId}`, { token: cliente, body: userContact(EMAIL.carlos) });
+    statuses.push(clientDirect.status, clientPatch.status);
+    attempts += 2;
+    const auditDelta = auditCount('1=1') - before;
+
+    expect(statuses.every((status) => [403, 404].includes(status))).toBe(true);
+    expect(piiLeaks).toEqual([]);
+    expect.soft(auditDelta, 'Los intentos denegados deben quedar auditados').toBeGreaterThanOrEqual(attempts);
+    addApiEvidenceCheck('IDOR sin acceso en 42 intentos', statuses.every((status) => [403, 404].includes(status)), statuses.length);
+    addApiEvidenceCheck('Sin PII en respuestas denegadas', piiLeaks.length === 0);
+    addApiEvidenceCheck('Auditoría de intentos denegados', auditDelta >= attempts, { attempts, auditDelta });
+  });
+
+  it('CP-254 valida TLS/HSTS y cifrado de PII en reposo', async () => {
+    const health = await api('GET', '/health');
+    let hsts = '';
+    try {
+      const response = await fetch(`${API_URL}/health`);
+      hsts = response.headers.get('strict-transport-security') ?? '';
+    } catch {
+      hsts = '';
+    }
+    const pii = psqlJson<any[]>(
+      `SELECT coalesce(jsonb_agg(jsonb_build_object('email', p.email, 'phone', p.phone, 'password', u.password) ORDER BY u.id), '[]'::jsonb)::text
+       FROM users u JOIN persons p ON p.id = u.person_id`,
+    ) ?? [];
+    const plaintextPii = pii.filter((row) => typeof row.email === 'string' && row.email.includes('@')).length;
+    const hashedPasswords = pii.filter((row) => /^(scrypt\$|\$2[aby]\$|\$argon2)/.test(String(row.password))).length;
+    const storedHashes = pii.filter((row) => typeof row.password === 'string' && row.password.includes('$')).length;
+    const tlsEnabled = API_URL.startsWith('https://') && Boolean(hsts);
+
+    addApiEvidenceCheck('TLS >= 1.2 y HSTS activos', tlsEnabled, { API_URL, hsts });
+    addApiEvidenceCheck('Contraseñas almacenadas con hash', storedHashes === pii.length, { storedHashes, total: pii.length });
+    addApiEvidenceCheck('Hash seguro (bcrypt/argon2/scrypt)', hashedPasswords === pii.length, { hashedPasswords, total: pii.length });
+    addApiEvidenceCheck('PII en reposo cifrada', plaintextPii === 0, { plaintextPii, total: pii.length });
+    expect(health.status).toBe(200);
+    expect.soft(tlsEnabled).toBe(true);
+    expect.soft(storedHashes).toBe(pii.length);
+    expect.soft(hashedPasswords).toBe(pii.length);
+    expect.soft(plaintextPii).toBe(0);
+  });
+
+  it('CP-255 ejecuta la matriz 7x9 y aplica revocación en caliente', async () => {
+    const roles = [
+      EMAIL.admin,
+      EMAIL.manager,
+      EMAIL.veterinarian,
+      EMAIL.technician,
+      EMAIL.receptionist,
+      EMAIL.cashier,
+      EMAIL.warehouse,
+    ];
+    const activeClientId = clientId(CLIENT_ACTIVE);
+    const currentClient = clientRecord(activeClientId)!;
+    const clientBody = {
+      firstName: currentClient.firstName,
+      lastName: currentClient.lastName,
+      email: currentClient.email,
+      phone: currentClient.phone ?? '',
+      address: currentClient.address ?? '',
+    };
+    const cashierKeys = rolePermissionKeys('cashier');
+    const scenarios = [
+      { name: 'GET /clients', permission: 'clients:read', call: (token: string) => api('GET', `/clients?search=1105021073`, { token }) },
+      { name: 'PATCH /clients/:id', permission: 'clients:update', call: (token: string) => api('PATCH', `/clients/${activeClientId}`, { token, body: clientBody }) },
+      { name: 'PATCH /clients/:id/activate', permission: 'clients:activate', call: (token: string) => api('PATCH', `/clients/${activeClientId}/activate`, { token }) },
+      { name: 'PATCH species/:id/status', permission: 'species:change-status', call: (token: string) => api('PATCH', `/pets/species/${speciesId('Especie QA Activa')}/status`, { token, body: { isActive: true } }) },
+      { name: 'PATCH breeds/:id/inactivate', permission: 'breeds:change-status', call: (token: string) => api('PATCH', `/pets/breeds/${breedId('Raza QA Inactiva')}/inactivate`, { token }) },
+      { name: 'GET /users/:id', permission: 'users:read', call: (token: string) => api('GET', `/users/${userId(EMAIL.carlos)}`, { token }) },
+      { name: 'PATCH /users/:id', permission: 'users:update', call: (token: string) => api('PATCH', `/users/${userId(EMAIL.carlos)}`, { token, body: userContact(EMAIL.carlos) }) },
+      { name: 'PUT /roles/:id/permissions', permission: 'roles:manage-permissions', call: (token: string) => api('PUT', `/roles/${roleId('cashier')}/permissions`, { token, body: { permissionKeys: cashierKeys } }) },
+      { name: 'PATCH /users/:id/deactivate', permission: 'users:deactivate', call: (token: string) => api('PATCH', `/users/${userId(EMAIL.carlos)}/deactivate`, { token, body: { reason: '' } }) },
+    ];
+    let allowedChecks = 0;
+    let deniedChecks = 0;
+    for (const email of roles) {
+      const token = await loginAs(email);
+      const permissions = await permissionsOf(token);
+      for (const scenario of scenarios) {
+        const response = await scenario.call(token);
+        const allowed = permissions.includes(scenario.permission);
+        if (allowed) {
+          allowedChecks += 1;
+          expect.soft([200, 400, 409], `${email} · ${scenario.name} permitido`).toContain(response.status);
+        } else {
+          deniedChecks += 1;
+          expect.soft(response.status, `${email} · ${scenario.name} denegado`).toBe(403);
+        }
+      }
+    }
+    addApiEvidenceCheck('Matriz permitida evaluada', allowedChecks > 0, allowedChecks);
+    addApiEvidenceCheck('Matriz denegada evaluada', deniedChecks > 0, deniedChecks);
+
+    const adminToken = await loginAs(EMAIL.admin);
+    const receptionToken = await loginAs(EMAIL.receptionist);
+    expect((await api('GET', '/clients', { token: receptionToken })).status).toBe(200);
+    const receptionKeys = rolePermissionKeys('receptionist');
+    const revoked = await setRolePermissions('receptionist', receptionKeys.filter((key) => key !== 'clients:read'), adminToken);
+    expect(revoked.status).toBe(200);
+    const afterRevoke = await api('GET', '/clients', { token: receptionToken });
+    expect(afterRevoke.status).toBe(403);
+    addApiEvidenceCheck('Revocación de permiso en caliente', afterRevoke.status === 403);
+
+    const hotSessionUser = EMAIL.technician;
+    const hotToken = await loginAs(hotSessionUser);
+    const beforeDeactivation = await api('GET', '/pets', { token: hotToken });
+    expect([200, 403]).toContain(beforeDeactivation.status);
+    const deactivated = await deactivateUser(hotSessionUser, adminToken);
+    expect(deactivated.status).toBe(200);
+    const afterDeactivation = await api('GET', '/pets', { token: hotToken });
+    expect(afterDeactivation.status).toBe(401);
+    addApiEvidenceCheck('Baja de usuario invalida sesión en caliente', afterDeactivation.status === 401);
+  }, 120_000);
+
+  it('CP-256 comprueba el límite de inactividad de 30 minutos', async () => {
+    const token = await loginAs(EMAIL.veterinarian);
+    const payload = jwtPayload(token);
+    const accessTtl = Number(payload.exp) - Number(payload.iat);
+    const sessionTtl = psqlNumber(
+      `SELECT coalesce(max(extract(epoch FROM (expires_at - created_at))), 0)
+       FROM user_sessions WHERE user_id = ${literal(userId(EMAIL.veterinarian))}`,
+    );
+    const activityColumns = psqlNumber(
+      `SELECT count(*) FROM information_schema.columns
+       WHERE table_name = 'user_sessions' AND column_name IN ('last_activity', 'last_seen_at', 'activity_at')`,
+    );
+    addApiEvidenceCheck('JWT de acceso de 15 min (esperado 30 min de inactividad)', accessTtl === 1800, { accessTtl });
+    addApiEvidenceCheck('Sesión de 12 h (esperado 30 min de inactividad)', sessionTtl === 1800, { sessionTtl });
+    addApiEvidenceCheck('Campo de última actividad', activityColumns > 0, { activityColumns });
+    expect.soft(accessTtl).toBe(1800);
+    expect.soft(sessionTtl).toBe(1800);
+    expect.soft(activityColumns).toBeGreaterThan(0);
+  });
+
+  it('CP-257 registra auditoría completa e inmutable de operaciones críticas', async () => {
+    const adminToken = await loginAs(EMAIL.admin);
+    const receptionToken = await loginAs(EMAIL.receptionist);
+
+    await api('PATCH', `/clients/${clientId(CLIENT_ACTIVE)}`, { token: receptionToken, body: clientContact });
+    await api('PATCH', `/clients/${clientId(CLIENT_INACTIVE)}/activate`, { token: receptionToken });
+    await api('PATCH', `/users/${userId(EMAIL.carlos)}`, { token: adminToken, body: { ...userContact(EMAIL.carlos), phone: '0999999999' } });
+    const cashierKeys = rolePermissionKeys('cashier');
+    await setRolePermissions('cashier', [...new Set([...cashierKeys, 'medical-history:read'])], adminToken);
+    await deactivateUser(EMAIL.luisTorres, adminToken, 'Renuncia');
+    const failed = await api('POST', '/auth/login', { body: { email: EMAIL.carlos, password: 'ClaveIncorrecta123' } });
+    expect([401, 400]).toContain(failed.status);
+
+    const events = psqlJson<any[]>(
+      `SELECT coalesce(jsonb_agg(jsonb_build_object(
+        'id', id, 'userId', user_id, 'role', role, 'occurredAt', occurred_at, 'action', action,
+        'module', module, 'entityId', affected_record, 'previousValue', previous_value, 'newValue', new_value
+      ) ORDER BY occurred_at DESC), '[]'::jsonb)::text
+       FROM (SELECT * FROM audit_logs ORDER BY occurred_at DESC LIMIT 6) t`,
+    ) ?? [];
+    const loginFailAudited = auditCount("action ILIKE '%login%' OR module ILIKE '%sesi%' OR action ILIKE '%sesión%'");
+    const required = ['userId', 'role', 'occurredAt', 'action', 'module', 'entityId'];
+    const complete = events.every((event) => required.every((key) => event[key] !== null && event[key] !== undefined && event[key] !== ''));
+    const firstId = events[0]?.id ? literal(events[0].id) : 'NULL::uuid';
+    let updateRejected = false;
+    let deleteRejected = false;
+    try { psql(`UPDATE audit_logs SET action = 'ALTERADA' WHERE id = ${firstId}`); } catch { updateRejected = true; }
+    try { psql(`DELETE FROM audit_logs WHERE id = ${firstId}`); } catch { deleteRejected = true; }
+
+    addApiEvidenceCheck('6 eventos de auditoría consultables', events.length === 6, { events: events.length });
+    addApiEvidenceCheck('Columnas obligatorias completas', complete);
+    addApiEvidenceCheck('Login fallido auditado', loginFailAudited > 0, { loginFailAudited });
+    addApiEvidenceCheck('UPDATE de auditoría rechazado', updateRejected);
+    addApiEvidenceCheck('DELETE de auditoría rechazado', deleteRejected);
+    expect.soft(events.length).toBe(6);
+    expect.soft(complete).toBe(true);
+    expect.soft(loginFailAudited).toBeGreaterThan(0);
+    expect(updateRejected).toBe(true);
+    expect(deleteRejected).toBe(true);
+  });
+
+  it('CP-262 verifica pipeline CI, Quality Gate y cobertura >= 70%', async () => {
+    const root = resolve(process.cwd(), '..');
+    const ciPath = resolve(root, '.github/workflows/ci.yml');
+    const sonarPath = resolve(root, 'sonar-project.properties');
+    const coveragePath = resolve(root, 'qa/sprint-2/reports/coverage/coverage-summary.json');
+    const ci = existsSync(ciPath) ? readFileSync(ciPath, 'utf8') : '';
+    let linesPct = 0;
+    try {
+      linesPct = JSON.parse(readFileSync(coveragePath, 'utf8')).total.lines.pct as number;
+    } catch {
+      linesPct = 0;
+    }
+    const hasPipeline = ci.includes('test:cov') && ci.includes('build');
+    const hasSonar = existsSync(sonarPath);
+    addApiEvidenceCheck('Pipeline con unitarias y build', hasPipeline, { ciPath });
+    addApiEvidenceCheck('SonarQube configurado', hasSonar, { sonarPath });
+    addApiEvidenceCheck('Cobertura de líneas >= 70%', linesPct >= 70, { linesPct });
+    expect.soft(hasPipeline).toBe(true);
+    expect.soft(hasSonar).toBe(true);
+    expect.soft(linesPct).toBeGreaterThanOrEqual(70);
+  });
+
+  it('CP-267 exige idempotencia ante dos peticiones concurrentes idénticas', async () => {
+    const receptionToken = await loginAs(EMAIL.receptionist);
+    const vetToken = await loginAs(EMAIL.veterinarian);
+    const adminToken = await loginAs(EMAIL.admin);
+    const inactiveClientId = clientId(CLIENT_INACTIVE);
+    const activeSpeciesId = speciesId('Especie QA Activa');
+    const inactiveBreedId = breedId('Raza QA Inactiva');
+    const targetUserId = userId(EMAIL.luisTorres);
+    const pairs = [
+      {
+        name: 'activar cliente',
+        where: "module = 'Clientes' AND action = 'Activar'",
+        before: clientRecord(inactiveClientId)?.status,
+        calls: () => [api('PATCH', `/clients/${inactiveClientId}/activate`, { token: receptionToken }), api('PATCH', `/clients/${inactiveClientId}/activate`, { token: receptionToken })],
+      },
+      {
+        name: 'inactivar especie',
+        where: "module = 'Especies' AND action = 'Inactivar'",
+        before: speciesRecord(activeSpeciesId)?.isActive,
+        calls: () => [api('PATCH', `/pets/species/${activeSpeciesId}/status`, { token: vetToken, body: { isActive: false } }), api('PATCH', `/pets/species/${activeSpeciesId}/status`, { token: vetToken, body: { isActive: false } })],
+      },
+      {
+        name: 'activar raza',
+        where: "module = 'Razas' AND action = 'Activar'",
+        before: breedRecord(inactiveBreedId)?.isActive,
+        calls: () => [api('PATCH', `/pets/breeds/${inactiveBreedId}/activate`, { token: vetToken }), api('PATCH', `/pets/breeds/${inactiveBreedId}/activate`, { token: vetToken })],
+      },
+      {
+        name: 'dar de baja usuario',
+        where: "module = 'Usuarios' AND action = 'Dar de baja'",
+        before: userRecord(targetUserId)?.status,
+        calls: () => [deactivateUser(EMAIL.luisTorres, adminToken, 'Renuncia'), deactivateUser(EMAIL.luisTorres, adminToken, 'Renuncia')],
+      },
+    ];
+
+    for (const pair of pairs) {
+      const auditBefore = auditCount(pair.where);
+      const [first, second] = await Promise.all(pair.calls());
+      const statuses = [first.status, second.status].sort((a, b) => a - b);
+      const auditDelta = auditCount(pair.where) - auditBefore;
+      addApiEvidenceCheck(`${pair.name}: HTTP 200 + 409`, statuses[0] === 200 && statuses[1] === 409, statuses);
+      addApiEvidenceCheck(`${pair.name}: exactamente 1 evento`, auditDelta === 1, { auditDelta, before: pair.before });
+      expect.soft(statuses, `${pair.name} debería ser 200 + 409`).toEqual([200, 409]);
+      expect.soft(auditDelta, `${pair.name} debería auditar una sola vez`).toBe(1);
+    }
   });
 });

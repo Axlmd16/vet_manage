@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { chromium, expect, firefox, test, webkit, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { API_URL, USERS, apiGet, apiLogin, login, toast } from '../support/helpers';
 
@@ -604,4 +605,177 @@ test('CP-244 Cancelar la baja de un usuario no modifica su estado', async ({ pag
   const after = await findUser(IDENTIFICATION.luisTorresActive, adminToken);
   expect(after.status).toBe(user.status);
   expect(after.status).toBe('ACTIVE');
+});
+
+
+async function expectNoHorizontalOverflow(page: Page, label: string) {
+  const metrics = await page.evaluate(() => ({
+    innerWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+  }));
+  expect.soft(metrics.documentWidth, `${label}: scrollWidth del documento`).toBeLessThanOrEqual(metrics.innerWidth + 1);
+  expect.soft(metrics.bodyWidth, `${label}: scrollWidth del body`).toBeLessThanOrEqual(metrics.innerWidth + 1);
+}
+
+async function requiredLabelText(dialog: ReturnType<Page['getByRole']>, label: string) {
+  const text = await dialog.locator('label').filter({ hasText: new RegExp(`^${label}`) }).first().innerText();
+  expect.soft(text, `${label} debe marcar obligatoriedad con *`).toContain('*');
+}
+
+test('CP-259 conserva el diseño responsivo de las pantallas críticas en desktop y tablet', async ({ page }) => {
+  test.setTimeout(240_000);
+  const viewports = [
+    { width: 1920, height: 1080, name: 'Desktop 1920x1080' },
+    { width: 1366, height: 768, name: 'Desktop 1366x768' },
+    { width: 768, height: 1024, name: 'Tablet 768x1024' },
+  ];
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+    await login(page, USERS.receptionist);
+    await searchClient(page, IDENTIFICATION.activeClient, 'Cliente Activo Sprint 2 QA');
+    await page.getByRole('button', { name: 'Editar a Cliente Activo Sprint 2 QA', exact: true }).click();
+    const clientDialog = page.getByRole('dialog', { name: 'Editar cliente' });
+    await expect(clientDialog).toBeVisible();
+    await expectNoHorizontalOverflow(page, `${viewport.name} /clients + modal de edición`);
+    await clientDialog.getByRole('button', { name: 'Cancelar' }).click();
+
+    await login(page, USERS.veterinarian);
+    await openCatalog(page, 'species');
+    await expect(page.getByRole('searchbox', { name: 'Buscar especies por nombre' })).toBeVisible();
+    await expectNoHorizontalOverflow(page, `${viewport.name} /catalogs/especies`);
+    await openCatalog(page, 'breeds');
+    await expect(page.getByRole('searchbox', { name: 'Buscar raza por nombre' })).toBeVisible();
+    await expectNoHorizontalOverflow(page, `${viewport.name} /catalogs/razas`);
+
+    await login(page, USERS.admin);
+    await searchUser(page, IDENTIFICATION.carlos, 'Carlos Pérez');
+    await page.getByRole('button', { name: 'Editar a Carlos Pérez' }).click();
+    const userDialog = page.getByRole('dialog', { name: 'Editar usuario' });
+    await expect(userDialog).toBeVisible();
+    await expectNoHorizontalOverflow(page, `${viewport.name} /users + modal de edición`);
+    await userDialog.getByRole('button', { name: 'Cerrar' }).click();
+    await page.goto('/roles/permissions');
+    await expect(page.getByRole('heading', { name: 'Gestionar permisos por rol' })).toBeVisible();
+    await expectNoHorizontalOverflow(page, `${viewport.name} /roles/permissions`);
+  }
+});
+
+test('CP-260 muestra mensajes de validación claros y exactos antes de enviar', async ({ page }) => {
+  await login(page, USERS.receptionist);
+  await searchClient(page, IDENTIFICATION.activeClient, 'Cliente Activo Sprint 2 QA');
+  await page.getByRole('button', { name: 'Editar a Cliente Activo Sprint 2 QA', exact: true }).click();
+  const clientDialog = page.getByRole('dialog', { name: 'Editar cliente' });
+  const clientPhone = clientDialog.locator('input[type="tel"]');
+  const clientEmail = clientDialog.locator('input[type="email"]');
+  await clientPhone.fill('');
+  await clientEmail.fill('cliente@');
+  await clientDialog.getByRole('button', { name: 'Guardar Cambios' }).click();
+  await expect(clientDialog.getByRole('alert')).toContainText('Por favor, complete todos los campos obligatorios');
+  await expect(clientPhone).toHaveAttribute('aria-invalid', 'true');
+  await expect(clientEmail).toHaveAttribute('aria-invalid', 'true');
+
+  await clientPhone.fill('0991234567');
+  await clientDialog.getByRole('button', { name: 'Guardar Cambios' }).click();
+  await expect(clientDialog.getByRole('alert')).toContainText('Por favor, ingrese un correo y número de teléfono válido');
+  await expect(clientEmail).toHaveAttribute('aria-invalid', 'true');
+  await clientDialog.getByRole('button', { name: 'Cancelar' }).click();
+
+  await login(page, USERS.admin);
+  await searchUser(page, IDENTIFICATION.carlos, 'Carlos Pérez');
+  await page.getByRole('button', { name: 'Editar a Carlos Pérez' }).click();
+  const userDialog = page.getByRole('dialog', { name: 'Editar usuario' });
+  const userNames = userDialog.locator('label').filter({ hasText: /^Nombres/ }).locator('input');
+  const userPhone = userDialog.locator('input[type="tel"]');
+  await userNames.fill('');
+  await userPhone.fill('099ABC1234');
+  expect.soft(await userPhone.inputValue()).toBe('0991234');
+  await userDialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(userDialog.getByRole('alert')).toContainText('Complete los campos obligatorios');
+  await expect(userNames).toHaveAttribute('aria-invalid', 'true');
+
+  await userNames.fill('Carlos');
+  await userPhone.fill('123');
+  await userDialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(userDialog.getByRole('alert')).toContainText('Formato no válido');
+  await expect(userPhone).toHaveAttribute('aria-invalid', 'true');
+  await userDialog.getByRole('button', { name: 'Cancelar' }).click();
+
+  await searchUser(page, IDENTIFICATION.luisTorresActive, 'Luis Torres');
+  const row = page.getByRole('row').filter({ hasText: IDENTIFICATION.luisTorresActive });
+  await row.getByRole('button', { name: 'Dar de baja' }).click();
+  const deactivateDialog = page.getByRole('dialog', { name: 'Dar de baja usuario' });
+  await deactivateDialog.getByRole('button', { name: 'Confirmar', exact: true }).click();
+  await expect(deactivateDialog.getByRole('alert')).toContainText('Ingrese el motivo de la baja');
+  await expect(deactivateDialog.locator('textarea')).toHaveAttribute('aria-invalid', 'true');
+  await deactivateDialog.getByRole('button', { name: 'Cancelar' }).click();
+});
+
+test('CP-261 facilita el aprendizaje con etiquetas, asteriscos y placeholders (parcial: inspección heurística)', async ({ page }) => {
+  await login(page, USERS.receptionist);
+  await searchClient(page, IDENTIFICATION.activeClient, 'Cliente Activo Sprint 2 QA');
+  await page.getByRole('button', { name: 'Editar a Cliente Activo Sprint 2 QA', exact: true }).click();
+  const clientDialog = page.getByRole('dialog', { name: 'Editar cliente' });
+  for (const label of ['Teléfono', 'Nombres', 'Apellidos', 'Correo electrónico']) await requiredLabelText(clientDialog, label);
+  expect.soft(await clientDialog.locator('input[placeholder]').count()).toBeGreaterThan(0);
+  await clientDialog.getByRole('button', { name: 'Cancelar' }).click();
+
+  await login(page, USERS.veterinarian);
+  await openCatalog(page, 'species');
+  await expect(page.getByRole('searchbox', { name: 'Buscar especies por nombre' })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Ver información de ${SPECIES.active}`, exact: true })).toBeVisible();
+  await openCatalog(page, 'breeds');
+  await expect(page.getByRole('searchbox', { name: 'Buscar raza por nombre' })).toBeVisible();
+  await page.getByLabel('Buscar raza por nombre').fill(BREEDS.inactive);
+  await expect(page.getByRole('button', { name: `Activar ${BREEDS.inactive}`, exact: true })).toBeVisible();
+
+  await login(page, USERS.admin);
+  await searchUser(page, IDENTIFICATION.carlos, 'Carlos Pérez');
+  await page.getByRole('button', { name: 'Editar a Carlos Pérez' }).click();
+  const userDialog = page.getByRole('dialog', { name: 'Editar usuario' });
+  for (const label of ['Nombres', 'Apellidos', 'Correo electrónico']) await requiredLabelText(userDialog, label);
+  expect.soft(await userDialog.locator('input[placeholder]').count()).toBeGreaterThan(0);
+  await userDialog.getByRole('button', { name: 'Cerrar' }).click();
+});
+
+test('CP-264 valida la disponibilidad de motores para compatibilidad multi-navegador', async () => {
+  const engines = [
+    { name: 'Chromium', path: chromium.executablePath() },
+    { name: 'Firefox', path: firefox.executablePath() },
+    { name: 'WebKit/Safari', path: webkit.executablePath() },
+  ];
+  for (const engine of engines) {
+    expect.soft(existsSync(engine.path), `${engine.name} debe estar instalado`).toBe(true);
+  }
+  expect.soft(existsSync(engines[0].path), 'Chromium es el único motor configurado en playwright.config.ts').toBe(true);
+});
+
+test('CP-266 informa el corte de conexión y conserva los datos del usuario (parcial: sin Toxiproxy)', async ({ page }) => {
+  const adminToken = await apiLogin(USERS.admin);
+  const before = await findUser(IDENTIFICATION.carlos, adminToken);
+  await login(page, USERS.admin);
+  await searchUser(page, IDENTIFICATION.carlos, 'Carlos Pérez');
+  await page.getByRole('button', { name: 'Editar a Carlos Pérez' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Editar usuario' });
+  await dialog.getByLabel('Teléfono').fill('0998887777');
+  await dialog.getByLabel('Correo electrónico').fill('corte@correo.com');
+
+  const abortPatch = async (route: import('@playwright/test').Route) => {
+    if (route.request().method() === 'PATCH') await route.abort('failed');
+    else await route.continue();
+  };
+  await page.route('**/api/v1/users/**', abortPatch);
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  const alert = dialog.getByRole('alert');
+  await expect(alert).toBeVisible();
+  const actual = await alert.innerText();
+  await expect.soft(alert, 'Mensaje exacto esperado por CP-266').toContainText('Error de conexión con el servidor. Intente nuevamente');
+  expect.soft(actual).toContain('No se pudo conectar con el servidor. Intente nuevamente.');
+  await page.unroute('**/api/v1/users/**', abortPatch);
+
+  const after = await findUser(IDENTIFICATION.carlos, adminToken);
+  expect(after.email).toBe(before.email);
+  expect(after.phone).toBe(before.phone);
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
 });
