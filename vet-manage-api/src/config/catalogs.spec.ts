@@ -79,6 +79,15 @@ describe('Catálogos de permisos y roles', () => {
     expect(keysOf('warehouse_keeper').has('inventory:configure-vat')).toBe(false);
   });
 
+  it('solo asigna la configuración inicial de promociones al Gerente y Superadministrador', () => {
+    expect(PERMISSIONS.some((permission) => permission.key === 'inventory:configure-promotions')).toBe(true);
+    expect(keysOf('manager').has('inventory:configure-promotions')).toBe(true);
+    expect(keysOf('superadmin').has('inventory:configure-promotions')).toBe(true);
+    for (const role of ['administrator', 'warehouse_keeper', 'cashier', 'veterinarian']) {
+      expect(keysOf(role).has('inventory:configure-promotions'), role).toBe(false);
+    }
+  });
+
   it('el Recepcionista no puede dar de baja clientes ni pacientes', () => {
     const receptionist = keysOf('receptionist');
 

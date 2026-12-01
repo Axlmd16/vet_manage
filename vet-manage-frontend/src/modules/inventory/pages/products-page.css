@@ -22,6 +22,79 @@
   gap: 7px;
 }
 
+.product-code-link {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.product-code-link:focus-visible {
+  outline: 2px solid #416fe7;
+  outline-offset: 3px;
+}
+
+.product-lots-row > td {
+  padding: 0 !important;
+  border-bottom: 1px solid #eef1f4;
+  background: #f8faff;
+}
+
+.product-lots-panel {
+  padding: 18px 22px;
+}
+
+.product-lots-panel__heading,
+.product-lot-item,
+.product-lot-item__details,
+.product-lots-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.product-lots-panel__heading {
+  margin-bottom: 12px;
+}
+
+.product-lots-panel__heading h3 {
+  margin: 0;
+  color: #26323d;
+  font-size: 13px;
+}
+
+.product-lots-list {
+  display: grid;
+  gap: 8px;
+}
+
+.product-lot-item {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #e8edf1;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.product-lot-item__details {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  color: #74808d;
+  font-size: 11px;
+}
+
+.product-lots-error {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  color: #c95e65;
+  font-size: 12px;
+}
+
 .product-detail-card {
   overflow: hidden;
 }
@@ -74,6 +147,21 @@
 }
 
 @media (max-width: 640px) {
+  .product-lots-panel {
+    padding: 16px;
+  }
+
+  .product-lot-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .product-lot-item__details {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
   .product-stock-summary {
     grid-template-columns: 1fr;
     padding: 16px;

@@ -80,6 +80,24 @@ export type BatchDetail = {
   product: { id: string; code: string; name: string; stock: number };
 };
 
+export type PromotionDraft = {
+  batchId: string;
+  percentage: string;
+  startDate: string;
+  endDate: string;
+};
+
+// The backend keeps batchId nullable for legacy unassigned rows. New HU-13
+// promotions are always created with a batchId.
+export type Promotion = {
+  id: string;
+  batchId: string | null;
+  percentage: string;
+  startDate: string;
+  endDate: string;
+  promotionalPrice: string;
+};
+
 export type InventoryMovementType = 'ENTRADA' | 'VENTA' | 'USO_CLINICO' | 'AJUSTE' | 'BAJA';
 
 export type BatchInventoryMovement = {
