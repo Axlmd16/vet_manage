@@ -153,3 +153,31 @@ describe('inventoryApi.listProducts', () => {
     expect(getJson).toHaveBeenCalledWith('/inventory/products');
   });
 });
+
+describe('inventoryApi promotions (HU-13)', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('envía únicamente los campos permitidos por CreatePromotionDto', async () => {
+    const promotion = {
+      id: 'promotion-1', batchId: 'batch-1', percentage: '10', startDate: '2026-11-01',
+      endDate: '2026-11-20', promotionalPrice: '18.00',
+    };
+    vi.mocked(postJson).mockResolvedValue(promotion as never);
+    const draft = { batchId: 'batch-1', percentage: '10', startDate: '2026-11-01', endDate: '2026-11-20' };
+
+    await expect(inventoryApi.createPromotion(draft)).resolves.toEqual(promotion);
+    expect(postJson).toHaveBeenCalledWith('/inventory/promotions', draft);
+    expect(draft).not.toHaveProperty('promotionalPrice');
+  });
+
+  it('consulta promociones por lote en la ruta autenticada existente', async () => {
+    const promotions = [{
+      id: 'promotion-1', batchId: 'batch-1', percentage: '10', startDate: '2026-11-01',
+      endDate: '2026-11-20', promotionalPrice: '18.00',
+    }];
+    vi.mocked(getJson).mockResolvedValue(promotions as never);
+
+    await expect(inventoryApi.listBatchPromotions('batch-1')).resolves.toEqual(promotions);
+    expect(getJson).toHaveBeenCalledWith('/inventory/batches/batch-1/promotions');
+  });
+});

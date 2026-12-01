@@ -80,6 +80,18 @@ describe('BatchDetailPage manual stock adjustment (HU-11)', () => {
     expect(screen.queryByRole('heading', { name: 'Ajuste manual de existencias' })).not.toBeInTheDocument();
   });
 
+  it('muestra configurar promoción solo con el permiso específico y preselecciona el lote', async () => {
+    const { unmount } = renderPage(['inventory:read', 'inventory:configure-promotions']);
+
+    const configure = await screen.findByRole('link', { name: 'Configurar promoción' });
+    expect(configure).toHaveAttribute('href', '/inventory/promotions/new?batchId=batch-1');
+    unmount();
+
+    renderPage(['inventory:read']);
+    await screen.findByText('L-2026-001');
+    expect(screen.queryByRole('link', { name: 'Configurar promoción' })).not.toBeInTheDocument();
+  });
+
   it('submits a lower physical count and refreshes the lot balance and history', async () => {
     const user = userEvent.setup();
     const result: BatchStockAdjustmentResult = {

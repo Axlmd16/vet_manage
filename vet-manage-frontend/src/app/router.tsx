@@ -12,6 +12,7 @@ import { DashboardPage } from '../modules/dashboard/pages/dashboard-page';
 import { BatchDetailPage } from '../modules/inventory/pages/batch-detail-page';
 import { BatchEntryPage } from '../modules/inventory/pages/batch-entry-page';
 import { BatchWriteOffPage } from '../modules/inventory/pages/batch-write-off-page';
+import { PromotionCreatePage } from '../modules/inventory/pages/promotion-create-page';
 import { InventoryMovementsPage } from '../modules/inventory/pages/inventory-movements-page';
 import { PatientsPage } from '../modules/pets/pages/patients-page';
 import { CatalogPage } from '../modules/inventory/pages/catalog-page';
@@ -56,6 +57,7 @@ const router = createBrowserRouter(
           <Route path="inventory/products/:id" element={<RequirePermission permission="inventory:read"><ProductDetailPage /></RequirePermission>} />
           <Route path="inventory/batches/new" element={<RequirePermission permission="inventory:register-entry"><BatchEntryPage /></RequirePermission>} />
           <Route path="inventory/batches/:id" element={<RequirePermission permission="inventory:read"><BatchDetailPage /></RequirePermission>} />
+          <Route path="inventory/promotions/new" element={<RequirePermission permission="inventory:configure-promotions"><PromotionCreatePage /></RequirePermission>} />
           <Route path="inventory/write-offs/new" element={<RequirePermission permission="inventory:register-write-off"><BatchWriteOffPage /></RequirePermission>} />
           <Route path="inventory/movements" element={<RequirePermission permission="inventory:read-reports"><InventoryMovementsPage /></RequirePermission>} />
           <Route path="inventory/sales/new" element={<RequirePermission permission="inventory:register-exit"><SalesPage /></RequirePermission>} />
