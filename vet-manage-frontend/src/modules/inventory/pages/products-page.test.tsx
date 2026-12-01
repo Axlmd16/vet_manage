@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastContext } from '../../../common/components/toast-context';
 import { AuthContext } from '../../auth/auth-context';
@@ -27,9 +27,14 @@ const product: Product = {
   createdAt: '2026-11-19T00:00:00.000Z',
 };
 
-function renderPage(canRead = true, canManage = canRead) {
+function renderPage(canRead = true, canManage = canRead, withProductRoute = false) {
+  const page = (
+    <RequirePermission permission="inventory:read">
+      <ProductsPage />
+    </RequirePermission>
+  );
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={withProductRoute ? ['/inventory/products'] : ['/']}>
       <ToastContext.Provider value={{ showToast, dismissToast: vi.fn(), confirm: vi.fn(async () => true) }}>
         <AuthContext.Provider value={{
           status: 'authenticated',
@@ -40,9 +45,14 @@ function renderPage(canRead = true, canManage = canRead) {
             ? canRead
             : permission === 'inventory:manage-products' && canManage,
         }}>
-          <RequirePermission permission="inventory:read">
-            <ProductsPage />
-          </RequirePermission>
+          {withProductRoute ? (
+            <Routes>
+              <Route path="/inventory/products" element={page} />
+              <Route path="/inventory/products/:id" element={(
+                <RequirePermission permission="inventory:read"><h2>Detalle del producto</h2></RequirePermission>
+              )} />
+            </Routes>
+          ) : page}
         </AuthContext.Provider>
       </ToastContext.Provider>
     </MemoryRouter>,
@@ -215,6 +225,18 @@ describe('ProductsPage', () => {
     );
     expect(screen.queryByRole('link', { name: 'Editar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: '＋ Nuevo producto' })).not.toBeInTheDocument();
+  });
+
+  it('abre el mismo detalle al pulsar el código y conserva el botón Consultar', async () => {
+    const user = userEvent.setup();
+    renderPage(true, false, true);
+
+    const codeLink = await screen.findByRole('link', { name: `Consultar producto ${product.code}` });
+    expect(codeLink).toHaveAttribute('href', '/inventory/products/product-1');
+    expect(screen.getByRole('link', { name: 'Consultar' })).toHaveAttribute('href', '/inventory/products/product-1');
+
+    await user.click(codeLink);
+    expect(await screen.findByRole('heading', { name: 'Detalle del producto' })).toBeInTheDocument();
   });
 
   it('envía el código completo de lote al pulsar Enter en su campo', async () => {

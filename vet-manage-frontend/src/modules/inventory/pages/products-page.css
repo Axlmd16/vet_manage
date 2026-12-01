@@ -22,6 +22,17 @@
   gap: 7px;
 }
 
+.product-code-link {
+  display: inline-flex;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.product-code-link:focus-visible {
+  outline: 2px solid #416fe7;
+  outline-offset: 3px;
+}
+
 .product-detail-card {
   overflow: hidden;
 }

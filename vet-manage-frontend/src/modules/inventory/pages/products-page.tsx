@@ -183,7 +183,11 @@ export function ProductsPage() {
               <tbody>
                 {products.map((product) => (
                   <tr key={product.id}>
-                    <td><span className="code-pill">{product.code}</span></td>
+                    <td>
+                      <Link className="product-code-link" to={`/inventory/products/${product.id}`} aria-label={`Consultar producto ${product.code}`}>
+                        <span className="code-pill">{product.code}</span>
+                      </Link>
+                    </td>
                     <td>
                       <strong>{product.name}</strong>
                       {product.description && <small>{product.description}</small>}
