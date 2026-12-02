@@ -14,6 +14,16 @@ const categories: InventoryCategory[] = [
   { id: 'category-2', name: 'Alimentos', vatRate: null },
 ];
 
+describe('inventoryApi HU-18a', () => {
+  it('consulta las líneas de la venta y envía la clave de confirmación al registrar', () => {
+    inventoryApi.getReturnableItems('venta/1');
+    expect(getJson).toHaveBeenCalledWith('/inventory/sales/venta%2F1/returnable-items');
+    const draft = { saleId: 'venta-1', saleDetailId: 'linea-1', quantity: 2, reason: 'Sin usar', condition: 'Apto para venta' as const };
+    inventoryApi.registerSaleReturn(draft, 'clave-1');
+    expect(postJson).toHaveBeenCalledWith('/inventory/sale-returns', draft, { 'Idempotency-Key': 'clave-1' });
+  });
+});
+
 describe('inventoryApi HU-19a', () => {
   beforeEach(() => vi.clearAllMocks());
 
