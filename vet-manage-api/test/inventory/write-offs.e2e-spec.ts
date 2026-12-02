@@ -16,7 +16,7 @@ const batchId = '123e4567-e89b-42d3-a456-426614174000';
 const userId = '123e4567-e89b-42d3-a456-426614174001';
 const input = { batchId, quantity: 3, reason: 'Daño', observation: 'Envase roto' };
 
-describe('HTTP de bajas e historial (HU-19a)', () => {
+describe('HTTP de bajas e historial (HU-19a/HU-19b)', () => {
   let app: INestApplication;
   const movements = { registerWriteOff: vi.fn(), listMovements: vi.fn() };
   const tokens = { verify: vi.fn(async (role: string) => ROLES.some(({ name }) => name === role) ? role : null) };
@@ -64,6 +64,14 @@ describe('HTTP de bajas e historial (HU-19a)', () => {
     const response = await post().expect(201);
     expect(response.body).toMatchObject({ success: true, message: 'Baja registrada correctamente', data: { batch: { availableQuantity: 17 } } });
     expect(movements.registerWriteOff).toHaveBeenCalledWith(input, userId);
+  });
+
+  it('el Bodeguero puede enviar el motivo Vencimiento', async () => {
+    await post({ batchId, quantity: 3, reason: 'Vencimiento' }).expect(201);
+    expect(movements.registerWriteOff).toHaveBeenCalledWith(
+      expect.objectContaining({ batchId, quantity: 3, reason: 'Vencimiento' }),
+      userId,
+    );
   });
 
   it('exige sesión iniciada para registrar bajas', async () => {
