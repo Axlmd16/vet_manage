@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiException } from '../../../common/errors/api-exception.js';
 import { success } from '../../../common/errors/api-response.js';
 import { JwtAuthGuard } from '../../identity/guards/jwt-auth.guard.js';
@@ -7,6 +7,7 @@ import { RequirePermissions } from '../../identity/decorators/require-permission
 import type { AuthenticatedRequest } from '../../identity/types/authenticated-request.js';
 import { RegisterPatientDto } from '../dtos/patients/register-patient.dto.js';
 import { SearchPatientsQueryDto } from '../dtos/patients/search-patients-query.dto.js';
+import { ActivatePatientService } from '../services/patients/activate-patient.service.js';
 import { PATIENT_MESSAGES, RegisterPatientService } from '../services/patients/register-patient.service.js';
 import { SearchPatientsService } from '../services/patients/search-patients.service.js';
 
@@ -15,6 +16,7 @@ export class PatientsController {
   constructor(
     private readonly registerPatientService: RegisterPatientService,
     private readonly searchPatientsService: SearchPatientsService,
+    private readonly activatePatientService: ActivatePatientService,
   ) {}
 
   // Recepcionista, Gerente, Veterinario y Técnico tienen pets:read.
@@ -32,5 +34,15 @@ export class PatientsController {
   async registerPatient(@Body() dto: RegisterPatientDto, @Req() request: AuthenticatedRequest) {
     if (!request.user) throw ApiException.unauthorized();
     return success(await this.registerPatientService.execute(dto, request.user.id), PATIENT_MESSAGES.registered, 201);
+  }
+
+  // Activa un paciente inactivo (HU-11): solo Recepcionista y Gerente tienen pets:activate.
+  @Patch(':patientId/activate')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions('pets:activate')
+  async activatePatient(@Param('patientId', ParseUUIDPipe) patientId: string, @Req() request: AuthenticatedRequest) {
+    if (!request.user) throw ApiException.unauthorized();
+    const { message, patient } = await this.activatePatientService.activate(patientId, request.user.id);
+    return success(patient, message);
   }
 }

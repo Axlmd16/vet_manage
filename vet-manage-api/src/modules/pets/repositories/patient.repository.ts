@@ -86,6 +86,15 @@ export class PatientRepository {
     return (tx ?? this.prisma).patient.create({ data, include: patientWithCatalog });
   }
 
+  // Estado del paciente para cambiarlo (HU-11), con nombre y código para la auditoría.
+  findStatus(id: string, tx: Prisma.TransactionClient) {
+    return tx.patient.findUnique({ where: { id }, select: { id: true, name: true, code: true, status: true } });
+  }
+
+  async updateStatus(id: string, status: RecordStatus, tx: Prisma.TransactionClient) {
+    await tx.patient.update({ where: { id }, data: { status } });
+  }
+
   async searchPatients(query: PatientSearchQuery): Promise<{ patients: PatientSearchRecord[]; total: number }> {
     const search = query.search?.trim();
     const where: Prisma.PatientWhereInput = search ? patientSearchWhere(search) : {};

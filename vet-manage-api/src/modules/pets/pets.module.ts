@@ -14,6 +14,7 @@ import { FindBreedsService } from './services/breeds/find-breeds.service.js';
 import { ListActiveBreedsService } from './services/breeds/list-active-breeds.service.js';
 import { RegisterBreedService } from './services/breeds/register-breed.service.js';
 import { UpdateBreedService } from './services/breeds/update-breed.service.js';
+import { ActivatePatientService } from './services/patients/activate-patient.service.js';
 import { RegisterPatientService } from './services/patients/register-patient.service.js';
 import { SearchPatientsService } from './services/patients/search-patients.service.js';
 import { ChangeSpeciesStatusService } from './services/species/change-species-status.service.js';
@@ -39,6 +40,7 @@ import { UpdateSpeciesService } from './services/species/update-species.service.
     ChangeBreedStatusService,
     RegisterPatientService,
     SearchPatientsService,
+    ActivatePatientService,
   ],
   exports: [SpeciesRepository, BreedRepository, RegisterSpeciesService, ListActiveSpeciesService, RegisterBreedService],
 })
