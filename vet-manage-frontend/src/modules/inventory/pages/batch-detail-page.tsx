@@ -48,6 +48,7 @@ export function BatchDetailPage() {
   const requestVersion = useRef(0);
   const { showToast } = useToast();
   const canAdjust = hasPermission('inventory:adjust-stock');
+  const canConfigurePromotions = hasPermission('inventory:configure-promotions');
 
   const applyBatchData = useCallback((
     batchId: string,
@@ -212,6 +213,13 @@ export function BatchDetailPage() {
                 </tbody>
               </table>
             </div>
+            {canConfigurePromotions && (
+              <div className="batch-promotion-action">
+                <Link className="button button--secondary button--small" to={`/inventory/promotions/new?batchId=${encodeURIComponent(currentBatch.id)}`}>
+                  Configurar promoción
+                </Link>
+              </div>
+            )}
           </div>
 
           {canAdjust && (

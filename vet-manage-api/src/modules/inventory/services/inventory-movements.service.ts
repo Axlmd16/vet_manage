@@ -5,6 +5,7 @@ import { PrismaService } from '../../../infrastructure/database/prisma/prisma.se
 import type { ListInventoryMovementsQueryDto } from '../dtos/list-inventory-movements-query.dto.js';
 import type { RegisterBatchWriteOffDto } from '../dtos/register-batch-write-off.dto.js';
 import { validateBatchWriteOffInput } from './batch-write-off-input.service.js';
+import { isExpirationDateExpired } from './expiration-alerts.service.js';
 
 const movementInclude = {
   batch: { select: { id: true, code: true, product: { select: { id: true, code: true, name: true } } } },
@@ -31,10 +32,13 @@ export class InventoryMovementsService {
       return await this.prisma.$transaction(async (tx) => {
         const existing = await tx.batch.findUnique({
           where: { id: batchId },
-          select: { id: true, availableQuantity: true, product: { select: { isActive: true } } },
+          select: { id: true, availableQuantity: true, expirationDate: true, product: { select: { isActive: true } } },
         });
         if (!existing) throw ApiException.notFound('Lote no encontrado');
         if (!existing.product.isActive) throw ApiException.conflict('El producto del lote está inactivo');
+        if (validation.value.reason === 'Vencimiento' && !isExpirationDateExpired(existing.expirationDate)) {
+          throw ApiException.conflict('El lote todavía no ha caducado');
+        }
         if (existing.availableQuantity === 0) throw ApiException.conflict('El lote no tiene unidades disponibles');
         if (quantity > existing.availableQuantity) {
           throw ApiException.conflict('La cantidad solicitada supera las existencias disponibles');

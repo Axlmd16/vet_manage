@@ -1,5 +1,5 @@
 import { getJson, patchJson, postJson } from '../../../infrastructure/api/http-client';
-import type { BatchDetail, BatchEntryDraft, BatchEntryResult, BatchInventoryMovement, BatchStockAdjustmentDraft, BatchStockAdjustmentResult, BatchWriteOffDraft, BatchWriteOffResult, CatalogItem, ExpirationAlert, InventoryCategory, InventoryMovementsPage, Product, ProductDetail, ProductDraft, ProductSearchFilters, Sale, SaleDraft } from '../types';
+import type { BatchDetail, BatchEntryDraft, BatchEntryResult, BatchInventoryMovement, BatchStockAdjustmentDraft, BatchStockAdjustmentResult, BatchWriteOffDraft, BatchWriteOffResult, CatalogItem, ExpirationAlert, InventoryCategory, InventoryMovementsPage, Product, ProductDetail, ProductDraft, ProductSearchFilters, Promotion, PromotionDraft, Sale, SaleDraft } from '../types';
 
 export const inventoryApi = {
   registerBatchWriteOff(draft: BatchWriteOffDraft) {
@@ -37,6 +37,12 @@ export const inventoryApi = {
   },
   listBatchMovements(id: string) {
     return getJson<BatchInventoryMovement[]>(`/inventory/batches/${id}/movements`);
+  },
+  createPromotion(draft: PromotionDraft) {
+    return postJson<Promotion, PromotionDraft>('/inventory/promotions', draft);
+  },
+  listBatchPromotions(id: string) {
+    return getJson<Promotion[]>(`/inventory/batches/${id}/promotions`);
   },
   adjustBatchStock(id: string, draft: BatchStockAdjustmentDraft) {
     return postJson<BatchStockAdjustmentResult, BatchStockAdjustmentDraft>(

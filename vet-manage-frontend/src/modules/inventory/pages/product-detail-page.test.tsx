@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,11 +6,21 @@ import { ToastContext } from '../../../common/components/toast-context';
 import { AuthContext } from '../../auth/auth-context';
 import { RequirePermission } from '../../auth/components/require-permission';
 import { inventoryApi } from '../services/inventory-api';
-import type { ProductDetail } from '../types';
+import type { BatchInventoryMovement, ProductDetail } from '../types';
+import { BatchDetailPage } from './batch-detail-page';
+import { PromotionCreatePage } from './promotion-create-page';
 import { ProductDetailPage } from './product-detail-page';
 
 vi.mock('../services/inventory-api', () => ({
-  inventoryApi: { getProduct: vi.fn() },
+  inventoryApi: {
+    getProduct: vi.fn(),
+    listProducts: vi.fn(),
+    getBatch: vi.fn(),
+    listBatchMovements: vi.fn(),
+    adjustBatchStock: vi.fn(),
+    listBatchPromotions: vi.fn(),
+    createPromotion: vi.fn(),
+  },
 }));
 
 const showToast = vi.fn();
@@ -75,6 +85,12 @@ function renderPage({
                 </RequirePermission>
               )}
             />
+            <Route path="/inventory/batches/:id" element={(
+              <RequirePermission permission="inventory:read"><BatchDetailPage /></RequirePermission>
+            )} />
+            <Route path="/inventory/promotions/new" element={(
+              <RequirePermission permission="inventory:configure-promotions"><PromotionCreatePage /></RequirePermission>
+            )} />
           </Routes>
         </AuthContext.Provider>
       </ToastContext.Provider>
@@ -91,6 +107,18 @@ describe('ProductDetailPage inventory consultation (HU-20)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.mocked(inventoryApi.getProduct).mockResolvedValue(product);
+    vi.mocked(inventoryApi.listProducts).mockResolvedValue([product]);
+    vi.mocked(inventoryApi.getBatch).mockResolvedValue({
+      id: 'batch-1', productId: product.id, code: 'L-2026-001', expirationDate: '2027-10-23',
+      initialQuantity: 10, availableQuantity: 10,
+      product: { id: product.id, code: product.code, name: product.name, stock: product.stock },
+    });
+    vi.mocked(inventoryApi.listBatchMovements).mockResolvedValue([] as BatchInventoryMovement[]);
+    vi.mocked(inventoryApi.listBatchPromotions).mockResolvedValue([]);
+    vi.mocked(inventoryApi.createPromotion).mockResolvedValue({
+      id: 'promotion-1', batchId: 'batch-1', percentage: '10', startDate: '2026-11-01',
+      endDate: '2026-11-20', promotionalPrice: '22.95',
+    });
   });
 
   it('muestra nombre, categoría, los dos lotes, sus fechas, cantidades, total y stock mínimo', async () => {
@@ -153,6 +181,27 @@ describe('ProductDetailPage inventory consultation (HU-20)', () => {
     expect(expiredRow).toHaveTextContent('5');
     expect(expiredRow).toHaveTextContent('Caducado');
     expect(screen.getByRole('row', { name: /L-2026-001.*No caducado/ })).toBeInTheDocument();
+  });
+
+  it('mantiene la vista intermedia: el código del lote no navega y Ver lote abre su detalle', async () => {
+    const user = userEvent.setup();
+    renderPage({ permissions: ['inventory:read', 'inventory:configure-promotions'] });
+
+    await screen.findByText(product.name);
+    const lotRow = screen.getByRole('row', { name: /L-2026-001.*10/ });
+    const lotCode = within(lotRow).getByText('L-2026-001');
+    expect(lotCode.closest('a')).toBeNull();
+
+    await user.click(within(lotRow).getByRole('link', { name: 'Ver lote' }));
+    expect(await screen.findByRole('heading', { name: 'Detalle del lote' })).toBeInTheDocument();
+    expect(inventoryApi.getBatch).toHaveBeenCalledWith('batch-1');
+    const configurePromotion = screen.getByRole('link', { name: 'Configurar promoción' });
+    expect(configurePromotion).toHaveAttribute('href', '/inventory/promotions/new?batchId=batch-1');
+
+    await user.click(configurePromotion);
+    expect(await screen.findByRole('heading', { name: 'Configurar promoción' })).toBeInTheDocument();
+    expect(await screen.findByLabelText('Lote')).toHaveValue('batch-1');
+    expect(inventoryApi.getBatch).toHaveBeenLastCalledWith('batch-1');
   });
 
   it('recupera el stock actualizado del servidor al actualizar la consulta', async () => {

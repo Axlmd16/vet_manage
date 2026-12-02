@@ -59,7 +59,6 @@ model Product {
 // Lote de un producto registrado en una entrada de inventario (HU-02).
 model Batch {
   id              String   @id @default(uuid()) @db.Uuid
-  promotionId     String?  @map("promotion_id") @db.Uuid
   productId       String   @map("product_id") @db.Uuid
   code            String   @db.VarChar(50)
   expirationDate  DateTime @map("expiration_date") @db.Date
@@ -68,7 +67,7 @@ model Batch {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  promotion Promotion? @relation(fields: [promotionId], references: [id], onDelete: SetNull)
+  promotions Promotion[]
   product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   saleDetails SaleDetail[]
   inventoryMovements InventoryMovement[]
@@ -76,7 +75,6 @@ model Batch {
 
   @@index([productId])
   @@index([expirationDate])
-  @@index([promotionId])
   @@map("batches")
 }
 
@@ -135,13 +133,18 @@ model SaleDetail {
 
 model Promotion {
   id                String   @id @default(uuid()) @db.Uuid
+  // Nullable only to preserve historical orphan promotions during migration;
+  // promotions created through HU-13 always have a batch.
+  batchId           String?  @map("batch_id") @db.Uuid
   percentage        Decimal  @db.Decimal(5, 2)
   startDate         DateTime @map("start_date") @db.Date
   endDate           DateTime @map("end_date") @db.Date
+  // Reference price captured at setup time; HU-21 owns applying sale discounts.
   promotionalPrice  Decimal  @map("promotional_price") @db.Decimal(12, 2)
 
-  batches           Batch[]
+  batch             Batch?   @relation(fields: [batchId], references: [id], onDelete: Restrict)
 
+  @@index([batchId, startDate, endDate])
   @@map("promotions")
 }
 
