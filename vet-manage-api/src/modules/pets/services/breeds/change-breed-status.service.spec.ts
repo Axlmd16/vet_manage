@@ -91,15 +91,23 @@ describe('ChangeBreedStatusService', () => {
     }));
   });
 
-  it('no vuelve a escribir ni auditar si la raza ya tiene el estado solicitado', async () => {
-    const tx = baseTx({ isActive: false });
-    const { service, audit } = build(tx);
+  it.each([
+    { isActive: false, action: 'inactivate' as const, message: BREED_STATUS_MESSAGES.alreadyInactive },
+    { isActive: true, action: 'activate' as const, message: BREED_STATUS_MESSAGES.alreadyActive },
+  ])(
+    'rechaza repetir la transición cuando la raza ya está en el estado solicitado',
+    async ({ isActive, action, message }) => {
+      const tx = baseTx({ isActive });
+      const { service, audit } = build(tx);
 
-    await service.inactivate('breed-1', 'vet-1');
-
-    expect(tx.breed.update).not.toHaveBeenCalled();
-    expect(audit.record).not.toHaveBeenCalled();
-  });
+      await expect(service[action]('breed-1', 'vet-1')).rejects.toMatchObject({
+        statusCode: 409,
+        message,
+      });
+      expect(tx.breed.update).not.toHaveBeenCalled();
+      expect(audit.record).not.toHaveBeenCalled();
+    },
+  );
 
   it('devuelve 404 si la raza no existe', async () => {
     const tx = baseTx();
