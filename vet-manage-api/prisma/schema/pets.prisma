@@ -67,6 +67,9 @@ model Patient {
   citas             Cita[]
   solicitudesEspera SolicitudEspera[]
 
+  // Vacunaciones (HU-21)
+  vaccinations Vaccination[]
+
   @@index([clientId])
   @@index([status])
   @@map("patients")

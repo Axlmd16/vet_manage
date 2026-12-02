@@ -19,6 +19,7 @@ export const AUDIT_MODULES = {
   species: 'Especies',
   breeds: 'Razas',
   roles: 'Permisos por rol',
+  vaccinations: 'Vacunaciones',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
