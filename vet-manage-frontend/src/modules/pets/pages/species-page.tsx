@@ -105,9 +105,11 @@ export function SpeciesPage() {
   const showActions = canUpdate || canChangeStatus;
   const modalOpen = isCreateOpen || editingSpecies !== null || viewingSpecies !== null;
   const normalizedSearch = searchTerm.trim().toLocaleLowerCase('es');
-  const filteredSpecies = species.filter((item) =>
-    item.name.toLocaleLowerCase('es').includes(normalizedSearch),
-  );
+  const filteredSpecies = searchTerm.length > 0 && normalizedSearch.length === 0
+    ? []
+    : species.filter((item) =>
+        item.name.toLocaleLowerCase('es').includes(normalizedSearch),
+      );
   const statusTexts = pendingStatus ? STATUS_TEXTS[pendingStatus.isActive ? 'activate' : 'inactivate'] : null;
 
   useEffect(() => {

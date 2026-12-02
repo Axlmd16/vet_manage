@@ -9,7 +9,7 @@ import type { Breed, RegisterBreedDraft, Species, SpeciesOption } from '../types
 
 const SEARCH_DELAY_MS = 300;
 const SEARCH_MAX = 100;
-export const NO_BREEDS_FOUND = 'No se encontraron razas con el criterio ingresado';
+export const NO_BREEDS_FOUND = 'No se encontraron razas';
 
 function EditIcon() {
   return (
@@ -82,7 +82,8 @@ export function BreedsPage() {
   const canChangeStatus = hasPermission('breeds:change-status');
   const showActions = canUpdate || canChangeStatus;
   const modalOpen = isCreateOpen || editingBreed !== null;
-  const hasFilters = debouncedSearch.trim() !== '' || speciesFilter !== '';
+  const hasFilters = debouncedSearch !== '' || speciesFilter !== '';
+  const whitespaceOnlySearch = debouncedSearch.length > 0 && debouncedSearch.trim().length === 0;
 
   // Espera 300 ms sin escribir antes de consultar.
   useEffect(() => {
@@ -107,6 +108,15 @@ export function BreedsPage() {
 
   useEffect(() => {
     let cancelled = false;
+    if (whitespaceOnlySearch) {
+      setBreeds([]);
+      setListError(null);
+      setListLoading(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+
     breedApi.listBreeds({ search: debouncedSearch, speciesId: speciesFilter || undefined })
       .then((items) => {
         if (!cancelled) {
@@ -126,7 +136,7 @@ export function BreedsPage() {
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearch, speciesFilter]);
+  }, [debouncedSearch, speciesFilter, whitespaceOnlySearch]);
 
   const loadSpecies = useCallback(async () => {
     setSpeciesLoading(true);

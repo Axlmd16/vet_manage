@@ -108,6 +108,17 @@ describe('SpeciesPage', () => {
     expect(screen.queryByText('Canino')).not.toBeInTheDocument();
   });
 
+  it('muestra un mensaje cuando la búsqueda contiene solo espacios', async () => {
+    permissions = new Set(['species:read']);
+    renderPage();
+    await screen.findByText('Canino');
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar especies por nombre' }), '   ');
+
+    expect(screen.getByRole('status')).toHaveTextContent('No se encontraron especies');
+    expect(screen.queryByText('Canino')).not.toBeInTheDocument();
+  });
+
   it('muestra nombre, descripción y estado al seleccionar un resultado', async () => {
     vi.mocked(speciesApi.listSpecies).mockResolvedValue([{ ...sampleSpecies[0], isActive: false }]);
     permissions = new Set(['species:read']);
