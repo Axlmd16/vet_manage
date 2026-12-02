@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Activate an inactive patient
-The system SHALL expose `PATCH /api/v1/patients/:patientId/activate`, protected by the permission `pets:activate`, to change a patient from `INACTIVE` to `ACTIVE`. On success it SHALL answer HTTP `200` with the message "Paciente activado exitosamente" and SHALL NOT change any other patient data.
+The system SHALL expose `PATCH /api/v1/pets/:patientId/activate`, protected by the permission `pets:activate`, to change a patient from `INACTIVE` to `ACTIVE`. On success it SHALL answer HTTP `200` with the message "Paciente activado exitosamente" and SHALL NOT change any other patient data.
 
 #### Scenario: Positive - successful activation
 - **WHEN** a Receptionist activates the patient "Nube Inactiva" with status `INACTIVE`

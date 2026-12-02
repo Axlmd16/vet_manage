@@ -34,7 +34,7 @@ const statusClasses: Record<PatientStatus, string> = {
 
 export function PatientsPage() {
   const { hasPermission } = useAuth();
-  const { showToast } = useToast();
+  const { showToast, confirm } = useToast();
   const {
     search,
     setSearch,
@@ -46,11 +46,13 @@ export function PatientsPage() {
     runSearch,
     clearSearch,
     goToPage,
+    replaceItem,
     totalPages,
   } = usePatientQuery();
   const [selectedPatient, setSelectedPatient] = useState<PatientSearchItem | null>(null);
   const [isModalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [activating, setActivating] = useState(false);
   const [species, setSpecies] = useState<SpeciesOption[]>([]);
   const [speciesLoading, setSpeciesLoading] = useState(false);
   // Cambia la key del formulario para empezar vacío cada vez que se abre el modal.
@@ -100,6 +102,31 @@ export function PatientsPage() {
       throw cause;
     } finally {
       setSaving(false);
+    }
+  };
+
+  const canActivate = (patient: PatientSearchItem) => hasPermission('pets:activate') && patient.status === 'INACTIVE';
+
+  // HU-11: confirma la transición Inactivo → Activo y actualiza la ficha y la fila sin recargar.
+  const handleActivate = async (patient: PatientSearchItem) => {
+    const accepted = await confirm(
+      `¿Confirmas que deseas activar al paciente "${patient.name}"? Su estado pasará de Inactivo a Activo.`,
+      'Sí, activar',
+      'success',
+    );
+    if (!accepted) return;
+
+    setActivating(true);
+    try {
+      await patientApi.activatePatient(patient.id);
+      const activated = { ...patient, status: 'ACTIVE' as const };
+      replaceItem(activated);
+      setSelectedPatient(activated);
+      showToast('Paciente activado exitosamente', 'success');
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : 'No se pudo activar el paciente', 'error');
+    } finally {
+      setActivating(false);
     }
   };
 
@@ -287,7 +314,17 @@ export function PatientsPage() {
                 <div><dt>Color</dt><dd>{selectedPatient.color ?? 'No registrado'}</dd></div>
               </dl>
               <div className="patient-detail__actions">
-                <button type="button" className="button button--secondary" onClick={() => setSelectedPatient(null)}>
+                {canActivate(selectedPatient) && (
+                  <button
+                    type="button"
+                    className="button button--primary"
+                    disabled={activating}
+                    onClick={() => void handleActivate(selectedPatient)}
+                  >
+                    {activating ? 'Activando…' : 'Activar'}
+                  </button>
+                )}
+                <button type="button" className="button button--secondary" disabled={activating} onClick={() => setSelectedPatient(null)}>
                   Cerrar
                 </button>
               </div>

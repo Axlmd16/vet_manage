@@ -4,7 +4,7 @@ Un paciente «Inactivo» no aparece al agendar citas ni en la gestión normal de
 
 ## What Changes
 
-- Nuevo endpoint `PATCH /patients/:patientId/activate` (permiso `pets:activate`: Recepcionista y Gerente).
+- Nuevo endpoint `PATCH /pets/:patientId/activate` (permiso `pets:activate`: Recepcionista y Gerente).
 - `INACTIVE → ACTIVE` con el mensaje «Paciente activado exitosamente». Un paciente ya activo responde lo mismo sin escribir; uno «De baja» responde 400 y no cambia.
 - La fecha y el usuario de la activación quedan en la auditoría («Activar» / «Pacientes», `Inactivo → Activo`), igual que en HU-05 para clientes. No se agregan columnas.
 - Frontend: botón «Activar» en la ficha del paciente con confirmación, visible solo con `pets:activate` y para pacientes «Inactivo».

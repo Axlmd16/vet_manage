@@ -1,4 +1,4 @@
-import { getJson, postJson } from '../../../infrastructure/api/http-client';
+import { getJson, patchJson, postJson } from '../../../infrastructure/api/http-client';
 import type {
   ClientOption,
   PatientQuery,
@@ -26,5 +26,9 @@ export const patientApi = {
     if (search.trim()) params.set('search', search.trim());
     const page = await getJson<ClientPage>(`/clients?${params.toString()}`);
     return page.items.map(({ id, identification, firstName, lastName }) => ({ id, identification, firstName, lastName }));
+  },
+  // HU-11: PATCH /pets/:patientId/activate (Recepcionista y Gerente).
+  activatePatient(patientId: string) {
+    return patchJson<{ id: string; status: 'ACTIVE' }, Record<string, never>>(`/pets/${patientId}/activate`, {});
   },
 };
