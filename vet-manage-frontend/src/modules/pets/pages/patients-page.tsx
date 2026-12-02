@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { PawIcon, PlusIcon, SearchIcon } from '../../../common/components/icons';
 import { useToast } from '../../../common/components/toast-context';
 import { useAuth } from '../../auth/auth-context';
+import { ClinicalHistoryModal } from '../components/clinical-history-modal';
 import { PatientForm } from '../components/patient-form';
 import {
   EMPTY_RESULT_MESSAGE,
@@ -35,6 +36,10 @@ const statusClasses: Record<PatientStatus, string> = {
 export function PatientsPage() {
   const { hasPermission } = useAuth();
   const { showToast } = useToast();
+  const canCreate = hasPermission('pets:create');
+  const canCreateClinicalHistory = hasPermission('medical-history:create');
+  const canReadClinicalHistory = hasPermission('medical-history:read');
+  void canCreate;
   const {
     search,
     setSearch,
@@ -49,6 +54,7 @@ export function PatientsPage() {
     totalPages,
   } = usePatientQuery();
   const [selectedPatient, setSelectedPatient] = useState<PatientSearchItem | null>(null);
+  const [clinicalPatient, setClinicalPatient] = useState<PatientSearchItem | null>(null);
   const [isModalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [species, setSpecies] = useState<SpeciesOption[]>([]);
@@ -199,6 +205,21 @@ export function PatientsPage() {
                         {statusLabels[patient.status]}
                       </span>
                     </td>
+                    <td>
+                      {patient.status === 'ACTIVE' ? (
+                        <button
+                          type="button"
+                          className="button button--ghost patients-action-button"
+                          onClick={(e) => { e.stopPropagation(); if (canReadClinicalHistory) setClinicalPatient(patient); }}
+                          disabled={!canReadClinicalHistory}
+                          title={canReadClinicalHistory ? 'Ver historial clínico' : 'No tiene permisos para ver historial clínico'}
+                        >
+                          Historial Clínico
+                        </button>
+                      ) : (
+                        <span style={{ color: '#9ca3af' }}>—</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -229,6 +250,14 @@ export function PatientsPage() {
           </button>
         </div>
       </div>
+
+      {clinicalPatient && canReadClinicalHistory && (
+        <ClinicalHistoryModal
+          patient={clinicalPatient}
+          canCreate={canCreateClinicalHistory}
+          onClose={() => setClinicalPatient(null)}
+        />
+      )}
 
       {selectedPatient && (
         <div

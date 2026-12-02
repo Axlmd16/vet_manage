@@ -74,6 +74,8 @@ model User {
   assignedUserRoles UserRole[]    @relation("UserRoleAssignedBy")
   auditLogs         AuditLog[]
   deactivatedClients Client[]     @relation("ClientDeactivatedBy")
+  clinicalHistoriesCreated ClinicalHistory[] @relation("ClinicalHistoryCreatedBy")
+  clinicalHistoryCorrectionsCreated ClinicalHistoryCorrection[] @relation("ClinicalHistoryCorrectionCreatedBy")
 
   // agendamiento de Citas
   horariosBase           HorarioBase[]      @relation("HorarioBaseVeterinario")
