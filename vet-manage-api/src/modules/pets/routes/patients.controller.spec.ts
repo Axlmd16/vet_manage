@@ -11,7 +11,10 @@ function build() {
   const updatePatient = {
     execute: vi.fn(async () => ({ message: 'Datos del paciente actualizados exitosamente', patient: { id: 'p1', name: 'Firulais Jr.' } })),
   };
-  const controller = new PatientsController({} as never, {} as never, updatePatient as never);
+  // Sin depender del orden del constructor (HU-11 también agrega una dependencia).
+  const controller = Object.assign(Object.create(PatientsController.prototype) as PatientsController, {
+    updatePatientService: updatePatient,
+  });
   return { controller, updatePatient };
 }
 
