@@ -1,7 +1,9 @@
-import { getJson, postJson } from '../../../infrastructure/api/http-client';
+import { getJson, patchJson, postJson } from '../../../infrastructure/api/http-client';
 import type {
   ClientOption,
+  PatientChanges,
   PatientQuery,
+  PatientSearchItem,
   PatientSearchResponse,
   RegisteredPatient,
   RegisterPatientDraft,
@@ -12,6 +14,10 @@ type ClientPage = { items: ClientOption[] };
 export const patientApi = {
   registerPatient(draft: RegisterPatientDraft) {
     return postJson<RegisteredPatient, RegisterPatientDraft>('/pets', draft);
+  },
+  // HU-08: PATCH /pets/:patientId con los campos modificados.
+  updatePatient(patientId: string, changes: PatientChanges) {
+    return patchJson<PatientSearchItem, PatientChanges>(`/pets/${patientId}`, changes);
   },
   searchPatients(query: PatientQuery = {}) {
     const params = new URLSearchParams();

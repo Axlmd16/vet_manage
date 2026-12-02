@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Update patient data
-The system SHALL expose `PATCH /api/v1/patients/:patientId`, protected by the permission `pets:update`, to update these fields of a patient: `name`, `speciesId`, `breedId`, `gender`, `color`, `birthDate` (`DD-MM-AAAA`), `weightKg`, `heightCm` and `reproductiveStatus`. A field that is not sent SHALL keep its stored value. On success the system SHALL answer HTTP `200` with the message "Datos del paciente actualizados exitosamente" and the updated patient, keeping its client and its code.
+The system SHALL expose `PATCH /api/v1/pets/:patientId`, protected by the permission `pets:update`, to update these fields of a patient: `name`, `speciesId`, `breedId`, `gender`, `color`, `birthDate` (`DD-MM-AAAA`), `weightKg`, `heightCm` and `reproductiveStatus`. A field that is not sent SHALL keep its stored value. On success the system SHALL answer HTTP `200` with the message "Datos del paciente actualizados exitosamente" and the updated patient, keeping its client and its code.
 
 #### Scenario: Positive - successful update
 - **WHEN** a Receptionist changes the name of an active patient from "Firulais" to "Firulais Jr." and saves
@@ -58,7 +58,7 @@ The system SHALL validate every sent field before writing and SHALL NOT apply an
 
 #### Scenario: Negative - new species or breed not available
 - **WHEN** the request changes the breed to one that is inactive, does not exist or does not belong to the patient's species
-- **THEN** the system answers `400` with "La raza seleccionada no está disponible", "La raza seleccionada no existe" or "La raza no corresponde a la especie seleccionada"
+- **THEN** the system answers `409` with "La raza seleccionada no está disponible", `404` with "La raza seleccionada no existe" or `400` with "La raza no corresponde a la especie seleccionada" (the same codes as the registration)
 
 #### Scenario: Positive - current inactive breed is kept
 - **WHEN** the patient's current breed was inactivated after the registration and the request only changes the weight

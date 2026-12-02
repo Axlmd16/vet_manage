@@ -1,4 +1,4 @@
-import type { Gender, RegisterPatientDraft, ReproductiveStatus } from '../types';
+import type { Gender, PatientChanges, PatientSearchItem, RegisterPatientDraft, ReproductiveStatus } from '../types';
 
 export const PATIENT_FORM_MESSAGES = {
   missing: 'Por favor, complete todos los campos obligatorios',
@@ -112,4 +112,89 @@ export function validatePatientDraft(input: PatientFormInput, today: Date = new 
     errors: null,
     message: null,
   };
+}
+
+// ---------- Actualización del paciente (HU-08) ----------
+
+export const PATIENT_EDIT_MESSAGES = {
+  measureTooLarge: 'El peso y la talla no pueden superar 9999.99',
+  noChanges: 'No hay cambios para guardar',
+} as const;
+
+const MEASURE_MAX = 9999.99;
+
+export type PatientEditInput = Omit<PatientFormInput, 'clientId'>;
+type PatientEditField = keyof PatientEditInput;
+type PatientEditErrors = Partial<Record<PatientEditField, string>>;
+
+type PatientEditValidation =
+  | { valid: true; changes: PatientChanges; errors: null; message: null }
+  | { valid: false; changes: null; errors: PatientEditErrors; message: string };
+
+// Datos del paciente en el formato del formulario, para precargar la edición.
+export function toPatientEditInput(patient: PatientSearchItem): PatientEditInput {
+  return {
+    name: patient.name,
+    speciesId: patient.species.id,
+    breedId: patient.breed.id,
+    gender: patient.gender,
+    birthDate: patient.birthDate,
+    weightKg: String(patient.weightKg),
+    heightCm: String(patient.heightCm),
+    reproductiveStatus: patient.reproductiveStatus,
+    color: patient.color ?? '',
+  };
+}
+
+// Mismas reglas que el registro; devuelve solo los campos que cambiaron.
+export function validatePatientChanges(
+  initial: PatientEditInput,
+  input: PatientEditInput,
+  today: Date = new Date(),
+): PatientEditValidation {
+  const errors: PatientEditErrors = {};
+  for (const field of REQUIRED) {
+    const key = field as PatientEditField;
+    if (!input[key].trim()) errors[key] = 'Campo obligatorio';
+  }
+  if (Object.keys(errors).length > 0) return { valid: false, changes: null, errors, message: PATIENT_FORM_MESSAGES.missing };
+
+  if (!isValidBirthDate(input.birthDate, today)) {
+    return {
+      valid: false,
+      changes: null,
+      errors: { birthDate: PATIENT_FORM_MESSAGES.invalidBirthDate },
+      message: PATIENT_FORM_MESSAGES.invalidBirthDate,
+    };
+  }
+
+  const weightKg = parseMeasure(input.weightKg);
+  const heightCm = parseMeasure(input.heightCm);
+  if (!(weightKg > 0)) errors.weightKg = PATIENT_FORM_MESSAGES.invalidMeasures;
+  if (!(heightCm > 0)) errors.heightCm = PATIENT_FORM_MESSAGES.invalidMeasures;
+  if (errors.weightKg || errors.heightCm) {
+    return { valid: false, changes: null, errors, message: PATIENT_FORM_MESSAGES.invalidMeasures };
+  }
+  if (weightKg > MEASURE_MAX) errors.weightKg = PATIENT_EDIT_MESSAGES.measureTooLarge;
+  if (heightCm > MEASURE_MAX) errors.heightCm = PATIENT_EDIT_MESSAGES.measureTooLarge;
+  if (errors.weightKg || errors.heightCm) {
+    return { valid: false, changes: null, errors, message: PATIENT_EDIT_MESSAGES.measureTooLarge };
+  }
+
+  const changes: PatientChanges = {};
+  const name = input.name.trim();
+  if (name !== initial.name.trim()) changes.name = name;
+  if (input.speciesId !== initial.speciesId) changes.speciesId = input.speciesId;
+  if (input.breedId !== initial.breedId) changes.breedId = input.breedId;
+  if (input.gender !== initial.gender) changes.gender = input.gender as Gender;
+  if (input.birthDate.trim() !== initial.birthDate) changes.birthDate = input.birthDate.trim();
+  if (weightKg !== parseMeasure(initial.weightKg)) changes.weightKg = weightKg;
+  if (heightCm !== parseMeasure(initial.heightCm)) changes.heightCm = heightCm;
+  if (input.reproductiveStatus !== initial.reproductiveStatus) {
+    changes.reproductiveStatus = input.reproductiveStatus as ReproductiveStatus;
+  }
+  const color = input.color.trim();
+  if (color !== initial.color.trim()) changes.color = color || null;
+
+  return { valid: true, changes, errors: null, message: null };
 }

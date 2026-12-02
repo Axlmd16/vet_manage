@@ -4,7 +4,7 @@ Hoy un paciente solo se puede registrar (HU-07) y consultar (HU-12). Si cambian 
 
 ## What Changes
 
-- Nuevo endpoint `PATCH /patients/:patientId` (permiso `pets:update`) para editar nombre, especie, raza, género, color, fecha de nacimiento, peso, talla y estado reproductivo.
+- Nuevo endpoint `PATCH /pets/:patientId` (permiso `pets:update`) para editar nombre, especie, raza, género, color, fecha de nacimiento, peso, talla y estado reproductivo.
 - El cliente asociado y el código `PAC-` no se modifican: si llegan en la petición se rechaza con 400 y nunca se escriben.
 - Solo se editan pacientes «Activo» o «Inactivo»; un paciente «De baja» responde 409.
 - Mismas reglas y mensajes que el registro (HU-07): campos obligatorios, fecha de nacimiento, peso y talla mayores que cero, largos máximos, especie y raza activas y relacionadas.
