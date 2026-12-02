@@ -51,16 +51,18 @@ function renderPage(allowed = true) {
   );
 }
 
-async function fill(user: ReturnType<typeof userEvent.setup>, { quantity = '3', reason = 'Daño', observation = 'Envase roto', batchId = 'batch-1' } = {}) {
+async function fill(user: ReturnType<typeof userEvent.setup>, {
+  quantity = '3', reason = 'Daño', observation = 'Envase roto', batchId = 'batch-1', lotCode = 'LOT-001',
+} = {}) {
   await user.selectOptions(await screen.findByRole('combobox', { name: 'Producto' }), product.id);
-  await screen.findByRole('option', { name: /LOT-001/ });
+  await screen.findByRole('option', { name: new RegExp(lotCode) });
   await user.selectOptions(screen.getByRole('combobox', { name: 'Lote' }), batchId);
   if (quantity) await user.type(screen.getByRole('textbox', { name: 'Cantidad' }), quantity);
   if (reason) await user.selectOptions(screen.getByRole('combobox', { name: 'Motivo' }), reason);
   if (observation) await user.type(screen.getByRole('textbox', { name: 'Observación' }), observation);
 }
 
-describe('Registro de baja HU-19a', () => {
+describe('Registro de bajas de lote HU-19a/HU-19b', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.mocked(inventoryApi.listProducts).mockResolvedValue([product, second]);
@@ -98,6 +100,34 @@ describe('Registro de baja HU-19a', () => {
     await screen.findByText(/Se retiraron 2 unidades del lote/);
     expect(inventoryApi.registerBatchWriteOff).toHaveBeenCalledExactlyOnceWith({ batchId: 'batch-1', quantity: 2, reason: 'Pérdida' });
     expect(screen.getByRole('option', { name: 'LOT-001 · 6 unidades disponibles' })).toBeInTheDocument();
+  });
+
+  it('permite registrar una baja por vencimiento en un lote caducado', async () => {
+    const expiredProduct = {
+      ...product,
+      batches: [{ ...product.batches[0], code: 'LOT-CADUCADO', availableQuantity: 8, expirationStatus: 'EXPIRED' as const }],
+    };
+    vi.mocked(inventoryApi.getProduct).mockResolvedValue(expiredProduct);
+    const user = userEvent.setup(); renderPage();
+    await fill(user, { quantity: '3', reason: 'Vencimiento', observation: '', lotCode: 'LOT-CADUCADO' });
+    await user.click(screen.getByRole('button', { name: 'Registrar baja' }));
+
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText(/3 unidades.*LOT-CADUCADO.*Vencimiento/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Confirmar baja' }));
+    expect(inventoryApi.registerBatchWriteOff).toHaveBeenCalledExactlyOnceWith({
+      batchId: 'batch-1', quantity: 3, reason: 'Vencimiento',
+    });
+  });
+
+  it('rechaza el motivo Vencimiento en un lote que todavía no caduca', async () => {
+    const user = userEvent.setup(); renderPage();
+    await fill(user, { quantity: '3', reason: 'Vencimiento', observation: '' });
+    await user.click(screen.getByRole('button', { name: 'Registrar baja' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El motivo Vencimiento solo aplica a lotes caducados');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(inventoryApi.registerBatchWriteOff).not.toHaveBeenCalled();
   });
 
   it.each(['0', '-2', '1.5', 'abc', '3.0', '2147483648'])('rechaza la cantidad %s antes de confirmar', async (quantity) => {

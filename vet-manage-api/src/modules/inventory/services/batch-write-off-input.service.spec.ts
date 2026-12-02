@@ -4,7 +4,7 @@ import { validateBatchWriteOffInput, WRITE_OFF_MESSAGES } from './batch-write-of
 const batchId = '123e4567-e89b-42d3-a456-426614174000';
 const valid = { batchId, quantity: 3, reason: 'Daño', observation: 'Envase roto' };
 
-describe('Validación de bajas de lote (HU-19a)', () => {
+describe('Validación de bajas de lote (HU-19a/HU-19b)', () => {
   it.each(['Daño', 'Pérdida', 'Vencimiento'])('acepta el motivo %s y normaliza la observación', (reason) => {
     expect(validateBatchWriteOffInput({ ...valid, reason, observation: '  Envase roto  ' }))
       .toEqual({ valid: true, value: { ...valid, reason, observation: 'Envase roto' }, errors: {} });

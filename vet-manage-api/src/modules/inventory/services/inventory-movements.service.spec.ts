@@ -80,6 +80,13 @@ describe('InventoryMovementsService (HU-19a)', () => {
 
   it('registra vencimiento solo cuando la fecha del lote ya pasó', async () => {
     const { service, tx, movement } = setup(8, 8);
+    tx.batch.findUnique.mockResolvedValue({
+      id: batchId,
+      productId: 'product-1',
+      availableQuantity: 8,
+      expirationDate: new Date('2000-01-01T00:00:00.000Z'),
+      product: { isActive: true },
+    });
     tx.inventoryMovement.create.mockResolvedValue({ ...movement, quantity: 3, reason: 'Vencimiento', stockBefore: 8, stockAfter: 5 });
     tx.batch.updateManyAndReturn.mockResolvedValue([{ id: batchId, productId: 'product-1', availableQuantity: 5 }]);
     tx.product.updateManyAndReturn.mockResolvedValue([{ id: 'product-1', stock: 5 }]);
@@ -96,6 +103,24 @@ describe('InventoryMovementsService (HU-19a)', () => {
     await expect(service.registerWriteOff({ batchId, quantity: 2, reason: 'Vencimiento' }, userId))
       .rejects.toMatchObject({ statusCode: 409, message: 'El lote todavía no ha caducado' });
     expect(tx.batch.updateManyAndReturn).not.toHaveBeenCalled();
+  });
+
+  it('considera vigente el lote que vence hoy', async () => {
+    const { service, tx } = setup(8, 8);
+    const now = new Date();
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    tx.batch.findUnique.mockResolvedValue({
+      id: batchId,
+      productId: 'product-1',
+      availableQuantity: 8,
+      expirationDate: today,
+      product: { isActive: true },
+    });
+
+    await expect(service.registerWriteOff({ batchId, quantity: 3, reason: 'Vencimiento' }, userId))
+      .rejects.toMatchObject({ statusCode: 409, message: 'El lote todavía no ha caducado' });
+    expect(tx.batch.updateManyAndReturn).not.toHaveBeenCalled();
+    expect(tx.inventoryMovement.create).not.toHaveBeenCalled();
   });
 
   it('rechaza datos inválidos antes de abrir una transacción', async () => {
