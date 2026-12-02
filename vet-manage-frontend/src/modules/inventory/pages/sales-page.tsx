@@ -119,7 +119,23 @@ export function SalesPage({ historyOnly = false }: { historyOnly?: boolean }) {
         </div>
       )}
 
-      {historyOnly && <div className="sales-history-card">{loading && <div className="empty-state" role="status">Cargando historial…</div>}{!loading && sales.length === 0 && <div className="empty-state"><strong>Aún no hay ventas</strong><span>Las ventas confirmadas aparecerán aquí.</span></div>}{!loading && sales.length > 0 && <div className="sales-history-list">{sales.map((sale) => <article className="sales-history-item" key={sale.id}><div><strong>Venta {sale.id.slice(0, 8).toUpperCase()}</strong><span>{new Date(sale.createdAt).toLocaleString('es-EC')} · {sale.cashier}</span></div><div><span>{sale.items.reduce((count, item) => count + item.quantity, 0)} unidades</span><strong>{money(sale.total)}</strong></div><details><summary>Ver detalle</summary><ul>{sale.items.map((item) => <li key={item.id}>{item.productName} · {item.quantity} × {money(item.unitPrice)} · lote {item.batchCode}</li>)}</ul></details></article>)}</div>}</div>}
+      {historyOnly && <div className="sales-history-card">
+        {loading && <div className="empty-state" role="status">Cargando historial…</div>}
+        {!loading && sales.length === 0 && <div className="empty-state"><strong>Aún no hay ventas</strong><span>Las ventas confirmadas aparecerán aquí.</span></div>}
+        {!loading && sales.length > 0 && <div className="sales-history-list">{sales.map((sale) => (
+          <article className="sales-history-item" key={sale.id}>
+            <div><strong>Venta {sale.id.slice(0, 8).toUpperCase()}</strong><span>{new Date(sale.createdAt).toLocaleString('es-EC')} · {sale.cashier}</span></div>
+            <div><span>{sale.items.reduce((count, item) => count + item.quantity, 0)} unidades</span><strong>{money(sale.total)}</strong></div>
+            <details>
+              <summary>Ver detalle</summary>
+              <ul>{sale.items.map((item) => <li key={item.id}>{item.productName} · {item.quantity} × {money(item.unitPrice)} · lote {item.batchCode}</li>)}</ul>
+              {hasPermission('inventory:register-sale-return') && (
+                <Link className="button button--ghost button--small" to={`/inventory/sale-returns/new?saleId=${encodeURIComponent(sale.id)}`}>Registrar devolución</Link>
+              )}
+            </details>
+          </article>
+        ))}</div>}
+      </div>}
     </section>
   );
 }
