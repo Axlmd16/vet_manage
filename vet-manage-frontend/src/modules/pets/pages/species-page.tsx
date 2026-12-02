@@ -35,6 +35,7 @@ function ActivateIcon() {
 }
 
 const statusLabel = (isActive: boolean) => (isActive ? 'Activa' : 'Inactiva');
+const SEARCH_MAX = 100;
 
 function StatusBadge({ isActive }: { isActive: boolean }) {
   return <span className={`status-badge status-badge--${isActive ? 'active' : 'inactive'}`}>{statusLabel(isActive)}</span>;
@@ -231,6 +232,7 @@ export function SpeciesPage() {
             type="search"
             aria-label="Buscar especies por nombre"
             placeholder="Buscar especie por nombre"
+            maxLength={SEARCH_MAX}
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
           />
