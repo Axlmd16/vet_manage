@@ -176,4 +176,10 @@ describe('Catálogos de permisos y roles', () => {
     }
     expect(keysOf('client').size).toBe(0);
   });
+
+  it('solo el Recepcionista, el Gerente y el Veterinario actualizan pacientes (HU-08)', () => {
+    const withUpdate = ROLES.filter((role) => role.name !== 'superadmin' && keysOf(role.name).has('pets:update')).map((role) => role.name);
+    expect(withUpdate.sort()).toEqual(['manager', 'receptionist', 'veterinarian']);
+    expect(keysOf('veterinary_technician').has('pets:read')).toBe(true);
+  });
 });
