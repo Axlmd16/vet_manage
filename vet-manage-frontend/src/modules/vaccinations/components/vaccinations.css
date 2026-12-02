@@ -1,0 +1,20 @@
+/* Vacunaciones en la ficha del paciente (HU-21). */
+.patient-vaccinations { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e5ebf0; }
+.patient-vaccinations__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.patient-vaccinations__header h4 { margin: 0; font-size: 15px; }
+.patient-vaccinations__empty { margin: 0; color: #7f8b98; font-size: 13px; }
+.patient-vaccinations__table td, .patient-vaccinations__table th { white-space: nowrap; font-size: 12px; }
+
+.vaccination-form { margin-bottom: 16px; padding: 16px; border: 1px solid #dfe6ec; border-radius: 12px; background: #fafcff; }
+.vaccination-form__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.vaccination-form__header div { display: grid; gap: 2px; }
+.vaccination-form__header span { color: #7f8b98; font-size: 12px; }
+.vaccination-form__weight { padding: 6px 12px; border-radius: 999px; color: #2f55c4 !important; background: #eaf0ff; font-size: 13px !important; font-weight: 700; }
+.vaccination-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.vaccination-form__wide { grid-column: 1 / -1; }
+.vaccination-form__pending { grid-column: 1 / -1; margin: -4px 0 2px; padding: 9px 12px; border: 1px dashed #f5c26b; border-radius: 9px; color: #9a6420; background: #fff7ea; font-size: 12px; font-weight: 600; }
+.vaccination-form__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
+@media (max-width: 640px) {
+  .vaccination-form__grid { grid-template-columns: 1fr; }
+}

@@ -5,9 +5,9 @@ La clínica no tiene dónde registrar las vacunas que aplica, así que no puede 
 ## What Changes
 
 - Nueva tabla `vaccinations` y nuevo módulo `src/modules/vaccinations/` (creado desde `_template`).
-- `POST /patients/:patientId/vaccinations` (permiso `vaccinations:create`): registra la vacunación con el mensaje «Vacunación registrada exitosamente».
-- `GET /patients/:patientId/vaccinations` (permiso `vaccinations:read`): lista básica de vacunaciones del paciente para mostrar la nueva (Esc. 1). Los filtros de consulta quedan para HU-23.
-- `GET /vaccinations/vaccines` (permiso `vaccinations:create`): vacunas disponibles para elegir, tomadas de los productos activos del inventario (Módulo 3) en la categoría «Vacunas». El laboratorio es la marca del producto.
+- `POST /pets/:patientId/vaccinations` (permiso `vaccinations:create`): registra la vacunación con el mensaje «Vacunación registrada exitosamente».
+- `GET /pets/:patientId/vaccinations` (permiso `vaccinations:read`): lista básica de vacunaciones del paciente para mostrar la nueva (Esc. 1). Los filtros de consulta quedan para HU-23.
+- `GET /vaccinations/vaccines` (permiso `vaccinations:create`): vacunas disponibles para elegir. **Por ahora es una lista fija** detrás de la interfaz `VaccineCatalog`; se reemplazará por los productos del inventario (Módulo 3) cuando ese módulo los exponga. La pantalla muestra que este apartado está en desarrollo y fuera de las pruebas de QA.
 - Validaciones de la HU: campos obligatorios, fecha de aplicación no futura, próxima vacuna posterior a la aplicación, formato de dosis (cantidad mayor que cero con unidad `ml`, `mg`, `tableta` o `dosis`) y de lote (letras, números y guiones, hasta 20).
 - El responsable (usuario de la sesión) y la fecha y hora del registro los pone el servidor; no se aceptan desde la petición.
 - Auditoría «Registrar» en el nuevo módulo «Vacunaciones», en la misma transacción.
@@ -24,11 +24,12 @@ La clínica no tiene dónde registrar las vacunas que aplica, así que no puede 
 
 ## Impact
 
-- **Datos:** cambio de esquema compartido (tabla `vaccinations` con referencias a `patients`, `products` y `users`). Hay que avisar al grupo antes de crear la migración.
+- **Datos:** cambio de esquema compartido (tabla `vaccinations` con referencias a `patients`, `users` y, opcional, `products`). Hay que avisar al grupo.
 - **API:** nuevo módulo `vaccinations`; catálogo de auditoría.
 - **Frontend:** ficha del paciente en `src/modules/pets/` y nuevo servicio de vacunaciones.
 - **Permisos:** se reutilizan `vaccinations:create` y `vaccinations:read` (Veterinario y Técnico Veterinario, ya definidos).
 - **Dependencias:**
   - HU-12 (ficha del paciente): integrada.
-  - **Módulo 3 (Inventario):** el módulo `InventoryModule` no exporta ningún servicio y no existe la categoría «Vacunas» ni productos de vacunas. Hace falta acordar con el Módulo 3 que exporte un servicio de solo lectura de productos activos por categoría y que registre la categoría «Vacunas» con sus productos y marcas. Sin eso no se puede elegir la vacuna.
+  - **Módulo 3 (Inventario):** todavía no exporta sus productos ni tiene la categoría «Vacunas». Por decisión del PO se usa una lista fija temporal; conectar el inventario queda como cambio posterior (solo un proveedor nuevo de `VaccineCatalog`).
   - El Técnico Veterinario no tiene `inventory:read`; por eso las vacunas se exponen con un endpoint propio bajo `vaccinations:create`.
+  - Pacientes: se consultan con un servicio exportado por `PetsModule`.

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { PawIcon, PlusIcon, SearchIcon } from '../../../common/components/icons';
 import { useToast } from '../../../common/components/toast-context';
 import { useAuth } from '../../auth/auth-context';
+import { PatientVaccinationsSection } from '../../vaccinations/components/patient-vaccinations-section';
 import { PatientForm } from '../components/patient-form';
 import {
   EMPTY_RESULT_MESSAGE,
@@ -286,6 +287,7 @@ export function PatientsPage() {
                 </div>
                 <div><dt>Color</dt><dd>{selectedPatient.color ?? 'No registrado'}</dd></div>
               </dl>
+              <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
               <div className="patient-detail__actions">
                 <button type="button" className="button button--secondary" onClick={() => setSelectedPatient(null)}>
                   Cerrar

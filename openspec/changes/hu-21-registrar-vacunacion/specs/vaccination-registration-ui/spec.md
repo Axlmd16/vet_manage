@@ -16,11 +16,15 @@ The patient record in `/pets` SHALL show a section «Vacunaciones» to users wit
 - **THEN** the button «Registrar vacunación» is not shown
 
 ### Requirement: Vaccination form
-The form SHALL show the patient's current weight in its header, a vaccine selector with the laboratory shown read-only, and the fields application date, lot, dose, next vaccine date and observations. It SHALL apply the same rules as the API before sending, highlight the invalid fields and show the same messages. It SHALL NOT have fields for the responsible user or the registration time.
+The form SHALL show the patient's current weight in its header, a vaccine selector with the laboratory shown read-only, and the fields application date, lot, dose, next vaccine date and observations. It SHALL apply the same rules as the API before sending, highlight the invalid fields and show the same messages. It SHALL NOT have fields for the responsible user or the registration time. While the vaccines come from the fixed list, it SHALL show next to the selector the notice «Selección de vacuna en desarrollo: por ahora se usa una lista fija; se conectará con el inventario (Módulo 3). Este apartado no forma parte de las pruebas de QA.»
 
 #### Scenario: Positive - current weight in the header
 - **WHEN** the form opens for a patient that weighs 12.5 kg
 - **THEN** the header shows «Peso vigente: 12,5 kg»
+
+#### Scenario: Positive - pending notice for the vaccine selector
+- **WHEN** the form opens
+- **THEN** the notice that the vaccine selection is in development and out of QA scope is shown next to the selector
 
 #### Scenario: Positive - registration saved
 - **WHEN** the user fills the required fields with valid values and presses «Guardar»

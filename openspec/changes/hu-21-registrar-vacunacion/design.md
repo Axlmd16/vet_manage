@@ -20,20 +20,21 @@
 ## Decisions
 
 1. **Modelo `Vaccination` (`prisma/schema/vaccinations.prisma`, tabla `vaccinations`)**
-   - `id`, `patientId` (FK `patients`, Restrict), `productId` (FK `products`, Restrict).
-   - `vaccineName` (150) y `laboratory` (100): copia del nombre del producto y de su marca al momento del registro, para que el historial no cambie si el producto se renombra.
+   - `id`, `patientId` (FK `patients`, Restrict), `productId` (UUID opcional, sin relación todavía). Mientras se use la lista fija queda en `null`. No se declara la relación con `products` para no modificar `inventory.prisma` (Módulo 3); el adaptador del inventario la agregará en su propio cambio.
+   - `vaccineName` (150) y `laboratory` (100): copia del nombre de la vacuna y del laboratorio al momento del registro, para que el historial no cambie si el catálogo cambia.
    - `lot` (20), `doseAmount` Decimal(8,2), `doseUnit` enum `DoseUnit { ML, MG, TABLET, DOSE }`.
    - `applicationDate` Date, `nextDoseDate` Date?, `observations` (500)?.
    - `appliedById` (FK `users`, Restrict) y `createdAt` (fecha y hora del registro).
    - Índices por `patientId` y `applicationDate`. La anulación (HU-24) agregará sus columnas en su propia migración.
 
-2. **Vacunas desde el inventario (dependencia del Módulo 3)**
-   - Se pide al Módulo 3 exportar desde `InventoryModule` un servicio de solo lectura, por ejemplo `ProductCatalogQuery.listActiveByCategory(name)` → `{ id, name, brandName }[]`, y `findActiveInCategory(id, name)`.
-   - La categoría se identifica por el nombre «Vacunas» (constante `VACCINE_CATEGORY_NAME`).
-   - Si el producto elegido no existe, está inactivo o no es de «Vacunas»: 400 «La vacuna seleccionada no está disponible».
+2. **Vacunas: lista fija temporal detrás de una interfaz (decisión del PO, 02/12/2026)**
+   - El Módulo 3 todavía no expone sus productos. Mientras tanto, las vacunas salen de una lista fija en el API (`StaticVaccineCatalog`, en `src/modules/vaccinations/catalog/`), con `id`, nombre y laboratorio.
+   - Los servicios dependen solo de la interfaz `VaccineCatalog` (`list()` y `findById(id)`), registrada con el token `VACCINE_CATALOG`. Cuando el Módulo 3 exporte su servicio de solo lectura (productos activos de la categoría «Vacunas» con su marca), se cambia el proveedor por un adaptador sin tocar los servicios ni la pantalla.
+   - La petición envía `vaccineId`. Si no está en el catálogo: 400 «La vacuna seleccionada no está disponible».
+   - En el formulario se muestra el aviso «Selección de vacuna en desarrollo: por ahora se usa una lista fija; se conectará con el inventario (Módulo 3). Este apartado no forma parte de las pruebas de QA.»
 
 3. **Validaciones (todas antes de escribir; se devuelven los campos inválidos en `errors`)**
-   - Obligatorios: `applicationDate`, `productId`, `lot`, `dose` → 400 «Por favor, complete todos los campos obligatorios». El laboratorio sale del producto.
+   - Obligatorios: `applicationDate`, `vaccineId`, `lot`, `dose` → 400 «Por favor, complete todos los campos obligatorios». El laboratorio sale del producto.
    - `applicationDate` `DD-MM-AAAA`: inexistente o mal escrita → «Fecha de aplicación inválida»; posterior a hoy (zona de la clínica) → «La fecha de aplicación no puede ser posterior a la fecha actual»; anterior a la fecha de nacimiento del paciente → «La fecha de aplicación no puede ser anterior a la fecha de nacimiento del paciente».
    - `nextDoseDate` (opcional): igual o anterior a la aplicación → «La fecha de la próxima vacuna debe ser posterior a la fecha de aplicación».
    - `dose`: `^\d{1,4}([.,]\d{1,2})?\s*(ml|mg|tableta|tabletas|dosis)$` (sin distinguir mayúsculas), cantidad > 0 y ≤ 9999,99 → si no, «La dosis debe ser una cantidad mayor a cero con su unidad (ml, mg, tableta o dosis)».
@@ -57,11 +58,12 @@
 
 ## Risks / Trade-offs
 
-- [El Módulo 3 no exporta el servicio o no crea la categoría «Vacunas»] → Bloquea el registro. Mitigación: acordar el contrato antes de programar; mientras tanto se puede avanzar con el modelo, las validaciones y las pruebas usando un doble del servicio.
+- [Lista fija de vacunas] → Datos de ejemplo, no reales del inventario. Se marca en pantalla como «en desarrollo» y fuera del alcance de QA; el cambio al Módulo 3 se limita a un proveedor nuevo de `VaccineCatalog`.
+- [Pacientes de otro módulo del dominio] → El módulo de vacunaciones consulta el paciente mediante un servicio exportado por `PetsModule`, no leyendo su tabla.
 - [Cambio de esquema compartido] → Avisar al grupo, generar la migración con `prisma migrate diff` y verificarla en una base vacía (QA).
 - [Producto renombrado o inactivado después] → El registro conserva el nombre y el laboratorio copiados.
 
 ## Open Questions
 
-- ¿El Módulo 3 acepta exportar el servicio de solo lectura y crear la categoría «Vacunas»? ¿O prefieren identificar las vacunas de otra forma (por ejemplo, una marca de producto)?
+- Contrato final con el Módulo 3 (servicio de solo lectura y categoría «Vacunas»): pendiente; no bloquea esta HU.
 - La regla «fecha de aplicación no anterior al nacimiento del paciente» no está en la HU; se propone como valor límite lógico.

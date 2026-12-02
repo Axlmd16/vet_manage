@@ -1,25 +1,25 @@
 ## ADDED Requirements
 
 ### Requirement: Register a vaccination
-The system SHALL expose `POST /api/v1/patients/:patientId/vaccinations`, protected by the permission `vaccinations:create`, with `applicationDate` (`DD-MM-AAAA`), `productId`, `lot`, `dose` and, optionally, `nextDoseDate` (`DD-MM-AAAA`) and `observations`. On success it SHALL store the vaccination with the vaccine name and the laboratory taken from the selected product, and answer HTTP `201` with the message "Vacunación registrada exitosamente".
+The system SHALL expose `POST /api/v1/pets/:patientId/vaccinations`, protected by the permission `vaccinations:create`, with `applicationDate` (`DD-MM-AAAA`), `vaccineId`, `lot`, `dose` and, optionally, `nextDoseDate` (`DD-MM-AAAA`) and `observations`. On success it SHALL store the vaccination with the vaccine name and the laboratory taken from the selected vaccine, and answer HTTP `201` with the message "Vacunación registrada exitosamente".
 
 #### Scenario: Positive - registration with valid data
 - **WHEN** a Veterinarian registers for an active patient the application date "15-05-2026", the vaccine "Rabia", the lot "A123" and the dose "1 ml"
-- **THEN** the vaccination is stored with the laboratory of the selected product, the system answers `201` with "Vacunación registrada exitosamente" and the vaccination appears in `GET /patients/:patientId/vaccinations`
+- **THEN** the vaccination is stored with the laboratory of the selected vaccine, the system answers `201` with "Vacunación registrada exitosamente" and the vaccination appears in `GET /pets/:patientId/vaccinations`
 
 #### Scenario: Positive - without optional fields
 - **WHEN** a Veterinary Technician registers a vaccination without `nextDoseDate` nor `observations`
 - **THEN** the vaccination is stored with those fields empty and the system answers `201`
 
-### Requirement: Vaccines available from inventory
-The system SHALL expose `GET /api/v1/vaccinations/vaccines`, protected by `vaccinations:create`, returning the active inventory products of the category "Vacunas" with their brand as laboratory. The vaccinations module SHALL obtain them through a read-only service exported by the inventory module and SHALL NOT query the inventory tables directly.
+### Requirement: Available vaccines
+The system SHALL expose `GET /api/v1/vaccinations/vaccines`, protected by `vaccinations:create`, returning the vaccines that can be selected, each with id, name and laboratory. The services SHALL obtain them only through the `VaccineCatalog` interface. Until the inventory module (Module 3) exposes its products, the catalog SHALL be a fixed list in the API; replacing it SHALL NOT require changes in the registration service or in the screen.
 
 #### Scenario: Positive - list of vaccines
 - **WHEN** a Veterinary Technician requests the vaccines
-- **THEN** the system returns each active product of the category "Vacunas" with its id, name and laboratory
+- **THEN** the system returns each vaccine of the catalog with its id, name and laboratory
 
-#### Scenario: Negative - product not available
-- **WHEN** the registration sends a `productId` that does not exist, is inactive or is not in the category "Vacunas"
+#### Scenario: Negative - vaccine not available
+- **WHEN** the registration sends a `vaccineId` that is not in the catalog
 - **THEN** the system answers `400` with "La vacuna seleccionada no está disponible" and nothing is stored
 
 ### Requirement: Required fields
