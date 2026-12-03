@@ -128,6 +128,14 @@ export class PatientRepository {
     });
   }
 
+  // Datos mínimos del paciente que necesitan otros módulos (HU-21 vacunaciones).
+  findSummary(id: string) {
+    return this.prisma.patient.findUnique({
+      where: { id },
+      select: { id: true, name: true, code: true, status: true, birthDate: true, weightKg: true },
+    });
+  }
+
   async searchPatients(query: PatientSearchQuery): Promise<{ patients: PatientSearchRecord[]; total: number }> {
     const search = query.search?.trim();
     const where: Prisma.PatientWhereInput = search ? patientSearchWhere(search) : {};

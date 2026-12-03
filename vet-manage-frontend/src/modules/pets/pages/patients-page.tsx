@@ -4,6 +4,7 @@ import { useToast } from '../../../common/components/toast-context';
 import { useAuth } from '../../auth/auth-context';
 import { PatientEditForm } from '../components/patient-edit-form';
 import { ClinicalHistoryModal } from '../components/clinical-history-modal';
+import { PatientVaccinationsSection } from '../../vaccinations/components/patient-vaccinations-section';
 import { PatientForm } from '../components/patient-form';
 import { PATIENT_EDIT_MESSAGES } from '../schemas/patient';
 import {
@@ -362,6 +363,7 @@ export function PatientsPage() {
                 </div>
                 <div><dt>Color</dt><dd>{selectedPatient.color ?? 'No registrado'}</dd></div>
               </dl>
+              <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
               <div className="patient-detail__actions">
                 {canEdit(selectedPatient) && (
                   <button type="button" className="button button--primary" onClick={() => openEdit(selectedPatient)}>

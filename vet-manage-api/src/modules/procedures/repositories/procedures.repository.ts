@@ -44,6 +44,14 @@ export class ProceduresRepository {
     });
   }
 
+  updateStatus(id: string, isActive: boolean, tx: Prisma.TransactionClient) {
+    return tx.procedure.update({
+      where: { id },
+      data: { isActive },
+      include: procedureInclude,
+    });
+  }
+
   create(
     input: {
       procedureTypeId: string;
