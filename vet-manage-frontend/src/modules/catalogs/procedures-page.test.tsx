@@ -11,14 +11,14 @@ vi.mock('./procedure-types.service', () => ({
   procedureTypesApi: { listActive: vi.fn() },
 }));
 vi.mock('./procedures.service', () => ({
-  proceduresApi: { list: vi.fn(), register: vi.fn() },
+  proceduresApi: { list: vi.fn(), register: vi.fn(), deactivate: vi.fn(), activate: vi.fn() },
 }));
 vi.mock('../inventory/services/inventory-api', () => ({
   inventoryApi: { listProducts: vi.fn() },
 }));
 
 vi.mock('../auth/auth-context', () => ({
-  useAuth: () => ({ hasPermission: (permission: string) => ['procedures:read', 'procedures:create'].includes(permission) }),
+  useAuth: () => ({ hasPermission: (permission: string) => ['procedures:read', 'procedures:create', 'procedures:deactivate'].includes(permission) }),
 }));
 
 const type = { id: 'type-1', name: 'Cirugía' };
@@ -105,5 +105,20 @@ describe('ProceduresPage', () => {
     });
     expect(await screen.findByText('Castración Felina')).toBeInTheDocument();
     expect(showToast).toHaveBeenCalledWith('Procedimiento registrado exitosamente', 'success');
+  });
+
+  it('inactivates an active procedure', async () => {
+    vi.mocked(proceduresApi.list).mockResolvedValue([created]);
+    vi.mocked(proceduresApi.deactivate).mockResolvedValue({ ...created, isActive: false });
+    const { showToast } = renderPage();
+
+    await screen.findByText('Castración Felina');
+    await userEvent.click(screen.getByRole('button', { name: 'Inactivar' }));
+
+    await waitFor(() => {
+      expect(proceduresApi.deactivate).toHaveBeenCalledWith(created.id);
+    });
+    expect(await screen.findByText('Inactivo')).toBeInTheDocument();
+    expect(showToast).toHaveBeenCalledWith('Procedimiento inactivado correctamente', 'success');
   });
 });

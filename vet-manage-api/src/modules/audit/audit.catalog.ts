@@ -23,6 +23,7 @@ export const AUDIT_MODULES = {
   procedures: 'Procedimientos',
   clinicalHistory: 'Historia clínica',
   roles: 'Permisos por rol',
+  vaccinations: 'Vacunaciones',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

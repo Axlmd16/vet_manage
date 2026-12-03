@@ -1,0 +1,53 @@
+import { Injectable } from '@nestjs/common';
+import { ApiException } from '../../../common/errors/api-exception.js';
+import type { Procedure } from '../../../generated/prisma/client.js';
+import { PrismaService } from '../../../infrastructure/database/prisma/prisma.service.js';
+import { AUDIT_ACTIONS, AUDIT_MODULES } from '../../audit/audit.catalog.js';
+import { AuditService } from '../../audit/services/audit.service.js';
+import { ProceduresRepository } from '../repositories/procedures.repository.js';
+
+export const PROCEDURE_STATUS_MESSAGES = {
+  notFound: 'Procedimiento no encontrado',
+  inactivated: 'Procedimiento inactivado correctamente',
+  activated: 'Procedimiento activado correctamente',
+} as const;
+
+const statusLabel = (isActive: boolean) => (isActive ? 'Activo' : 'Inactivo');
+
+export type ChangedProcedureStatus = { message: string; procedure: Procedure };
+
+@Injectable()
+export class ChangeProcedureStatusService {
+  constructor(
+    private readonly proceduresRepository: ProceduresRepository,
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
+
+  async execute(id: string, isActive: boolean, actorId: string): Promise<ChangedProcedureStatus> {
+    const message = isActive ? PROCEDURE_STATUS_MESSAGES.activated : PROCEDURE_STATUS_MESSAGES.inactivated;
+
+    const procedure = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.procedure.findUnique({
+        where: { id },
+        include: { procedureType: { select: { id: true, name: true } } },
+      });
+      if (!existing) throw ApiException.notFound(PROCEDURE_STATUS_MESSAGES.notFound);
+
+      if (existing.isActive === isActive) return existing;
+
+      const updated = await this.proceduresRepository.updateStatus(id, isActive, tx);
+      await this.audit.record(tx, {
+        actorId,
+        action: isActive ? AUDIT_ACTIONS.activate : AUDIT_ACTIONS.inactivate,
+        module: AUDIT_MODULES.procedures,
+        affectedRecord: `${updated.name} (${updated.procedureType.name})`,
+        previousValue: { status: statusLabel(existing.isActive) },
+        newValue: { status: statusLabel(isActive) },
+      });
+      return updated;
+    });
+
+    return { message, procedure };
+  }
+}
