@@ -79,3 +79,6 @@
   .patient-form__actions { justify-content: stretch; }
   .patient-form__actions > * { flex: 1; }
 }
+
+.patients-action-button { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+.patients-action-button:disabled { opacity: .55; cursor: not-allowed; }
