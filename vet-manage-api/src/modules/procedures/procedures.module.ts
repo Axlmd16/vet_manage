@@ -4,11 +4,12 @@ import { AuditModule } from '../audit/audit.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { ProceduresController } from './routes/procedures.controller.js';
 import { ProceduresRepository } from './repositories/procedures.repository.js';
+import { ChangeProcedureStatusService } from './services/change-procedure-status.service.js';
 import { RegisterProcedureService } from './services/register-procedure.service.js';
 
 @Module({
   imports: [PrismaModule, AuditModule, IdentityModule],
   controllers: [ProceduresController],
-  providers: [ProceduresRepository, RegisterProcedureService],
+  providers: [ProceduresRepository, RegisterProcedureService, ChangeProcedureStatusService],
 })
 export class ProceduresModule {}
