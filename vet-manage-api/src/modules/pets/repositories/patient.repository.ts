@@ -121,6 +121,13 @@ export class PatientRepository {
     return tx.patient.update({ where: { id }, data, select: patientRecordSelect });
   }
 
+  findById(id: string) {
+    return this.prisma.patient.findUnique({
+      where: { id },
+      select: { id: true, name: true, status: true, clientId: true },
+    });
+  }
+
   async searchPatients(query: PatientSearchQuery): Promise<{ patients: PatientSearchRecord[]; total: number }> {
     const search = query.search?.trim();
     const where: Prisma.PatientWhereInput = search ? patientSearchWhere(search) : {};
