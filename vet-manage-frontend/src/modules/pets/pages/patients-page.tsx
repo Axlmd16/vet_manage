@@ -3,6 +3,7 @@ import { PawIcon, PlusIcon, SearchIcon } from '../../../common/components/icons'
 import { useToast } from '../../../common/components/toast-context';
 import { useAuth } from '../../auth/auth-context';
 import { ClinicalHistoryModal } from '../components/clinical-history-modal';
+import { PatientVaccinationsSection } from '../../vaccinations/components/patient-vaccinations-section';
 import { PatientForm } from '../components/patient-form';
 import {
   EMPTY_RESULT_MESSAGE,
@@ -342,6 +343,7 @@ export function PatientsPage() {
                 </div>
                 <div><dt>Color</dt><dd>{selectedPatient.color ?? 'No registrado'}</dd></div>
               </dl>
+              <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
               <div className="patient-detail__actions">
                 {canActivate(selectedPatient) && (
                   <button

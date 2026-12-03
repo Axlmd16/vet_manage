@@ -1,4 +1,4 @@
-import { getJson, postJson } from '../../infrastructure/api/http-client';
+import { getJson, patchJson, postJson } from '../../infrastructure/api/http-client';
 
 export interface ClinicalProcedureSupply {
   productId: string;
@@ -35,5 +35,14 @@ export const proceduresApi = {
   },
   register(draft: RegisterClinicalProcedureDraft) {
     return postJson<ClinicalProcedure, RegisterClinicalProcedureDraft>('/procedures', draft);
+  },
+  changeStatus(id: string, isActive: boolean) {
+    return patchJson<ClinicalProcedure, { isActive: boolean }>(`/procedures/${id}/status`, { isActive });
+  },
+  deactivate(id: string) {
+    return patchJson<ClinicalProcedure, Record<string, never>>(`/procedures/${id}/deactivate`, {});
+  },
+  activate(id: string) {
+    return patchJson<ClinicalProcedure, Record<string, never>>(`/procedures/${id}/activate`, {});
   },
 };
