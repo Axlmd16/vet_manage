@@ -7,12 +7,14 @@ import { InventoryMovementsController } from './inventory-movements.controller.j
 import { InventoryMovementsService } from './services/inventory-movements.service.js';
 import { SalesController } from '../sales/sales.controller.js';
 import { SalesService } from '../sales/services/sales.service.js';
+import { SaleReturnsController } from '../sales/sale-returns.controller.js';
+import { SaleReturnsService } from '../sales/services/sale-returns.service.js';
 import { PromotionsController } from './promotions.controller.js';
 import { PromotionsService } from './services/promotions.service.js';
 
 @Module({
   imports: [PrismaModule, IdentityModule],
-  controllers: [InventoryController, SalesController, InventoryMovementsController, PromotionsController],
-  providers: [InventoryService, SalesService, InventoryMovementsService, PromotionsService],
+  controllers: [InventoryController, SalesController, SaleReturnsController, InventoryMovementsController, PromotionsController],
+  providers: [InventoryService, SalesService, SaleReturnsService, InventoryMovementsService, PromotionsService],
 })
 export class InventoryModule {}

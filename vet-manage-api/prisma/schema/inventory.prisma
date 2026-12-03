@@ -211,9 +211,12 @@ model ProductReturn {
   type           ReturnType   @map("return_type")
   occurredAt     DateTime     @default(now()) @map("occurred_at")
   saleDetailId   String       @map("sale_detail_id") @db.Uuid
+  condition      String?      @map("product_condition") @db.Text
+  userId         String?      @map("user_id") @db.Uuid
 
   batch          Batch        @relation(fields: [batchId], references: [id], onDelete: Restrict)
   saleDetail     SaleDetail   @relation(fields: [saleDetailId], references: [id], onDelete: Restrict)
+  user           User?        @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([batchId])
   @@index([saleDetailId])

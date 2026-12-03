@@ -10,7 +10,7 @@ import { SalesService } from '../../src/modules/sales/services/sales.service.js'
 // Solo se ejecuta con una URL explícita de pruebas; nunca toma DATABASE_URL de la aplicación.
 const connectionString = process.env.INVENTORY_TEST_DATABASE_URL;
 
-describe.skipIf(!connectionString)('HU-19a con PostgreSQL real', () => {
+describe.skipIf(!connectionString)('HU-19a/HU-19b con PostgreSQL real', () => {
   let prisma: PrismaClient;
   let service: InventoryMovementsService;
   let categoryId: string;
@@ -100,7 +100,7 @@ describe.skipIf(!connectionString)('HU-19a con PostgreSQL real', () => {
     expect(await balances()).toMatchObject({ batch: 6, stock: 6, movements: [{ reason: 'Pérdida', observation: null }] });
   });
 
-  it('una venta HU-08 y una baja HU-19a comparten el historial y conservan ambas existencias', async () => {
+  it('una venta HU-08 y una baja HU-19 comparten el historial y conservan ambas existencias', async () => {
     const sales = new SalesService(prisma as never);
     await sales.create({ items: [{ productId, quantity: 2 }] }, userId);
     await service.registerWriteOff({ batchId, quantity: 3, reason: 'Daño', observation: 'Envase roto' }, userId);
@@ -136,7 +136,7 @@ describe.skipIf(!connectionString)('HU-19a con PostgreSQL real', () => {
     expect(await balances()).toMatchObject({ batch: 4, stock: 4, movements: [] });
   });
 
-  it('rechaza entradas inválidas, datos incompletos y Vencimiento sin modificar datos', async () => {
+  it('rechaza entradas inválidas y datos incompletos sin modificar datos', async () => {
     for (const input of [
       { batchId, quantity: 0, reason: 'Daño' },
       { batchId, quantity: -1, reason: 'Daño' },
@@ -144,11 +144,41 @@ describe.skipIf(!connectionString)('HU-19a con PostgreSQL real', () => {
       { batchId, quantity: 'abc', reason: 'Daño' },
       { batchId, quantity: 1 },
       { quantity: 1, reason: 'Daño' },
-      { batchId, quantity: 1, reason: 'Vencimiento' },
     ]) {
       await expect(service.registerWriteOff(input, userId)).rejects.toMatchObject({ statusCode: 400 });
     }
     expect(await balances()).toMatchObject({ batch: 20, stock: 20, movements: [] });
+  });
+
+  it('escenario 3: da de baja unidades de un lote vencido y conserva la trazabilidad', async () => {
+    await prisma.batch.update({
+      where: { id: batchId },
+      data: { availableQuantity: 8, expirationDate: new Date('2000-01-01T00:00:00.000Z') },
+    });
+    await prisma.product.update({ where: { id: productId }, data: { stock: 8 } });
+
+    const result = await service.registerWriteOff({ batchId, quantity: 3, reason: 'Vencimiento' }, userId);
+
+    expect(result.batch.availableQuantity).toBe(5);
+    expect(result.product.stock).toBe(5);
+    expect(result.movement).toMatchObject({
+      type: 'BAJA', quantity: 3, reason: 'Vencimiento',
+      previousBalance: 8, resultingBalance: 5,
+      user: { id: userId, firstName: 'Bodeguero' },
+    });
+    expect((await balances()).movements).toHaveLength(1);
+  });
+
+  it('escenario 4: rechaza Vencimiento en un lote vigente sin alterar existencias', async () => {
+    await prisma.batch.update({
+      where: { id: batchId },
+      data: { availableQuantity: 8, expirationDate: new Date('2099-12-31T00:00:00.000Z') },
+    });
+    await prisma.product.update({ where: { id: productId }, data: { stock: 8 } });
+
+    await expect(service.registerWriteOff({ batchId, quantity: 3, reason: 'Vencimiento' }, userId))
+      .rejects.toMatchObject({ statusCode: 409, message: 'El lote todavía no ha caducado' });
+    expect(await balances()).toMatchObject({ batch: 8, stock: 8, movements: [] });
   });
 
   it('revierte ambos descuentos cuando falla la FK del usuario al guardar el movimiento', async () => {

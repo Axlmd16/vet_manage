@@ -5,6 +5,7 @@ import { PrismaService } from '../../../infrastructure/database/prisma/prisma.se
 import type { ListInventoryMovementsQueryDto } from '../dtos/list-inventory-movements-query.dto.js';
 import type { RegisterBatchWriteOffDto } from '../dtos/register-batch-write-off.dto.js';
 import { validateBatchWriteOffInput } from './batch-write-off-input.service.js';
+import { isExpirationDateExpired } from './expiration-alerts.service.js';
 
 const movementInclude = {
   batch: { select: { id: true, code: true, product: { select: { id: true, code: true, name: true } } } },
@@ -35,10 +36,8 @@ export class InventoryMovementsService {
         });
         if (!existing) throw ApiException.notFound('Lote no encontrado');
         if (!existing.product.isActive) throw ApiException.conflict('El producto del lote está inactivo');
-        if (validation.value.reason === 'Vencimiento') {
-          const today = new Date().toISOString().slice(0, 10);
-          const expirationDate = existing.expirationDate.toISOString().slice(0, 10);
-          if (expirationDate >= today) throw ApiException.conflict('El lote todavía no ha caducado');
+        if (validation.value.reason === 'Vencimiento' && !isExpirationDateExpired(existing.expirationDate)) {
+          throw ApiException.conflict('El lote todavía no ha caducado');
         }
         if (existing.availableQuantity === 0) throw ApiException.conflict('El lote no tiene unidades disponibles');
         if (quantity > existing.availableQuantity) {

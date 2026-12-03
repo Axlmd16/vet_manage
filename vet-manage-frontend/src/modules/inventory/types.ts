@@ -167,6 +167,30 @@ export type InventoryMovementsPage = {
 };
 export type SaleDraft = { items: Array<{ productId: string; quantity: number }> };
 
+export type ReturnableSaleItem = {
+  saleDetailId: string;
+  productId: string;
+  productName: string;
+  batchId: string;
+  batchCode: string;
+  soldQuantity: number;
+  returnedQuantity: number;
+  remainingQuantity: number;
+};
+
+export type SaleReturnDraft = {
+  saleId: string;
+  saleDetailId: string;
+  quantity: number;
+  reason: string;
+  condition: 'Apto para venta' | 'No apto para venta';
+};
+
+export type SaleReturnResult = SaleReturnDraft & {
+  id: string;
+  remainingQuantity: number;
+};
+
 export type Sale = {
   id: string;
   total: string;

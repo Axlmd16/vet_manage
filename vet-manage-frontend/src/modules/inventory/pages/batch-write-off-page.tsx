@@ -38,7 +38,7 @@ export function BatchWriteOffPage() {
         <div>
           <span className="eyebrow">Inventario · Bajas</span>
           <h2>Registrar baja de lote</h2>
-          <p>Retira unidades por daño o pérdida y conserva el registro de lo ocurrido.</p>
+          <p>Retira unidades por daño, pérdida o vencimiento y conserva el registro de lo ocurrido.</p>
         </div>
       </div>
       {lastResult && (

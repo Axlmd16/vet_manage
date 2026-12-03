@@ -1,4 +1,5 @@
 import { getJson, patchJson, postJson } from '../../../infrastructure/api/http-client';
+import type { ReturnableSaleItem, SaleReturnDraft, SaleReturnResult } from '../types';
 import type { BatchDetail, BatchEntryDraft, BatchEntryResult, BatchInventoryMovement, BatchStockAdjustmentDraft, BatchStockAdjustmentResult, BatchWriteOffDraft, BatchWriteOffResult, CatalogItem, ExpirationAlert, InventoryCategory, InventoryMovementsPage, Product, ProductDetail, ProductDraft, ProductSearchFilters, Promotion, PromotionDraft, Sale, SaleDraft } from '../types';
 
 export const inventoryApi = {
@@ -95,5 +96,13 @@ export const inventoryApi = {
   },
   listSales() {
     return getJson<Sale[]>('/inventory/sales');
+  },
+  getReturnableItems(saleId: string) {
+    return getJson<{ saleId: string; items: ReturnableSaleItem[] }>(
+      `/inventory/sales/${encodeURIComponent(saleId)}/returnable-items`,
+    );
+  },
+  registerSaleReturn(draft: SaleReturnDraft, requestId: string) {
+    return postJson<SaleReturnResult, SaleReturnDraft>('/inventory/sale-returns', draft, { 'Idempotency-Key': requestId });
   },
 };
