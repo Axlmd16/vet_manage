@@ -66,6 +66,11 @@ model Patient {
   // Agendamiento de Citas
   citas             Cita[]
   solicitudesEspera SolicitudEspera[]
+  // Historia clínica inicial (HU-29). Relación 1:1, creada en primera consulta.
+  clinicalHistory   ClinicalHistory?
+
+  // Vacunaciones (HU-21)
+  vaccinations Vaccination[]
 
   @@index([clientId])
   @@index([status])

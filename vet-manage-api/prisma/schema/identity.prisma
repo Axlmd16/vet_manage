@@ -77,6 +77,8 @@ model User {
   deactivatedClients Client[]     @relation("ClientDeactivatedBy")
   purchaseOrderReceipts PurchaseOrderReceipt[]
   productReturns     ProductReturn[]
+  clinicalHistoriesCreated ClinicalHistory[] @relation("ClinicalHistoryCreatedBy")
+  clinicalHistoryCorrectionsCreated ClinicalHistoryCorrection[] @relation("ClinicalHistoryCorrectionCreatedBy")
 
   // agendamiento de Citas
   horariosBase           HorarioBase[]      @relation("HorarioBaseVeterinario")
@@ -92,6 +94,8 @@ model User {
   devolucionesRealizadas Devolucion[]       @relation("DevolucionRealizadaPor")
   ofertasTurno           OfertaTurno[]      @relation("OfertaTurnoVeterinario")
   notifications          Notification[]
+  vaccinationsApplied    Vaccination[]      @relation("VaccinationAppliedBy")
+  vaccinationChangesMade VaccinationChange[] @relation("VaccinationChangeChangedBy")
 
   @@index([status])
   @@map("users")

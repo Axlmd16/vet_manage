@@ -48,6 +48,7 @@ model Product {
   batches  Batch[]
   saleDetails SaleDetail[]
   purchaseOrderItems PurchaseOrderItem[]
+  procedureSupplies ProcedureSupply[]
 
   @@index([name])
   @@index([categoryId])
