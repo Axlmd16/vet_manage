@@ -1,4 +1,4 @@
-import { getJson, postJson } from '../../../infrastructure/api/http-client';
+import { getJson, patchJson, postJson } from '../../../infrastructure/api/http-client';
 import type {
   ClientOption,
   PatientQuery,
@@ -19,6 +19,9 @@ export const patientApi = {
     params.set('page', String(query.page ?? 1));
     params.set('pageSize', String(query.pageSize ?? 20));
     return getJson<PatientSearchResponse>(`/pets?${params.toString()}`);
+  },
+  inactivatePatient(patientId: string) {
+    return patchJson<{ id: string; status: 'INACTIVE' }, Record<string, never>>(`/pets/${patientId}/inactivate`, {});
   },
   // Usa el listado del dominio de clientes (HU-01) filtrando solo los activos.
   async searchActiveClients(search: string) {
