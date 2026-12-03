@@ -1,0 +1,39 @@
+import type { DoseUnit } from '../../../generated/prisma/client.js';
+import type { VaccinationRecord } from '../repositories/vaccination.repository.js';
+import { formatDate, formatDose } from './vaccination-rules.js';
+
+export type VaccinationItem = {
+  id: string;
+  vaccineName: string;
+  laboratory: string;
+  lot: string;
+  dose: string;
+  doseAmount: number;
+  doseUnit: DoseUnit;
+  applicationDate: string;
+  nextDoseDate: string | null;
+  observations: string | null;
+  appliedBy: { id: string; fullName: string };
+  registeredAt: string;
+};
+
+export function toVaccinationItem(record: VaccinationRecord): VaccinationItem {
+  const doseAmount = Number(record.doseAmount);
+  return {
+    id: record.id,
+    vaccineName: record.vaccineName,
+    laboratory: record.laboratory,
+    lot: record.lot,
+    dose: formatDose(doseAmount, record.doseUnit),
+    doseAmount,
+    doseUnit: record.doseUnit,
+    applicationDate: formatDate(record.applicationDate),
+    nextDoseDate: record.nextDoseDate ? formatDate(record.nextDoseDate) : null,
+    observations: record.observations,
+    appliedBy: {
+      id: record.appliedBy.id,
+      fullName: `${record.appliedBy.person.firstName} ${record.appliedBy.person.lastName}`.trim(),
+    },
+    registeredAt: record.createdAt.toISOString(),
+  };
+}

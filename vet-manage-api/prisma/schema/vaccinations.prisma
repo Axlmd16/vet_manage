@@ -1,0 +1,34 @@
+// Vacunaciones aplicadas a un paciente (HU-21, Módulo 1).
+
+enum DoseUnit {
+  ML
+  MG
+  TABLET
+  DOSE
+}
+
+model Vaccination {
+  id              String    @id @default(uuid()) @db.Uuid
+  patientId       String    @map("patient_id") @db.Uuid
+  // Producto del inventario (Módulo 3). Queda en null mientras las vacunas salgan de la lista fija temporal.
+  productId       String?   @map("product_id") @db.Uuid
+  // Copia del nombre y del laboratorio al registrar, para que el historial no cambie si cambia el catálogo.
+  vaccineName     String    @map("vaccine_name") @db.VarChar(150)
+  laboratory      String    @db.VarChar(100)
+  lot             String    @db.VarChar(20)
+  doseAmount      Decimal   @map("dose_amount") @db.Decimal(8, 2)
+  doseUnit        DoseUnit  @map("dose_unit")
+  applicationDate DateTime  @map("application_date") @db.Date
+  nextDoseDate    DateTime? @map("next_dose_date") @db.Date
+  observations    String?   @db.VarChar(500)
+  // Responsable y fecha del registro: los pone el servidor con la sesión.
+  appliedById     String    @map("applied_by_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  patient   Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  appliedBy User    @relation("VaccinationAppliedBy", fields: [appliedById], references: [id], onDelete: Restrict)
+
+  @@index([patientId])
+  @@index([applicationDate])
+  @@map("vaccinations")
+}
