@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ApiException } from '../../../common/errors/api-exception.js';
 import { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma/prisma.service.js';
 import type { PurchaseOrderStatusFilter } from '../dtos/list-purchase-orders-query.dto.js';
@@ -16,6 +17,7 @@ const orderSelection = {
     select: {
       id: true,
       quantity: true,
+      receivedQuantity: true,
       unitPrice: true,
       subtotal: true,
       product: { select: { id: true, code: true, name: true } },
@@ -23,6 +25,38 @@ const orderSelection = {
     orderBy: { product: { name: 'asc' } },
   },
 } as const satisfies Prisma.PurchaseOrderSelect;
+
+// HU-28: datos mínimos de la orden para validar y registrar una recepción.
+const receivableOrderSelection = {
+  id: true,
+  number: true,
+  status: true,
+  items: {
+    select: {
+      id: true,
+      quantity: true,
+      receivedQuantity: true,
+      product: { select: { id: true, name: true, isActive: true } },
+    },
+  },
+} as const satisfies Prisma.PurchaseOrderSelect;
+
+const receiptSelection = {
+  id: true,
+  receivedAt: true,
+  user: { select: { id: true, person: { select: { firstName: true, lastName: true } } } },
+  items: {
+    select: {
+      id: true,
+      quantity: true,
+      batch: { select: { id: true, code: true, expirationDate: true } },
+      purchaseOrderItem: {
+        select: { id: true, product: { select: { id: true, code: true, name: true } } },
+      },
+    },
+    orderBy: { purchaseOrderItem: { product: { name: 'asc' } } },
+  },
+} as const satisfies Prisma.PurchaseOrderReceiptSelect;
 
 const summarySelection = {
   id: true,
@@ -36,6 +70,12 @@ const summarySelection = {
 
 export type PurchaseOrderRecord = Prisma.PurchaseOrderGetPayload<{ select: typeof orderSelection }>;
 export type PurchaseOrderSummaryRecord = Prisma.PurchaseOrderGetPayload<{ select: typeof summarySelection }>;
+export type ReceivableOrderRecord = Prisma.PurchaseOrderGetPayload<{
+  select: typeof receivableOrderSelection;
+}>;
+export type PurchaseOrderReceiptRecord = Prisma.PurchaseOrderReceiptGetPayload<{
+  select: typeof receiptSelection;
+}>;
 
 export type CreatePurchaseOrderData = {
   supplierId: string;
@@ -48,6 +88,13 @@ export type ListPurchaseOrdersInput = {
   pageSize: number;
   supplierId?: string;
   status?: PurchaseOrderStatusFilter;
+};
+
+export type RegisterReceiptLine = {
+  purchaseOrderItemId: string;
+  quantity: number;
+  batchCode: string;
+  expirationDate: Date;
 };
 
 @Injectable()
@@ -110,9 +157,125 @@ export class PurchaseOrdersRepository {
     return { orders, total };
   }
 
+  // HU-28: orden con lo pendiente de cada producto para validar la recepción.
+  findReceivableOrder(id: string): Promise<ReceivableOrderRecord | null> {
+    return this.prisma.purchaseOrder.findUnique({ where: { id }, select: receivableOrderSelection });
+  }
+
+  // HU-28: registra la recepción completa en una transacción: lote, existencias,
+  // movimiento de entrada, cantidades recibidas y estado de la orden se confirman juntos.
+  async registerReceipt(
+    orderId: string,
+    userId: string,
+    orderCode: string,
+    lines: RegisterReceiptLine[],
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const order = await tx.purchaseOrder.findUnique({
+        where: { id: orderId },
+        select: receivableOrderSelection,
+      });
+      if (!order) throw ApiException.notFound('Orden de compra no encontrada');
+      if (order.status === 'RECEIVED') throw ApiException.conflict('La orden de compra ya fue recibida');
+      if (order.status !== 'PENDING' && order.status !== 'PARTIALLY_RECEIVED') {
+        throw ApiException.conflict('La orden de compra no admite recepciones en su estado actual');
+      }
+
+      const receipt = await tx.purchaseOrderReceipt.create({
+        data: { purchaseOrderId: orderId, userId },
+        select: { id: true },
+      });
+
+      for (const line of lines) {
+        const item = order.items.find(({ id }) => id === line.purchaseOrderItemId);
+        if (!item) throw ApiException.badRequest('El producto no pertenece a la orden');
+        if (!item.product.isActive) {
+          throw ApiException.conflict(`El producto ${item.product.name} está inactivo y no se puede recibir`);
+        }
+
+        // El UPDATE condicional evita que dos recepciones simultáneas superen lo pendiente.
+        const updatedItem = await tx.purchaseOrderItem.updateMany({
+          where: {
+            id: item.id,
+            receivedQuantity: { lte: item.quantity - line.quantity },
+          },
+          data: { receivedQuantity: { increment: line.quantity } },
+        });
+        if (updatedItem.count !== 1) {
+          throw ApiException.conflict(
+            'La cantidad pendiente cambió mientras se procesaba la recepción. Actualiza e inténtalo de nuevo.',
+          );
+        }
+
+        const batch = await tx.batch.create({
+          data: {
+            productId: item.product.id,
+            code: line.batchCode,
+            expirationDate: line.expirationDate,
+            initialQuantity: line.quantity,
+            availableQuantity: line.quantity,
+          },
+          select: { id: true, code: true },
+        });
+
+        await tx.product.update({
+          where: { id: item.product.id },
+          data: { stock: { increment: line.quantity } },
+          select: { id: true },
+        });
+
+        const receiptItem = await tx.purchaseOrderReceiptItem.create({
+          data: {
+            receiptId: receipt.id,
+            purchaseOrderItemId: item.id,
+            batchId: batch.id,
+            quantity: line.quantity,
+          },
+          select: { id: true },
+        });
+
+        await tx.inventoryMovement.create({
+          data: {
+            batchId: batch.id,
+            type: 'ENTRADA',
+            quantity: line.quantity,
+            stockBefore: 0,
+            stockAfter: line.quantity,
+            reason: `Recepción de la orden de compra ${orderCode}`,
+            observation: `Lote ${batch.code}`,
+            userId,
+            purchaseOrderReceiptItemId: receiptItem.id,
+          },
+          select: { id: true },
+        });
+      }
+
+      const items = await tx.purchaseOrderItem.findMany({
+        where: { purchaseOrderId: orderId },
+        select: { quantity: true, receivedQuantity: true },
+      });
+      const status = items.every(({ quantity, receivedQuantity }) => receivedQuantity >= quantity)
+        ? 'RECEIVED'
+        : 'PARTIALLY_RECEIVED';
+      await tx.purchaseOrder.update({ where: { id: orderId }, data: { status }, select: { id: true } });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+  }
+
+  // HU-28: historial de recepciones de la orden para conservar la trazabilidad.
+  findReceipts(orderId: string): Promise<PurchaseOrderReceiptRecord[]> {
+    return this.prisma.purchaseOrderReceipt.findMany({
+      where: { purchaseOrderId: orderId },
+      select: receiptSelection,
+      orderBy: [{ receivedAt: 'desc' }, { id: 'desc' }],
+    });
+  }
+
   // Integración pedida por HU-26 para bloquear la desactivación de proveedores con órdenes pendientes.
+  // Una orden parcialmente recibida sigue teniendo cantidades por recibir.
   async hasPendingOrders(supplierId: string): Promise<boolean> {
-    const count = await this.prisma.purchaseOrder.count({ where: { supplierId, status: 'PENDING' } });
+    const count = await this.prisma.purchaseOrder.count({
+      where: { supplierId, status: { in: ['PENDING', 'PARTIALLY_RECEIVED'] } },
+    });
     return count > 0;
   }
 }

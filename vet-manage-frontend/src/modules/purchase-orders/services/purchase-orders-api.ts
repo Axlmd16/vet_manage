@@ -1,5 +1,11 @@
 import { getJson, postJson } from '../../../infrastructure/api/http-client';
-import type { PurchaseOrder, PurchaseOrderInput, PurchaseOrderListResponse } from '../types';
+import type {
+  PurchaseOrder,
+  PurchaseOrderInput,
+  PurchaseOrderListResponse,
+  PurchaseOrderReceipt,
+  PurchaseOrderReceiptInput,
+} from '../types';
 
 export const purchaseOrdersApi = {
   list(query: { page: number; pageSize: number }) {
@@ -13,5 +19,17 @@ export const purchaseOrdersApi = {
 
   create(input: PurchaseOrderInput) {
     return postJson<PurchaseOrder, PurchaseOrderInput>('/purchase-orders', input);
+  },
+
+  // HU-28: registra la recepción y devuelve la orden con su nuevo estado.
+  registerReceipt(id: string, input: PurchaseOrderReceiptInput) {
+    return postJson<PurchaseOrder, PurchaseOrderReceiptInput>(
+      `/purchase-orders/${encodeURIComponent(id)}/receipts`,
+      input,
+    );
+  },
+
+  listReceipts(id: string) {
+    return getJson<PurchaseOrderReceipt[]>(`/purchase-orders/${encodeURIComponent(id)}/receipts`);
   },
 };

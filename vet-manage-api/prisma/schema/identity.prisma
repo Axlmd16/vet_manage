@@ -67,6 +67,7 @@ model User {
   assignedUserRoles UserRole[]    @relation("UserRoleAssignedBy")
   auditLogs         AuditLog[]
   inventoryMovements InventoryMovement[]
+  purchaseOrderReceipts PurchaseOrderReceipt[]
 
   // agendamiento de Citas
   horariosBase            HorarioBase[]    @relation("HorarioBaseVeterinario")

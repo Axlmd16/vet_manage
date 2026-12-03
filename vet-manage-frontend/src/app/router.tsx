@@ -23,6 +23,7 @@ import { RolePermissionsPage } from '../modules/roles/pages/role-permissions-pag
 import { schedulingRoutes } from '../modules/scheduling/routes';
 import { PurchaseOrderDetailPage } from '../modules/purchase-orders/pages/purchase-order-detail-page';
 import { PurchaseOrderFormPage } from '../modules/purchase-orders/pages/purchase-order-form-page';
+import { PurchaseOrderReceivePage } from '../modules/purchase-orders/pages/purchase-order-receive-page';
 import { PurchaseOrdersPage } from '../modules/purchase-orders/pages/purchase-orders-page';
 import { SupplierFormPage } from '../modules/suppliers/pages/supplier-form-page';
 import { SuppliersPage } from '../modules/suppliers/pages/suppliers-page';
@@ -67,6 +68,7 @@ const router = createBrowserRouter(
           <Route path="inventory/purchase-orders" element={<RequirePermission permission="purchase-orders:read"><PurchaseOrdersPage /></RequirePermission>} />
           <Route path="inventory/purchase-orders/new" element={<RequirePermission permission="purchase-orders:create"><PurchaseOrderFormPage /></RequirePermission>} />
           <Route path="inventory/purchase-orders/:id" element={<RequirePermission permission="purchase-orders:read"><PurchaseOrderDetailPage /></RequirePermission>} />
+          <Route path="inventory/purchase-orders/:id/receive" element={<RequirePermission permission="purchase-orders:receive"><PurchaseOrderReceivePage /></RequirePermission>} />
           <Route path="inventory/suppliers/:id/edit" element={<RequirePermission permission="suppliers:read"><RequirePermission permission="suppliers:update"><SupplierFormPage /></RequirePermission></RequirePermission>} />
           <Route path="users" element={<RequirePermission permission="users:read"><UsersPage /></RequirePermission>} />
           <Route path="users/new" element={<RequirePermission permission="users:create"><UserRegisterPage /></RequirePermission>} />
