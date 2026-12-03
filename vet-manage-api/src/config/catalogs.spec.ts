@@ -123,6 +123,14 @@ describe('Catálogos de permisos y roles', () => {
     }
   });
 
+  it('permite al Administrador y al Técnico Veterinario gestionar el catálogo de procedimientos (HU-39)', () => {
+    for (const role of ['administrator', 'veterinary_technician']) {
+      expect(keysOf(role).has('procedures:create')).toBe(true);
+      expect(keysOf(role).has('procedures:read')).toBe(true);
+      expect(keysOf(role).has('inventory:read')).toBe(true);
+    }
+  });
+
   it('Gerente y Bodeguero pueden gestionar el catálogo de inventario (HU-01)', () => {
     const catalogPermissions = [
       'inventory:manage-products', 'inventory:manage-categories', 'inventory:manage-brands',

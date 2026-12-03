@@ -5,6 +5,7 @@ import { CatalogsPage } from './catalogs-page';
 vi.mock('../../pets/pages/species-page', () => ({ SpeciesPage: () => <p>Panel de especies</p> }));
 vi.mock('../../pets/pages/breeds-page', () => ({ BreedsPage: () => <p>Panel de razas</p> }));
 vi.mock('../procedure-types-page', () => ({ ProcedureTypesPage: () => <p>Panel de tipos de procedimiento</p> }));
+vi.mock('../procedures-page', () => ({ ProceduresPage: () => <p>Panel de procedimientos clínicos</p> }));
 
 let permissions = new Set<string>();
 vi.mock('../../auth/auth-context', () => ({
@@ -40,5 +41,14 @@ describe('CatalogsPage', () => {
 
     expect(screen.getByRole('tab', { name: 'Tipos de procedimiento' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('Panel de tipos de procedimiento')).toBeInTheDocument();
+  });
+
+  it('separa el catálogo de procedimientos del catálogo de tipos', () => {
+    permissions = new Set(['procedures:read']);
+    render(<CatalogsPage />);
+
+    expect(screen.getByRole('tab', { name: 'Procedimientos clínicos' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Panel de procedimientos clínicos')).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Tipos de procedimiento' })).not.toBeInTheDocument();
   });
 });

@@ -18,6 +18,9 @@ export const procedureTypesApi = {
   list() {
     return getJson<ProcedureType[]>('/procedure-types');
   },
+  listActive() {
+    return getJson<Pick<ProcedureType, 'id' | 'name'>[]>('/procedure-types/active');
+  },
   register(draft: RegisterProcedureTypeDraft) {
     return postJson<ProcedureType, RegisterProcedureTypeDraft>('/procedure-types', draft);
   },

@@ -107,7 +107,7 @@ Entonces el sistema no permite procesar la solicitud, manteniendo la opción des
 
 | Actor | Requisitos vinculados |
 | --- | --- |
-| Administrador / Técnico Veterinario | RF-37 |
+| Administrador / Técnico Veterinario | RF-42 |
 
 **Historia**
 

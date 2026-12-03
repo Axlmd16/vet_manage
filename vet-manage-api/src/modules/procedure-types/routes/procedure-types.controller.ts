@@ -20,6 +20,12 @@ export class ProcedureTypesController {
     return success(await this.procedureTypesRepository.findAll(), 'Tipos de procedimiento consultados correctamente');
   }
 
+  @Get('active')
+  @RequirePermissions('procedure-types:read')
+  async listActiveProcedureTypes() {
+    return success(await this.procedureTypesRepository.findActive(), 'Tipos de procedimiento activos');
+  }
+
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @RequirePermissions('procedure-types:create')
