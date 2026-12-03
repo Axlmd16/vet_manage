@@ -155,6 +155,8 @@ export const ROLES: readonly RoleDefinition[] = [
       'inventory:read', 'inventory:manage-products', 'inventory:manage-categories', 'inventory:manage-brands',
       'inventory:register-entry', 'inventory:adjust-stock', 'inventory:register-write-off',
       'inventory:register-sale-return',
+      // HU-28: el Bodeguero consulta las órdenes y registra sus recepciones.
+      'purchase-orders:read', 'purchase-orders:receive',
     ],
   },
   {

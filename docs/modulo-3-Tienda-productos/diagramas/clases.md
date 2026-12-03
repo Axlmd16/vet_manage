@@ -14,7 +14,7 @@ El módulo contempla:
 - Detalle de pago.
 - Devoluciones de productos.
 - Notificaciones relacionadas con la operación.
-- Órdenes de compra a proveedores (HU-27).
+- Órdenes de compra a proveedores (HU-27) y su recepción (HU-28).
 
 La clase `Usuario` se representa como una referencia externa al módulo de
 identidad.
@@ -84,6 +84,7 @@ Registra entradas, salidas y ajustes de existencias.
 | `motivo` | String | Motivo del movimiento. |
 | `fechaHora` | DateTime | Fecha y hora del movimiento. |
 | `usuarioId` | UUID | Referencia externa al usuario que registra el movimiento. |
+| `recepcionDetalleId` | UUID | Referencia opcional a `DetalleRecepcionOrdenCompra`; vincula las entradas con la recepción. |
 
 ### Promocion
 
@@ -213,8 +214,34 @@ Representa un producto solicitado en una orden de compra (HU-27).
 | `ordenCompraId` | UUID | Referencia a `OrdenCompra` (FK). |
 | `productoId` | UUID | Referencia a `Producto` (FK). |
 | `cantidad` | Integer | Cantidad solicitada, mayor que cero. |
+| `cantidadRecibida` | Integer | Cantidad acumulada recibida; lo pendiente es `cantidad - cantidadRecibida`. |
 | `precioUnitario` | Decimal | Precio unitario acordado, mayor que cero. |
 | `subtotal` | Decimal | `cantidad × precioUnitario`. |
+
+### RecepcionOrdenCompra
+
+Representa una recepción registrada por el Bodeguero para una orden de compra
+(HU-28).
+
+| Atributo | Tipo | Descripción |
+|---|---|---|
+| `id` | UUID | Identificador único (PK). |
+| `ordenCompraId` | UUID | Referencia a `OrdenCompra` (FK). |
+| `fechaHora` | DateTime | Fecha y hora de la recepción. |
+| `usuarioId` | UUID | Referencia externa al usuario que la registró. |
+
+### DetalleRecepcionOrdenCompra
+
+Representa la cantidad recibida de un producto, con su lote y su movimiento de
+entrada (HU-28).
+
+| Atributo | Tipo | Descripción |
+|---|---|---|
+| `id` | UUID | Identificador único (PK). |
+| `recepcionId` | UUID | Referencia a `RecepcionOrdenCompra` (FK). |
+| `detalleOrdenCompraId` | UUID | Referencia a `DetalleOrdenCompra` (FK). |
+| `loteId` | UUID | Referencia al `Lote` creado en la recepción (FK). |
+| `cantidad` | Integer | Cantidad recibida, mayor que cero y no mayor que lo pendiente. |
 
 ### Usuario (referencia externa)
 
@@ -277,6 +304,8 @@ con el modelo `User` definido en `prisma/schema/identity.prisma`.
 | Valor | Descripción |
 |---|---|
 | `PENDIENTE` | La orden fue registrada y aún no se reciben los productos. |
+| `PARCIALMENTE_RECIBIDA` | Se recibió parte de lo solicitado y quedan cantidades pendientes. |
+| `RECIBIDA` | Todos los productos fueron recibidos en su totalidad. |
 
 ## Relaciones
 
@@ -300,6 +329,11 @@ con el modelo `User` definido en `prisma/schema/identity.prisma`.
 | `Proveedor` → `OrdenCompra` | 1:N | Un proveedor puede recibir varias órdenes de compra. |
 | `OrdenCompra` → `DetalleOrdenCompra` | 1:N | Una orden contiene uno o varios productos. |
 | `Producto` → `DetalleOrdenCompra` | 1:N | Un producto puede solicitarse en varias órdenes. |
+| `OrdenCompra` → `RecepcionOrdenCompra` | 1:N | Una orden puede tener varias recepciones. |
+| `RecepcionOrdenCompra` → `DetalleRecepcionOrdenCompra` | 1:N | Una recepción contiene una o varias cantidades recibidas. |
+| `DetalleOrdenCompra` → `DetalleRecepcionOrdenCompra` | 1:N | Un producto solicitado puede recibirse en varias recepciones. |
+| `Lote` → `DetalleRecepcionOrdenCompra` | 1:N | Cada lote recibido queda vinculado a su detalle de recepción. |
+| `DetalleRecepcionOrdenCompra` → `MovimientoInventario` | 0:N | Las entradas de la recepción se conservan en movimientos. |
 
 ## Consideraciones para la implementación
 
@@ -316,3 +350,6 @@ con el modelo `User` definido en `prisma/schema/identity.prisma`.
   y el movimiento registrado.
 - Crear una orden de compra no modifica existencias; el stock se actualiza al
   registrar la recepción de la orden.
+- La recepción crea el lote, incrementa las existencias solo por la cantidad
+  recibida, registra el movimiento de entrada y actualiza las cantidades recibidas
+  y el estado de la orden dentro de una transacción.
