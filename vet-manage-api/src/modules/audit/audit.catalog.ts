@@ -19,6 +19,8 @@ export const AUDIT_MODULES = {
   patients: 'Pacientes',
   species: 'Especies',
   breeds: 'Razas',
+  procedureTypes: 'Tipos de procedimiento',
+  procedures: 'Procedimientos',
   clinicalHistory: 'Historia clínica',
   roles: 'Permisos por rol',
   vaccinations: 'Vacunaciones',
