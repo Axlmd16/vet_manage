@@ -16,6 +16,14 @@ export class ProcedureTypesRepository {
     return this.prisma.procedureType.findMany({ orderBy: { name: 'asc' } });
   }
 
+  findActive(): Promise<Pick<ProcedureType, 'id' | 'name'>[]> {
+    return this.prisma.procedureType.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
   create(
     data: { name: string; description?: string | null },
     tx?: Prisma.TransactionClient,

@@ -20,6 +20,7 @@ export const AUDIT_MODULES = {
   species: 'Especies',
   breeds: 'Razas',
   procedureTypes: 'Tipos de procedimiento',
+  procedures: 'Procedimientos',
   clinicalHistory: 'Historia clínica',
   roles: 'Permisos por rol',
 } as const;

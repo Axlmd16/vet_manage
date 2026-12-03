@@ -5,7 +5,38 @@ model ProcedureType {
   isActive    Boolean  @default(true) @map("is_active")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
+  procedures  Procedure[]
 
   @@index([isActive])
   @@map("procedure_types")
+}
+
+model Procedure {
+  id                      String            @id @default(uuid()) @db.Uuid
+  procedureTypeId         String            @map("procedure_type_id") @db.Uuid
+  name                    String            @db.VarChar(150)
+  description             String?           @db.Text
+  basePrice               Decimal           @map("base_price") @db.Decimal(12, 2)
+  prerequisites            String?           @db.Text
+  requiresHospitalization Boolean           @default(false) @map("requires_hospitalization")
+  isActive                Boolean           @default(true) @map("is_active")
+  createdAt               DateTime          @default(now()) @map("created_at")
+  updatedAt               DateTime          @updatedAt @map("updated_at")
+  procedureType           ProcedureType     @relation(fields: [procedureTypeId], references: [id], onDelete: Restrict)
+  supplies                ProcedureSupply[]
+
+  @@index([procedureTypeId, isActive])
+  @@map("procedures")
+}
+
+model ProcedureSupply {
+  procedureId String    @map("procedure_id") @db.Uuid
+  productId   String    @map("product_id") @db.Uuid
+  quantity    Int
+  procedure   Procedure @relation(fields: [procedureId], references: [id], onDelete: Cascade)
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([procedureId, productId])
+  @@index([productId])
+  @@map("procedure_supplies")
 }
