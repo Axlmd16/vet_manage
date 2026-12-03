@@ -369,7 +369,18 @@ describe('BreedsPage – consultar raza (HU-20)', () => {
 
     await userEvent.type(screen.getByLabelText('Buscar raza por nombre'), 'xyz');
 
-    expect(await screen.findByText('No se encontraron razas con el criterio ingresado')).toBeInTheDocument();
+    expect(await screen.findByText('No se encontraron razas')).toBeInTheDocument();
+  });
+
+  it('muestra el mensaje cuando la búsqueda contiene solo espacios', async () => {
+    renderPage();
+    await screen.findByText('Labrador');
+    const callsBeforeSearch = vi.mocked(breedApi.listBreeds).mock.calls.length;
+
+    await userEvent.type(screen.getByLabelText('Buscar raza por nombre'), '   ');
+
+    expect(await screen.findByText('No se encontraron razas')).toBeInTheDocument();
+    expect(breedApi.listBreeds).toHaveBeenCalledTimes(callsBeforeSearch);
   });
 
   it('muestra el error de la API y conserva la búsqueda escrita', async () => {

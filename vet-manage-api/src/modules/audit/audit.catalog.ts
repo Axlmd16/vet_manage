@@ -1,6 +1,7 @@
 // Nombres de acciones y módulos que se guardan en la auditoría; cada HU agrega los que necesite.
 export const AUDIT_ACTIONS = {
   register: 'Registrar',
+  correct: 'Corregir',
   assignRoles: 'Asignar roles',
   inactivate: 'Inactivar',
   activate: 'Activar',
@@ -18,6 +19,9 @@ export const AUDIT_MODULES = {
   patients: 'Pacientes',
   species: 'Especies',
   breeds: 'Razas',
+  procedureTypes: 'Tipos de procedimiento',
+  procedures: 'Procedimientos',
+  clinicalHistory: 'Historia clínica',
   roles: 'Permisos por rol',
 } as const;
 
