@@ -3,6 +3,7 @@ import { ListPatientVaccinationsService } from './list-patient-vaccinations.serv
 
 const record = {
   id: 'v-1',
+  vaccineId: 'static-rabia',
   vaccineName: 'Rabia',
   laboratory: 'Zoetis',
   lot: 'A123',
@@ -26,6 +27,7 @@ describe('ListPatientVaccinationsService (HU-21)', () => {
     expect(vaccinations.listByPatient).toHaveBeenCalledWith('p1');
     expect(items).toEqual([{
       id: 'v-1',
+      vaccineId: 'static-rabia',
       vaccineName: 'Rabia',
       laboratory: 'Zoetis',
       lot: 'A123',

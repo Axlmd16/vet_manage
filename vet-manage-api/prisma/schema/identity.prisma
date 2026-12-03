@@ -92,6 +92,7 @@ model User {
   ofertasTurno           OfertaTurno[]      @relation("OfertaTurnoVeterinario")
   notifications          Notification[]
   vaccinationsApplied    Vaccination[]      @relation("VaccinationAppliedBy")
+  vaccinationChangesMade VaccinationChange[] @relation("VaccinationChangeChangedBy")
 
   @@index([status])
   @@map("users")

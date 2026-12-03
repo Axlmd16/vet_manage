@@ -8,7 +8,7 @@ import type { Vaccination } from '../types';
 import { PatientVaccinationsSection } from './patient-vaccinations-section';
 
 vi.mock('../services/vaccinations-api', () => ({
-  vaccinationsApi: { listVaccines: vi.fn(), listByPatient: vi.fn(), register: vi.fn() },
+  vaccinationsApi: { listVaccines: vi.fn(), listByPatient: vi.fn(), register: vi.fn(), update: vi.fn(), listChanges: vi.fn() },
 }));
 
 let permissions = new Set<string>();
@@ -21,6 +21,7 @@ const patient: { id: string; name: string; status: 'ACTIVE' | 'INACTIVE' | 'DEAC
 
 const rabia: Vaccination = {
   id: 'v-1',
+  vaccineId: 'static-rabia',
   vaccineName: 'Rabia',
   laboratory: 'Zoetis',
   lot: 'A123',
@@ -35,6 +36,7 @@ const rabia: Vaccination = {
 };
 
 const VET = ['vaccinations:read', 'vaccinations:create'];
+const VET_UPDATE = [...VET, 'vaccinations:update'];
 
 function renderSection(keys: string[], overrides: Partial<typeof patient> = {}) {
   permissions = new Set(keys);
@@ -60,6 +62,26 @@ async function fillValid(form: HTMLElement) {
   await userEvent.type(within(form).getByLabelText(/Dosis/), '1 ml');
 }
 
+async function openEdit() {
+  renderSection(VET_UPDATE);
+  const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
+  await userEvent.click(within(table).getByRole('button', { name: 'Editar' }));
+  const form = await screen.findByRole('form', { name: 'Editar vacunación' });
+  await within(form).findByRole('option', { name: 'Rabia' });
+  return form;
+}
+
+const loteChange = {
+  id: 'c-1',
+  field: 'lot',
+  fieldLabel: 'Lote',
+  previousValue: 'A123',
+  newValue: 'B456',
+  changedBy: { id: 'u-vet', fullName: 'Valeria Veterinaria QA' },
+  changedAt: '2026-12-02T15:30:00.000Z',
+  changedAtLabel: '02-12-2026 10:30',
+};
+
 describe('PatientVaccinationsSection (HU-21)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -68,6 +90,7 @@ describe('PatientVaccinationsSection (HU-21)', () => {
       { id: 'static-rabia', name: 'Rabia', laboratory: 'Zoetis' },
       { id: 'static-triple-felina', name: 'Triple felina', laboratory: 'Boehringer Ingelheim' },
     ]);
+    vi.mocked(vaccinationsApi.listChanges).mockResolvedValue([]);
   });
 
   // Visibilidad por rol y estado
@@ -179,5 +202,93 @@ describe('PatientVaccinationsSection (HU-21)', () => {
 
     expect(vaccinationsApi.register).not.toHaveBeenCalled();
     expect(screen.queryByRole('form', { name: 'Registrar vacunación' })).not.toBeInTheDocument();
+  });
+
+  // Edición (HU-22)
+  it('muestra «Editar» con permiso y precarga los datos con auditoría de solo lectura', async () => {
+    const form = await openEdit();
+
+    expect(within(form).getByLabelText(/Fecha de aplicación/)).toHaveValue('15-05-2026');
+    expect(within(form).getByLabelText(/Vacuna/)).toHaveValue('static-rabia');
+    expect(within(form).getByLabelText(/Laboratorio/)).toHaveValue('Zoetis');
+    expect(within(form).getByLabelText(/Lote/)).toHaveValue('A123');
+    expect(within(form).getByLabelText(/Dosis/)).toHaveValue('1 ml');
+    expect(within(form).getByLabelText(/Próxima vacuna/)).toHaveValue('15-05-2027');
+    const meta = within(form).getByLabelText('Datos de auditoría');
+    expect(within(meta).getByText(/Valeria Veterinaria QA/)).toBeInTheDocument();
+    expect(within(meta).getByText(/15-05-2026 11:30/)).toBeInTheDocument();
+    expect(within(form).queryByLabelText(/Responsable/)).not.toBeInTheDocument();
+    expect(vaccinationsApi.listChanges).toHaveBeenCalledWith('pt-1', 'v-1');
+  });
+
+  it('no muestra «Editar» sin vaccinations:update', async () => {
+    renderSection(VET);
+
+    const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
+    expect(within(table).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+  });
+
+  it('preselecciona la vacuna por nombre en registros antiguos sin vaccineId', async () => {
+    vi.mocked(vaccinationsApi.listByPatient).mockResolvedValueOnce([{ ...rabia, vaccineId: null }]);
+    const form = await openEdit();
+
+    expect(within(form).getByLabelText(/Vacuna/)).toHaveValue('static-rabia');
+  });
+
+  it('guarda los cambios, cierra el formulario, actualiza la fila, avisa y recarga el historial', async () => {
+    vi.mocked(vaccinationsApi.update).mockResolvedValue({ ...rabia, lot: 'B456' });
+    vi.mocked(vaccinationsApi.listChanges)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([loteChange]);
+    const form = await openEdit();
+    await userEvent.clear(within(form).getByLabelText(/Lote/));
+    await userEvent.type(within(form).getByLabelText(/Lote/), 'B456');
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(vaccinationsApi.update).toHaveBeenCalledWith('pt-1', 'v-1', {
+      applicationDate: '15-05-2026',
+      vaccineId: 'static-rabia',
+      lot: 'B456',
+      dose: '1 ml',
+      nextDoseDate: '15-05-2027',
+    });
+    expect(showToast).toHaveBeenCalledWith('Vacunación actualizada correctamente', 'success');
+    expect(screen.queryByRole('form', { name: 'Editar vacunación' })).not.toBeInTheDocument();
+    const table = within(screen.getByRole('table', { name: 'Vacunaciones del paciente' }));
+    expect(table.getByText('B456')).toBeInTheDocument();
+    expect(await screen.findByText('Lote: "A123" cambia a "B456"')).toBeInTheDocument();
+    expect(vaccinationsApi.listChanges).toHaveBeenCalledTimes(2);
+  });
+
+  it('no llama a la API ni agrega historial si no hay cambios', async () => {
+    const form = await openEdit();
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(vaccinationsApi.update).not.toHaveBeenCalled();
+    expect(within(form).getByRole('alert')).toHaveTextContent('No se detectaron cambios para guardar');
+    expect(vaccinationsApi.listChanges).toHaveBeenCalledTimes(1);
+  });
+
+  it('valida antes de guardar y conserva los datos (Esc. 3)', async () => {
+    const form = await openEdit();
+    await userEvent.clear(within(form).getByLabelText(/Lote/));
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(vaccinationsApi.update).not.toHaveBeenCalled();
+    expect(within(form).getByRole('alert')).toHaveTextContent('Por favor, complete todos los campos obligatorios');
+    expect(within(form).getByLabelText(/Lote/)).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('muestra el historial en solo lectura con usuario y fecha/hora', async () => {
+    vi.mocked(vaccinationsApi.listChanges).mockResolvedValueOnce([loteChange]);
+    await openEdit();
+
+    expect(await screen.findByText('Lote: "A123" cambia a "B456"')).toBeInTheDocument();
+    const history = screen.getByRole('region', { name: 'Historial de cambios' });
+    expect(within(history).getByText(/Valeria Veterinaria QA/)).toHaveTextContent('02-12-2026 10:30');
+    expect(within(history).queryByRole('button')).not.toBeInTheDocument();
   });
 });

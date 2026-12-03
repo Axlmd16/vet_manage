@@ -7,10 +7,12 @@ import { StaticVaccineCatalog, VACCINE_CATALOG } from './catalog/vaccine-catalog
 import { VaccinationRepository } from './repositories/vaccination.repository.js';
 import { VaccinationsController } from './routes/vaccinations.controller.js';
 import { ListPatientVaccinationsService } from './services/list-patient-vaccinations.service.js';
+import { ListVaccinationChangesService } from './services/list-vaccination-changes.service.js';
 import { ListVaccinesService } from './services/list-vaccines.service.js';
 import { RegisterVaccinationService } from './services/register-vaccination.service.js';
+import { UpdateVaccinationService } from './services/update-vaccination.service.js';
 
-// Vacunaciones del Módulo 1 (HU-21).
+// Vacunaciones del Módulo 1 (HU-21/HU-22).
 @Module({
   imports: [PrismaModule, AuditModule, IdentityModule, PetsModule],
   controllers: [VaccinationsController],
@@ -19,6 +21,8 @@ import { RegisterVaccinationService } from './services/register-vaccination.serv
     RegisterVaccinationService,
     ListPatientVaccinationsService,
     ListVaccinesService,
+    UpdateVaccinationService,
+    ListVaccinationChangesService,
     // TEMPORAL: lista fija hasta que el Módulo 3 exponga sus productos (tarea 5.1 de hu-21-registrar-vacunacion).
     { provide: VACCINE_CATALOG, useClass: StaticVaccineCatalog },
   ],

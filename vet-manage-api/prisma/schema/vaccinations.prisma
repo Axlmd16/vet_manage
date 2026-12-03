@@ -12,6 +12,8 @@ model Vaccination {
   patientId       String    @map("patient_id") @db.Uuid
   // Producto del inventario (Módulo 3). Queda en null mientras las vacunas salgan de la lista fija temporal.
   productId       String?   @map("product_id") @db.Uuid
+  // Opción del catálogo elegida; null en registros anteriores a HU-22 (se empareja por nombre).
+  vaccineId       String?   @map("vaccine_id") @db.VarChar(100)
   // Copia del nombre y del laboratorio al registrar, para que el historial no cambie si cambia el catálogo.
   vaccineName     String    @map("vaccine_name") @db.VarChar(150)
   laboratory      String    @db.VarChar(100)
@@ -27,8 +29,26 @@ model Vaccination {
 
   patient   Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
   appliedBy User    @relation("VaccinationAppliedBy", fields: [appliedById], references: [id], onDelete: Restrict)
+  changes   VaccinationChange[]
 
   @@index([patientId])
   @@index([applicationDate])
   @@map("vaccinations")
+}
+
+// Historial append-only de la edición de una vacunación (HU-22). Solo lo escribe el servicio de edición.
+model VaccinationChange {
+  id            String   @id @default(uuid()) @db.Uuid
+  vaccinationId String   @map("vaccination_id") @db.Uuid
+  field         String   @db.VarChar(30)
+  previousValue String?  @map("previous_value") @db.VarChar(500)
+  newValue      String?  @map("new_value") @db.VarChar(500)
+  changedById   String   @map("changed_by_id") @db.Uuid
+  changedAt     DateTime @default(now()) @map("changed_at")
+
+  vaccination Vaccination @relation(fields: [vaccinationId], references: [id], onDelete: Restrict)
+  changedBy   User        @relation("VaccinationChangeChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([vaccinationId, changedAt])
+  @@map("vaccination_changes")
 }

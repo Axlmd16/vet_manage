@@ -69,6 +69,7 @@ describe('RegisterVaccinationService (HU-21)', () => {
       {
         patientId: PATIENT_ID,
         productId: null,
+        vaccineId: 'static-rabia',
         vaccineName: 'Rabia',
         laboratory: 'Zoetis',
         lot: 'A123',
@@ -82,6 +83,7 @@ describe('RegisterVaccinationService (HU-21)', () => {
       ctx.tx,
     );
     expect(result.vaccination).toMatchObject({
+      vaccineId: 'static-rabia',
       vaccineName: 'Rabia',
       laboratory: 'Zoetis',
       dose: '1 ml',

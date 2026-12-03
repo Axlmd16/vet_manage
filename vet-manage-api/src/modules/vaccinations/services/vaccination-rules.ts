@@ -1,10 +1,15 @@
 import { ApiException } from '../../../common/errors/api-exception.js';
 import type { DoseUnit } from '../../../generated/prisma/client.js';
-import { clinicToday } from '../../pets/services/patients/birth-date.js';
+import { CLINIC_TIME_ZONE, clinicToday } from '../../pets/services/patients/birth-date.js';
+import type { VaccineCatalog } from '../catalog/vaccine-catalog.js';
 
 export const VACCINATION_MESSAGES = {
   registered: 'Vacunación registrada exitosamente',
+  updated: 'Vacunación actualizada correctamente',
+  noChanges: 'No se detectaron cambios para guardar',
   listed: 'Vacunaciones consultadas correctamente',
+  changesListed: 'Historial de cambios consultado correctamente',
+  vaccinationNotFound: 'Vacunación no encontrada',
   missing: 'Por favor, complete todos los campos obligatorios',
   invalidApplicationDate: 'Fecha de aplicación inválida',
   futureApplicationDate: 'La fecha de aplicación no puede ser posterior a la fecha actual',
@@ -21,6 +26,40 @@ export const VACCINATION_MESSAGES = {
 
 export const OBSERVATIONS_MAX = 500;
 export const REQUIRED_FIELDS = ['applicationDate', 'vaccineId', 'lot', 'dose'] as const;
+
+export const VACCINATION_CHANGE_FIELD_LABELS = {
+  applicationDate: 'Fecha de aplicación',
+  vaccine: 'Vacuna',
+  laboratory: 'Laboratorio',
+  lot: 'Lote',
+  dose: 'Dosis',
+  nextDoseDate: 'Próxima vacuna',
+  observations: 'Observaciones',
+} as const;
+
+export type VaccinationChangeField = keyof typeof VACCINATION_CHANGE_FIELD_LABELS;
+
+export type VaccinationFieldsDto = {
+  applicationDate?: unknown;
+  vaccineId?: unknown;
+  lot?: unknown;
+  dose?: unknown;
+  nextDoseDate?: unknown;
+  observations?: unknown;
+};
+
+export type ValidatedVaccinationFields = {
+  vaccineId: string;
+  productId: string | null;
+  vaccineName: string;
+  laboratory: string;
+  lot: string;
+  doseAmount: number;
+  doseUnit: DoseUnit;
+  applicationDate: Date;
+  nextDoseDate: Date | null;
+  observations: string | null;
+};
 
 const DATE_PATTERN = /^(\d{2})-(\d{2})-(\d{4})$/;
 const LOT_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
@@ -68,3 +107,78 @@ export function parseDose(value: unknown): { amount: number; unit: DoseUnit } | 
 export const isValidLot = (value: string) => LOT_PATTERN.test(value);
 
 export const formatDose = (amount: number, unit: DoseUnit) => `${String(amount).replace('.', ',')} ${DOSE_UNIT_LABELS[unit]}`;
+
+// Validación compartida por el registro (HU-21) y la edición (HU-22).
+export async function validateVaccinationFields(
+  dto: VaccinationFieldsDto,
+  birthDate: Date,
+  catalog: VaccineCatalog,
+): Promise<ValidatedVaccinationFields> {
+  const missing = REQUIRED_FIELDS.filter((field) => isBlank(dto[field]));
+  if (missing.length > 0) throw fail(VACCINATION_MESSAGES.missing, 400, [...missing], 'VACCINATION_MISSING_FIELDS');
+
+  const applicationDate = parseDate(dto.applicationDate);
+  if (!applicationDate) {
+    throw fail(VACCINATION_MESSAGES.invalidApplicationDate, 400, ['applicationDate'], 'VACCINATION_INVALID_APPLICATION_DATE');
+  }
+  if (isAfterToday(applicationDate)) {
+    throw fail(VACCINATION_MESSAGES.futureApplicationDate, 400, ['applicationDate'], 'VACCINATION_FUTURE_APPLICATION_DATE');
+  }
+  if (applicationDate.getTime() < birthDate.getTime()) {
+    throw fail(VACCINATION_MESSAGES.beforeBirth, 400, ['applicationDate'], 'VACCINATION_BEFORE_BIRTH');
+  }
+
+  let nextDoseDate: Date | null = null;
+  if (!isBlank(dto.nextDoseDate)) {
+    nextDoseDate = parseDate(dto.nextDoseDate);
+    if (!nextDoseDate) throw fail(VACCINATION_MESSAGES.invalidNextDoseDate, 400, ['nextDoseDate'], 'VACCINATION_INVALID_NEXT_DOSE_DATE');
+    if (nextDoseDate.getTime() <= applicationDate.getTime()) {
+      throw fail(VACCINATION_MESSAGES.nextDoseNotAfter, 400, ['nextDoseDate'], 'VACCINATION_NEXT_DOSE_NOT_AFTER');
+    }
+  }
+
+  const dose = parseDose(dto.dose);
+  if (!dose) throw fail(VACCINATION_MESSAGES.invalidDose, 400, ['dose'], 'VACCINATION_INVALID_DOSE');
+
+  const lot = typeof dto.lot === 'string' ? dto.lot.trim() : '';
+  if (!isValidLot(lot)) throw fail(VACCINATION_MESSAGES.invalidLot, 400, ['lot'], 'VACCINATION_INVALID_LOT');
+
+  let observations: string | null = null;
+  if (!isBlank(dto.observations)) {
+    observations = String(dto.observations).trim();
+    if (observations.length > OBSERVATIONS_MAX) {
+      throw fail(VACCINATION_MESSAGES.observationsTooLong, 400, ['observations'], 'VACCINATION_OBSERVATIONS_TOO_LONG');
+    }
+  }
+
+  const vaccine = await catalog.findById(String(dto.vaccineId).trim());
+  if (!vaccine) throw fail(VACCINATION_MESSAGES.vaccineUnavailable, 400, ['vaccineId'], 'VACCINATION_VACCINE_UNAVAILABLE');
+
+  return {
+    vaccineId: vaccine.id,
+    productId: vaccine.productId,
+    vaccineName: vaccine.name,
+    laboratory: vaccine.laboratory,
+    lot,
+    doseAmount: dose.amount,
+    doseUnit: dose.unit,
+    applicationDate,
+    nextDoseDate,
+    observations,
+  };
+}
+
+// Fecha y hora en la zona de la clínica: DD-MM-AAAA HH:mm.
+export function formatClinicDateTime(date: Date, timeZone: string = CLINIC_TIME_ZONE): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
+  return `${part('day')}-${part('month')}-${part('year')} ${part('hour')}:${part('minute')}`;
+}

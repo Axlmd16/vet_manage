@@ -7,14 +7,23 @@ import { ROLES } from '../../../config/roles.catalog.js';
 import { PERMISSIONS_METADATA } from '../../identity/decorators/require-permissions.decorator.js';
 import { StaticVaccineCatalog } from '../catalog/vaccine-catalog.js';
 import { RegisterVaccinationDto } from '../dtos/register-vaccination.dto.js';
+import { UpdateVaccinationDto } from '../dtos/update-vaccination.dto.js';
 import { ListVaccinesService } from '../services/list-vaccines.service.js';
 import { VaccinationsController } from './vaccinations.controller.js';
 
 function build() {
   const register = { register: vi.fn(async () => ({ message: 'Vacunación registrada exitosamente', vaccination: { id: 'v-1' } })) };
   const listPatient = { list: vi.fn(async () => [{ id: 'v-1' }]) };
-  const controller = new VaccinationsController(register as never, listPatient as never, new ListVaccinesService(new StaticVaccineCatalog()));
-  return { controller, register, listPatient };
+  const update = { update: vi.fn(async () => ({ message: 'Vacunación actualizada correctamente', vaccination: { id: 'v-1' } })) };
+  const changes = { list: vi.fn(async () => [{ id: 'c-1', field: 'lot' }]) };
+  const controller = new VaccinationsController(
+    register as never,
+    listPatient as never,
+    new ListVaccinesService(new StaticVaccineCatalog()),
+    update as never,
+    changes as never,
+  );
+  return { controller, register, listPatient, update, changes };
 }
 
 const permissionsOf = (method: keyof VaccinationsController) =>
@@ -23,10 +32,12 @@ const permissionsOf = (method: keyof VaccinationsController) =>
 const globalPipe = new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true });
 
 describe('VaccinationsController (HU-21)', () => {
-  it('registrar y ver las vacunas requieren vaccinations:create; listar requiere vaccinations:read', () => {
+  it('asigna los permisos de registro, edición y consulta', () => {
     expect(permissionsOf('register')).toEqual(['vaccinations:create']);
     expect(permissionsOf('vaccines')).toEqual(['vaccinations:create']);
     expect(permissionsOf('list')).toEqual(['vaccinations:read']);
+    expect(permissionsOf('update')).toEqual(['vaccinations:update']);
+    expect(permissionsOf('changes')).toEqual(['vaccinations:read']);
   });
 
   it('registra con el id del usuario de la sesión y responde 201 con el mensaje', async () => {
@@ -59,5 +70,32 @@ describe('VaccinationsController (HU-21)', () => {
       .filter((role) => role.name !== 'superadmin' && role.permissions.includes('vaccinations:create'))
       .map((role) => role.name);
     expect(withCreate.sort()).toEqual(['veterinarian', 'veterinary_technician']);
+  });
+
+  it('edita con el id del usuario de la sesión y responde con el mensaje', async () => {
+    const { controller, update } = build();
+
+    const response = await controller.update('p1', 'v-1', { lot: 'B456' }, { user: { id: 'u-tec' } } as never);
+
+    expect(update.update).toHaveBeenCalledWith('p1', 'v-1', { lot: 'B456' }, 'u-tec');
+    expect(response).toEqual(success({ id: 'v-1' }, 'Vacunación actualizada correctamente'));
+  });
+
+  it('responde 401 al editar sin usuario en la sesión', async () => {
+    await expect(build().controller.update('p1', 'v-1', {}, {} as never)).rejects.toBeInstanceOf(ApiException);
+  });
+
+  it('consulta el historial y responde con el mensaje', async () => {
+    const { controller, changes } = build();
+
+    const response = await controller.changes('p1', 'v-1');
+
+    expect(changes.list).toHaveBeenCalledWith('p1', 'v-1');
+    expect(response).toEqual(success([{ id: 'c-1', field: 'lot' }], 'Historial de cambios consultado correctamente'));
+  });
+
+  it.each([['appliedById'], ['createdAt'], ['id']])('rechaza con 400 una edición que incluye %s', async (field) => {
+    await expect(globalPipe.transform({ lot: 'B456', [field]: 'x' }, { type: 'body', metatype: UpdateVaccinationDto }))
+      .rejects.toMatchObject({ status: 400 });
   });
 });

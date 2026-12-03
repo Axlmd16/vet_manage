@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyVaccinationForm, formatRegisteredAt, formatWeight, maskDate, validateVaccination } from './vaccination';
+import { emptyVaccinationForm, formatRegisteredAt, formatWeight, maskDate, vaccinationToForm, validateVaccination } from './vaccination';
 
 const TODAY = new Date(2026, 11, 2, 10, 0); // 02-12-2026 local
 const BIRTH = '10-05-2024';
@@ -47,6 +47,47 @@ describe('validateVaccination (HU-21)', () => {
     ['observaciones de 500', { observations: 'o'.repeat(500) }],
   ])('acepta el valor límite: %s', (_, input) => {
     expect(check(input).valid).toBe(true);
+  });
+});
+
+describe('vaccinationToForm (HU-22)', () => {
+  const vaccines = [
+    { id: 'static-rabia', name: 'Rabia', laboratory: 'Zoetis' },
+    { id: 'static-triple-felina', name: 'Triple felina', laboratory: 'Boehringer Ingelheim' },
+  ];
+  const vaccination = {
+    id: 'v-1',
+    vaccineId: 'static-rabia',
+    vaccineName: 'Rabia',
+    laboratory: 'Zoetis',
+    lot: 'A123',
+    dose: '1 ml',
+    doseAmount: 1,
+    doseUnit: 'ML' as const,
+    applicationDate: '15-05-2026',
+    nextDoseDate: '15-05-2027',
+    observations: null,
+    appliedBy: { id: 'u-vet', fullName: 'Valeria Veterinaria QA' },
+    registeredAt: '2026-05-15T16:30:00.000Z',
+  };
+
+  it('precarga los valores actuales', () => {
+    expect(vaccinationToForm(vaccination, vaccines)).toEqual({
+      applicationDate: '15-05-2026',
+      vaccineId: 'static-rabia',
+      lot: 'A123',
+      dose: '1 ml',
+      nextDoseDate: '15-05-2027',
+      observations: '',
+    });
+  });
+
+  it('empareja por nombre cuando el registro antiguo no tiene vaccineId', () => {
+    expect(vaccinationToForm({ ...vaccination, vaccineId: null }, vaccines).vaccineId).toBe('static-rabia');
+  });
+
+  it('deja la vacuna vacía si no hay coincidencia por nombre', () => {
+    expect(vaccinationToForm({ ...vaccination, vaccineId: null, vaccineName: 'Otra' }, vaccines).vaccineId).toBe('');
   });
 });
 

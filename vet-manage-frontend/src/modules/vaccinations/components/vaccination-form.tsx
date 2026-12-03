@@ -145,7 +145,7 @@ export function VaccinationForm({ patientName, birthDate, weightKg, onSubmit, on
   );
 }
 
-function FormField({ id, label, required, optional, error, wide, children }: {
+export function FormField({ id, label, required, optional, error, wide, children }: {
   id: string; label: string; required?: boolean; optional?: boolean; error?: string; wide?: boolean; children: ReactNode;
 }) {
   return (

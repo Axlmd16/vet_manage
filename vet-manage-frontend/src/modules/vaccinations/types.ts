@@ -11,6 +11,7 @@ export interface VaccineOption {
 
 export interface Vaccination {
   id: string;
+  vaccineId: string | null;
   vaccineName: string;
   laboratory: string;
   lot: string;
@@ -32,4 +33,17 @@ export interface RegisterVaccinationDraft {
   dose: string;
   nextDoseDate?: string;
   observations?: string;
+}
+
+export type UpdateVaccinationDraft = RegisterVaccinationDraft;
+
+export interface VaccinationChange {
+  id: string;
+  field: string;
+  fieldLabel: string;
+  previousValue: string | null;
+  newValue: string | null;
+  changedBy: { id: string; fullName: string };
+  changedAt: string;
+  changedAtLabel: string;
 }

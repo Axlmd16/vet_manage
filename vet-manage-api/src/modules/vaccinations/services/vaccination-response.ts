@@ -4,6 +4,7 @@ import { formatDate, formatDose } from './vaccination-rules.js';
 
 export type VaccinationItem = {
   id: string;
+  vaccineId: string | null;
   vaccineName: string;
   laboratory: string;
   lot: string;
@@ -21,6 +22,7 @@ export function toVaccinationItem(record: VaccinationRecord): VaccinationItem {
   const doseAmount = Number(record.doseAmount);
   return {
     id: record.id,
+    vaccineId: record.vaccineId,
     vaccineName: record.vaccineName,
     laboratory: record.laboratory,
     lot: record.lot,

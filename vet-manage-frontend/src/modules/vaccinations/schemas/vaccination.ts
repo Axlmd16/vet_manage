@@ -1,8 +1,10 @@
-import type { RegisterVaccinationDraft } from '../types';
+import type { RegisterVaccinationDraft, Vaccination, VaccineOption } from '../types';
 
 // Mismos mensajes y reglas que el API (vaccination-rules.ts).
 export const VACCINATION_MESSAGES = {
   registered: 'Vacunación registrada exitosamente',
+  updated: 'Vacunación actualizada correctamente',
+  noChanges: 'No se detectaron cambios para guardar',
   missing: 'Por favor, complete todos los campos obligatorios',
   invalidApplicationDate: 'Fecha de aplicación inválida',
   futureApplicationDate: 'La fecha de aplicación no puede ser posterior a la fecha actual',
@@ -42,6 +44,24 @@ export const emptyVaccinationForm: VaccinationFormInput = {
   nextDoseDate: '',
   observations: '',
 };
+
+// Precarga la edición; los registros antiguos sin vaccineId se emparejan por nombre.
+export function vaccinationToForm(vaccination: Vaccination, vaccines: VaccineOption[]): VaccinationFormInput {
+  const byId = vaccination.vaccineId
+    ? vaccines.find((vaccine) => vaccine.id === vaccination.vaccineId)
+    : undefined;
+  const byName = vaccines.find(
+    (vaccine) => vaccine.name.trim().toLowerCase() === vaccination.vaccineName.trim().toLowerCase(),
+  );
+  return {
+    applicationDate: vaccination.applicationDate,
+    vaccineId: byId?.id ?? byName?.id ?? '',
+    lot: vaccination.lot,
+    dose: vaccination.dose,
+    nextDoseDate: vaccination.nextDoseDate ?? '',
+    observations: vaccination.observations ?? '',
+  };
+}
 
 type Validation =
   | { valid: true; value: RegisterVaccinationDraft; errors: null; message: null }
