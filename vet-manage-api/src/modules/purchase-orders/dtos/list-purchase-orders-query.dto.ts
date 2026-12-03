@@ -4,7 +4,7 @@ import { IsIn, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 const toNumber = (fallback: number) => ({ value }: { value: unknown }) =>
   value === undefined || value === '' ? fallback : Number(value);
 
-export type PurchaseOrderStatusFilter = 'PENDING';
+export type PurchaseOrderStatusFilter = 'PENDING' | 'PARTIALLY_RECEIVED' | 'RECEIVED';
 
 export class ListPurchaseOrdersQueryDto {
   @IsOptional()
@@ -25,6 +25,8 @@ export class ListPurchaseOrdersQueryDto {
   supplierId?: string;
 
   @IsOptional()
-  @IsIn(['PENDING'], { message: 'status debe ser PENDING' })
+  @IsIn(['PENDING', 'PARTIALLY_RECEIVED', 'RECEIVED'], {
+    message: 'status debe ser PENDING, PARTIALLY_RECEIVED o RECEIVED',
+  })
   status?: PurchaseOrderStatusFilter;
 }

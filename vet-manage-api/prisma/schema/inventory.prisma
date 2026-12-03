@@ -72,6 +72,7 @@ model Batch {
   saleDetails SaleDetail[]
   inventoryMovements InventoryMovement[]
   returns ProductReturn[]
+  purchaseOrderReceiptItems PurchaseOrderReceiptItem[]
 
   @@index([productId])
   @@index([expirationDate])
@@ -159,14 +160,18 @@ model InventoryMovement {
   observation   String?               @db.Text
   occurredAt    DateTime              @default(now()) @map("occurred_at")
   userId        String                @map("user_id") @db.Uuid
+  // HU-28: vincula la entrada con la recepción de una orden de compra.
+  purchaseOrderReceiptItemId String? @map("purchase_order_receipt_item_id") @db.Uuid
 
   batch          Batch                 @relation(fields: [batchId], references: [id], onDelete: Restrict)
   user           User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  purchaseOrderReceiptItem PurchaseOrderReceiptItem? @relation(fields: [purchaseOrderReceiptItemId], references: [id], onDelete: SetNull)
 
   @@index([batchId])
   @@index([batchId, occurredAt])
   @@index([userId])
   @@index([occurredAt])
+  @@index([purchaseOrderReceiptItemId])
   @@map("inventory_movements")
 }
 
@@ -206,9 +211,12 @@ model ProductReturn {
   type           ReturnType   @map("return_type")
   occurredAt     DateTime     @default(now()) @map("occurred_at")
   saleDetailId   String       @map("sale_detail_id") @db.Uuid
+  condition      String?      @map("product_condition") @db.Text
+  userId         String?      @map("user_id") @db.Uuid
 
   batch          Batch        @relation(fields: [batchId], references: [id], onDelete: Restrict)
   saleDetail     SaleDetail   @relation(fields: [saleDetailId], references: [id], onDelete: Restrict)
+  user           User?        @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([batchId])
   @@index([saleDetailId])

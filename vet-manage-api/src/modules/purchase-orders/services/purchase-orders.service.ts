@@ -4,11 +4,14 @@ import type { CreatePurchaseOrderDto } from '../dtos/create-purchase-order.dto.j
 import type { ListPurchaseOrdersQueryDto } from '../dtos/list-purchase-orders-query.dto.js';
 import type {
   PurchaseOrderListResponseDto,
+  PurchaseOrderReceiptResponseDto,
   PurchaseOrderResponseDto,
   PurchaseOrderSummaryDto,
 } from '../dtos/purchase-order-response.dto.js';
+import type { RegisterPurchaseOrderReceiptDto } from '../dtos/register-purchase-order-receipt.dto.js';
 import {
   PurchaseOrdersRepository,
+  type PurchaseOrderReceiptRecord,
   type PurchaseOrderRecord,
   type PurchaseOrderSummaryRecord,
 } from '../repositories/purchase-orders.repository.js';
@@ -18,6 +21,10 @@ import {
   formatPurchaseOrderCode,
   validatePurchaseOrderInput,
 } from './purchase-order-input.js';
+import {
+  PURCHASE_ORDER_RECEIPT_MESSAGES as RM,
+  validatePurchaseOrderReceiptInput,
+} from './purchase-order-receipt-input.js';
 
 @Injectable()
 export class PurchaseOrdersService {
@@ -76,6 +83,58 @@ export class PurchaseOrdersService {
     return this.toResponse(order);
   }
 
+  // HU-28: registra una recepción (parcial o completa) y devuelve la orden actualizada.
+  async registerReceipt(
+    orderId: string,
+    input: RegisterPurchaseOrderReceiptDto,
+    userId: string,
+  ): Promise<PurchaseOrderResponseDto> {
+    const validation = validatePurchaseOrderReceiptInput(input);
+    if (!validation.valid) throw this.invalidReceipt(validation.errors);
+
+    const order = await this.repository.findReceivableOrder(orderId);
+    if (!order) throw ApiException.notFound(RM.orderNotFound);
+    if (order.status === 'RECEIVED') throw ApiException.conflict(RM.alreadyReceived);
+    if (order.status !== 'PENDING' && order.status !== 'PARTIALLY_RECEIVED') {
+      throw ApiException.conflict(RM.orderNotReceivable);
+    }
+
+    // HU-28, escenario 4: cada cantidad debe ser mayor que cero y no superar lo pendiente.
+    const errors: string[] = [];
+    validation.value.lines.forEach((line, index) => {
+      const item = order.items.find(({ id }) => id === line.purchaseOrderItemId);
+      if (!item) {
+        errors.push(RM.itemNotInOrder(index + 1));
+        return;
+      }
+      const pending = item.quantity - item.receivedQuantity;
+      if (line.quantity > pending) errors.push(RM.exceedsPending(index + 1, pending));
+    });
+    if (errors.length > 0) throw this.invalidReceipt(errors);
+
+    await this.repository.registerReceipt(
+      orderId,
+      userId,
+      formatPurchaseOrderCode(order.number),
+      validation.value.lines.map((line) => ({
+        purchaseOrderItemId: line.purchaseOrderItemId,
+        quantity: line.quantity,
+        batchCode: line.batchCode,
+        expirationDate: line.expirationDate,
+      })),
+    );
+    return this.findById(orderId);
+  }
+
+  // HU-28: historial de recepciones para conservar la trazabilidad.
+  async listReceipts(orderId: string): Promise<PurchaseOrderReceiptResponseDto[]> {
+    const order = await this.repository.findReceivableOrder(orderId);
+    if (!order) throw ApiException.notFound(RM.orderNotFound);
+
+    const receipts = await this.repository.findReceipts(orderId);
+    return receipts.map((receipt) => this.toReceiptResponse(receipt));
+  }
+
   // Consulta para HU-26: un proveedor con órdenes pendientes no debe desactivarse.
   hasPendingOrders(supplierId: string): Promise<boolean> {
     return this.repository.hasPendingOrders(supplierId);
@@ -83,6 +142,10 @@ export class PurchaseOrdersService {
 
   private invalid(errors: string[]) {
     return ApiException.badRequest(errors.length === 1 ? errors[0] : M.invalid, errors);
+  }
+
+  private invalidReceipt(errors: string[]) {
+    return ApiException.badRequest(errors.length === 1 ? errors[0] : RM.invalid, errors);
   }
 
   private toResponse(order: PurchaseOrderRecord): PurchaseOrderResponseDto {
@@ -98,8 +161,32 @@ export class PurchaseOrdersService {
         id: item.id,
         product: item.product,
         quantity: item.quantity,
+        receivedQuantity: item.receivedQuantity,
+        pendingQuantity: Math.max(0, item.quantity - item.receivedQuantity),
         unitPrice: item.unitPrice.toFixed(2),
         subtotal: item.subtotal.toFixed(2),
+      })),
+    };
+  }
+
+  private toReceiptResponse(receipt: PurchaseOrderReceiptRecord): PurchaseOrderReceiptResponseDto {
+    return {
+      id: receipt.id,
+      receivedAt: receipt.receivedAt.toISOString(),
+      user: {
+        id: receipt.user.id,
+        firstName: receipt.user.person.firstName,
+        lastName: receipt.user.person.lastName,
+      },
+      items: receipt.items.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+        product: item.purchaseOrderItem.product,
+        batch: {
+          id: item.batch.id,
+          code: item.batch.code,
+          expirationDate: item.batch.expirationDate.toISOString().slice(0, 10),
+        },
       })),
     };
   }

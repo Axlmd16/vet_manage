@@ -1,4 +1,4 @@
-export type PurchaseOrderStatusValue = 'PENDING';
+export type PurchaseOrderStatusValue = 'PENDING' | 'PARTIALLY_RECEIVED' | 'RECEIVED';
 
 export class PurchaseOrderSupplierDto {
   id!: string;
@@ -10,8 +10,24 @@ export class PurchaseOrderItemResponseDto {
   id!: string;
   product!: { id: string; code: string; name: string };
   quantity!: number;
+  receivedQuantity!: number;
+  pendingQuantity!: number;
   unitPrice!: string;
   subtotal!: string;
+}
+
+export class PurchaseOrderReceiptItemResponseDto {
+  id!: string;
+  quantity!: number;
+  product!: { id: string; code: string; name: string };
+  batch!: { id: string; code: string; expirationDate: string };
+}
+
+export class PurchaseOrderReceiptResponseDto {
+  id!: string;
+  receivedAt!: string;
+  user!: { id: string; firstName: string; lastName: string };
+  items!: PurchaseOrderReceiptItemResponseDto[];
 }
 
 export class PurchaseOrderResponseDto {
