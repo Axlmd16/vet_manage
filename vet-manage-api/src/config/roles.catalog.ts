@@ -60,13 +60,14 @@ export const ROLES: readonly RoleDefinition[] = [
   {
     name: 'administrator',
     displayName: 'Administrador',
-    description: 'Gestiona usuarios, roles, permisos, auditoría y la configuración de la agenda.',
+    description: 'Gestiona usuarios, roles, tipos de procedimiento, permisos, auditoría y la configuración de la agenda.',
     category: 'STAFF',
     permissions: [
       'users:create', 'users:read', 'users:update', 'users:assign-roles',
       'users:change-status', 'users:deactivate',
       'roles:manage-permissions', 'audit:read', 'audit:export',
       'inventory:read',
+      'procedure-types:create', 'procedure-types:read',
       // Especies y razas: el Administrador no tiene acceso (matriz de roles, sección 2.4).
       ...schedulingAdmin,
       'inventory:configure-vat',
@@ -118,7 +119,7 @@ export const ROLES: readonly RoleDefinition[] = [
       'clients:read', 'pets:read', 'species:read', 'breeds:read',
       'medical-history:read',
       ...preventiveCare,
-      'procedure-types:read', 'procedures:read', 'procedure-reports:create',
+      'procedure-types:create', 'procedure-types:read', 'procedures:read', 'procedure-reports:create',
       'supplies-used:create',
       ...clinicalFiles,
     ],
