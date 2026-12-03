@@ -16,6 +16,10 @@ on:
           - all
           - sprint-1
           - sprint-2
+          - sprint-3
+          - sprint-4
+          - sprint-5
+          - sprint-6
 
 concurrency:
   group: qa-${{ github.ref }}
@@ -132,7 +136,7 @@ jobs:
             bash qa/run-all.sh || STATUS=$?
           else
             if [ "$QA_SPRINT" = "all" ]; then
-              SPRINTS="sprint-1 sprint-2"
+              SPRINTS=$(ls -d qa/sprint-* 2>/dev/null | sed 's|^qa/||' | sort -V)
             else
               SPRINTS="$QA_SPRINT"
             fi
