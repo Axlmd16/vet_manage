@@ -15,6 +15,7 @@ import { FindBreedsService } from './services/breeds/find-breeds.service.js';
 import { ListActiveBreedsService } from './services/breeds/list-active-breeds.service.js';
 import { RegisterBreedService } from './services/breeds/register-breed.service.js';
 import { UpdateBreedService } from './services/breeds/update-breed.service.js';
+import { ActivatePatientService } from './services/patients/activate-patient.service.js';
 import { ClinicalHistoryService } from './services/clinical-history/clinical-history.service.js';
 import { ChangePatientStatusService } from './services/patients/change-patient-status.service.js';
 import { FindPatientSummaryService } from './services/patients/find-patient-summary.service.js';
@@ -45,6 +46,7 @@ import { UpdateSpeciesService } from './services/species/update-species.service.
     ClinicalHistoryService,
     RegisterPatientService,
     SearchPatientsService,
+    ActivatePatientService,
     UpdatePatientService,
     ChangePatientStatusService,
     FindPatientSummaryService,

@@ -7,6 +7,11 @@ enum DoseUnit {
   DOSE
 }
 
+enum VaccinationStatus {
+  ACTIVE
+  VOIDED
+}
+
 model Vaccination {
   id              String    @id @default(uuid()) @db.Uuid
   patientId       String    @map("patient_id") @db.Uuid
@@ -23,12 +28,17 @@ model Vaccination {
   applicationDate DateTime  @map("application_date") @db.Date
   nextDoseDate    DateTime? @map("next_dose_date") @db.Date
   observations    String?   @db.VarChar(500)
+  status          VaccinationStatus @default(ACTIVE)
+  voidedAt        DateTime? @map("voided_at")
+  voidedById      String?   @map("voided_by_id") @db.Uuid
+  voidReason      String?   @map("void_reason") @db.VarChar(500)
   // Responsable y fecha del registro: los pone el servidor con la sesión.
   appliedById     String    @map("applied_by_id") @db.Uuid
   createdAt       DateTime  @default(now()) @map("created_at")
 
   patient   Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
   appliedBy User    @relation("VaccinationAppliedBy", fields: [appliedById], references: [id], onDelete: Restrict)
+  voidedBy  User?   @relation("VaccinationVoidedBy", fields: [voidedById], references: [id], onDelete: Restrict)
   changes   VaccinationChange[]
 
   @@index([patientId])

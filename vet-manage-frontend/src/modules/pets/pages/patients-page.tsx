@@ -39,7 +39,7 @@ const statusClasses: Record<PatientStatus, string> = {
 
 export function PatientsPage() {
   const { hasPermission } = useAuth();
-  const { showToast } = useToast();
+  const { showToast, confirm } = useToast();
   const canCreate = hasPermission('pets:create');
   const canInactivate = hasPermission('pets:inactivate');
   const canCreateClinicalHistory = hasPermission('medical-history:create');
@@ -65,6 +65,7 @@ export function PatientsPage() {
   // Paciente en edición (HU-08); mientras se edita, la ficha se cierra.
   const [editingPatient, setEditingPatient] = useState<PatientSearchItem | null>(null);
   const [saving, setSaving] = useState(false);
+  const [activating, setActivating] = useState(false);
   const [inactivatingPatient, setInactivatingPatient] = useState<PatientSearchItem | null>(null);
   const [inactivating, setInactivating] = useState(false);
   const [species, setSpecies] = useState<SpeciesOption[]>([]);
@@ -116,6 +117,31 @@ export function PatientsPage() {
       throw cause;
     } finally {
       setSaving(false);
+    }
+  };
+
+  const canActivate = (patient: PatientSearchItem) => hasPermission('pets:activate') && patient.status === 'INACTIVE';
+
+  // HU-11: confirma la transición Inactivo → Activo y actualiza la ficha y la fila sin recargar.
+  const handleActivate = async (patient: PatientSearchItem) => {
+    const accepted = await confirm(
+      `¿Confirmas que deseas activar al paciente "${patient.name}"? Su estado pasará de Inactivo a Activo.`,
+      'Sí, activar',
+      'success',
+    );
+    if (!accepted) return;
+
+    setActivating(true);
+    try {
+      await patientApi.activatePatient(patient.id);
+      const activated = { ...patient, status: 'ACTIVE' as const };
+      replaceItem(activated);
+      setSelectedPatient(activated);
+      showToast('Paciente activado exitosamente', 'success');
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : 'No se pudo activar el paciente', 'error');
+    } finally {
+      setActivating(false);
     }
   };
 
@@ -396,11 +422,21 @@ export function PatientsPage() {
               <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
               <div className="patient-detail__actions">
                 {canEdit(selectedPatient) && (
-                  <button type="button" className="button button--primary" onClick={() => openEdit(selectedPatient)}>
+                  <button type="button" className="button button--primary" disabled={activating} onClick={() => openEdit(selectedPatient)}>
                     Editar
                   </button>
                 )}
-                <button type="button" className="button button--secondary" onClick={() => setSelectedPatient(null)}>
+                {canActivate(selectedPatient) && (
+                  <button
+                    type="button"
+                    className="button button--primary"
+                    disabled={activating}
+                    onClick={() => void handleActivate(selectedPatient)}
+                  >
+                    {activating ? 'Activando…' : 'Activar'}
+                  </button>
+                )}
+                <button type="button" className="button button--secondary" disabled={activating} onClick={() => setSelectedPatient(null)}>
                   Cerrar
                 </button>
               </div>

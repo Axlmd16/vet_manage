@@ -7,6 +7,7 @@ import { RequirePermissions } from '../../identity/decorators/require-permission
 import type { AuthenticatedRequest } from '../../identity/types/authenticated-request.js';
 import { RegisterPatientDto } from '../dtos/patients/register-patient.dto.js';
 import { SearchPatientsQueryDto } from '../dtos/patients/search-patients-query.dto.js';
+import { ActivatePatientService } from '../services/patients/activate-patient.service.js';
 import { UpdatePatientDto } from '../dtos/patients/update-patient.dto.js';
 import { ChangePatientStatusService } from '../services/patients/change-patient-status.service.js';
 import { PATIENT_MESSAGES, RegisterPatientService } from '../services/patients/register-patient.service.js';
@@ -18,6 +19,7 @@ export class PatientsController {
   constructor(
     private readonly registerPatientService: RegisterPatientService,
     private readonly searchPatientsService: SearchPatientsService,
+    private readonly activatePatientService: ActivatePatientService,
     private readonly updatePatientService: UpdatePatientService,
     private readonly changePatientStatusService: ChangePatientStatusService,
   ) {}
@@ -37,6 +39,16 @@ export class PatientsController {
   async registerPatient(@Body() dto: RegisterPatientDto, @Req() request: AuthenticatedRequest) {
     if (!request.user) throw ApiException.unauthorized();
     return success(await this.registerPatientService.execute(dto, request.user.id), PATIENT_MESSAGES.registered, 201);
+  }
+
+  // Activa un paciente inactivo (HU-11): solo Recepcionista y Gerente tienen pets:activate.
+  @Patch(':patientId/activate')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions('pets:activate')
+  async activatePatient(@Param('patientId', ParseUUIDPipe) patientId: string, @Req() request: AuthenticatedRequest) {
+    if (!request.user) throw ApiException.unauthorized();
+    const { message, patient } = await this.activatePatientService.activate(patientId, request.user.id);
+    return success(patient, message);
   }
 
   // Actualiza los datos de un paciente (HU-08): Recepcionista, Gerente y Veterinario tienen pets:update.
