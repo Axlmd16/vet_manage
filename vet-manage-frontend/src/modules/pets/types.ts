@@ -105,6 +105,9 @@ export interface PatientSearchItem {
   reproductiveStatus: ReproductiveStatus;
   color: string | null;
   status: PatientStatus;
+  deactivatedAt?: string | null;
+  deactivationReason?: string | null;
+  deactivatedBy?: string | null;
   client: {
     firstName: string;
     lastName: string;

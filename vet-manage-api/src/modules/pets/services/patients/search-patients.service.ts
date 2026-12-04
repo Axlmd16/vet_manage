@@ -52,6 +52,11 @@ export class SearchPatientsService {
       reproductiveStatus: patient.reproductiveStatus,
       color: patient.color,
       status: patient.status,
+      deactivatedAt: patient.deactivatedAt?.toISOString() ?? null,
+      deactivationReason: patient.deactivationReason ?? null,
+      deactivatedBy: patient.deactivatedBy?.person
+        ? `${patient.deactivatedBy.person.firstName} ${patient.deactivatedBy.person.lastName}`
+        : null,
       client: {
         firstName: patient.client.person.firstName,
         lastName: patient.client.person.lastName,

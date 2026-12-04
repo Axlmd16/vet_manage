@@ -1,4 +1,4 @@
-import { getJson, postJson } from '../../../infrastructure/api/http-client';
+import { getJson, patchJson, postJson } from '../../../infrastructure/api/http-client';
 import type {
   ClientOption,
   PatientQuery,
@@ -8,6 +8,14 @@ import type {
 } from '../types';
 
 type ClientPage = { items: ClientOption[] };
+
+export type DeactivatedPatient = {
+  id: string;
+  status: 'DEACTIVATED';
+  deactivatedAt: string;
+  deactivationReason: string;
+  deactivatedBy: string | null;
+};
 
 export const patientApi = {
   registerPatient(draft: RegisterPatientDraft) {
@@ -26,5 +34,8 @@ export const patientApi = {
     if (search.trim()) params.set('search', search.trim());
     const page = await getJson<ClientPage>(`/clients?${params.toString()}`);
     return page.items.map(({ id, identification, firstName, lastName }) => ({ id, identification, firstName, lastName }));
+  },
+  deactivatePatient(patientId: string, reason: string) {
+    return patchJson<DeactivatedPatient, { reason: string }>(`/pets/${patientId}/deactivate`, { reason });
   },
 };

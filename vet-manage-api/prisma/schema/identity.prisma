@@ -74,6 +74,7 @@ model User {
   assignedUserRoles UserRole[]    @relation("UserRoleAssignedBy")
   auditLogs         AuditLog[]
   deactivatedClients Client[]     @relation("ClientDeactivatedBy")
+  deactivatedPatients Patient[]   @relation("PatientDeactivatedBy")
   clinicalHistoriesCreated ClinicalHistory[] @relation("ClinicalHistoryCreatedBy")
   clinicalHistoryCorrectionsCreated ClinicalHistoryCorrection[] @relation("ClinicalHistoryCorrectionCreatedBy")
 

@@ -34,6 +34,9 @@ export type PatientSearchRecord = {
   reproductiveStatus: ReproductiveStatus;
   color: string | null;
   status: RecordStatus;
+  deactivatedAt: Date | null;
+  deactivationReason: string | null;
+  deactivatedBy: { person: { firstName: string; lastName: string } } | null;
   createdAt: Date;
   client: {
     person: { identification: string; firstName: string; lastName: string };
@@ -111,6 +114,9 @@ export class PatientRepository {
           reproductiveStatus: true,
           color: true,
           status: true,
+          deactivatedAt: true,
+          deactivationReason: true,
+          deactivatedBy: { select: { person: { select: { firstName: true, lastName: true } } } },
           createdAt: true,
           client: {
             select: { person: { select: { identification: true, firstName: true, lastName: true } } },
