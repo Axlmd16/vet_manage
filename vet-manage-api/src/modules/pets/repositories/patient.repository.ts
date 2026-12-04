@@ -47,6 +47,29 @@ const patientWithCatalog = {
   breed: { select: { id: true, name: true } },
 } as const;
 
+// Campos del paciente que devuelven la consulta (HU-12) y la actualización (HU-08).
+const patientRecordSelect = {
+  id: true,
+  code: true,
+  name: true,
+  gender: true,
+  birthDate: true,
+  weightKg: true,
+  heightCm: true,
+  reproductiveStatus: true,
+  color: true,
+  status: true,
+  createdAt: true,
+  client: {
+    select: { person: { select: { identification: true, firstName: true, lastName: true } } },
+  },
+  species: { select: { id: true, name: true } },
+  breed: { select: { id: true, name: true } },
+} as const;
+
+// Datos editables de un paciente (HU-08). El cliente y el código no forman parte de este tipo.
+export type PatientChanges = Partial<Omit<NewPatient, 'clientId'>>;
+
 const CODE_PATTERN = /^PAC-\d{4,6}$/i;
 const CEDULA_PATTERN = /^\d{5,10}$/;
 
@@ -84,6 +107,18 @@ export class PatientRepository {
   // El código (PAC-NNNNNN) y el estado ACTIVE los asigna la base de datos.
   create(data: NewPatient, tx?: Prisma.TransactionClient) {
     return (tx ?? this.prisma).patient.create({ data, include: patientWithCatalog });
+  }
+
+  // Paciente con sus ids de especie y raza, para validar y auditar la actualización.
+  findForUpdate(id: string, tx: Prisma.TransactionClient) {
+    return tx.patient.findUnique({
+      where: { id },
+      select: { ...patientRecordSelect, speciesId: true, breedId: true, species: { select: { id: true, name: true, isActive: true } }, breed: { select: { id: true, name: true, isActive: true, speciesId: true } } },
+    });
+  }
+
+  update(id: string, data: PatientChanges, tx: Prisma.TransactionClient): Promise<PatientSearchRecord> {
+    return tx.patient.update({ where: { id }, data, select: patientRecordSelect });
   }
 
   findById(id: string) {
@@ -133,24 +168,7 @@ export class PatientRepository {
     const [patients, total] = await Promise.all([
       this.prisma.patient.findMany({
         where,
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          gender: true,
-          birthDate: true,
-          weightKg: true,
-          heightCm: true,
-          reproductiveStatus: true,
-          color: true,
-          status: true,
-          createdAt: true,
-          client: {
-            select: { person: { select: { identification: true, firstName: true, lastName: true } } },
-          },
-          species: { select: { id: true, name: true } },
-          breed: { select: { id: true, name: true } },
-        },
+        select: patientRecordSelect,
         orderBy: [{ name: 'asc' }, { code: 'asc' }],
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,

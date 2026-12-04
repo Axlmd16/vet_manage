@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { PawIcon, PlusIcon, SearchIcon } from '../../../common/components/icons';
 import { useToast } from '../../../common/components/toast-context';
 import { useAuth } from '../../auth/auth-context';
+import { PatientEditForm } from '../components/patient-edit-form';
 import { ClinicalHistoryModal } from '../components/clinical-history-modal';
 import { PatientVaccinationsSection } from '../../vaccinations/components/patient-vaccinations-section';
 import { PatientForm } from '../components/patient-form';
+import { PATIENT_EDIT_MESSAGES } from '../schemas/patient';
 import {
   EMPTY_RESULT_MESSAGE,
   usePatientQuery,
@@ -15,6 +17,7 @@ import { speciesApi } from '../services/species.service';
 import {
   GENDER_LABELS,
   REPRODUCTIVE_STATUS_LABELS,
+  type PatientChanges,
   type PatientSearchItem,
   type PatientStatus,
   type RegisterPatientDraft,
@@ -53,11 +56,14 @@ export function PatientsPage() {
     runSearch,
     clearSearch,
     goToPage,
+    replaceItem,
     totalPages,
   } = usePatientQuery();
   const [selectedPatient, setSelectedPatient] = useState<PatientSearchItem | null>(null);
   const [clinicalPatient, setClinicalPatient] = useState<PatientSearchItem | null>(null);
   const [isModalOpen, setModalOpen] = useState(false);
+  // Paciente en edición (HU-08); mientras se edita, la ficha se cierra.
+  const [editingPatient, setEditingPatient] = useState<PatientSearchItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [inactivatingPatient, setInactivatingPatient] = useState<PatientSearchItem | null>(null);
   const [inactivating, setInactivating] = useState(false);
@@ -108,6 +114,47 @@ export function PatientsPage() {
     } catch (cause) {
       showToast(cause instanceof Error ? cause.message : 'Error al registrar el paciente', 'error');
       throw cause;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const canEdit = (patient: PatientSearchItem) => hasPermission('pets:update') && patient.status !== 'DEACTIVATED';
+
+  const openEdit = (patient: PatientSearchItem) => {
+    setSelectedPatient(null);
+    setEditingPatient(patient);
+    void loadSpecies();
+  };
+
+  const closeEdit = useCallback(() => {
+    if (saving) return;
+    setSelectedPatient(editingPatient);
+    setEditingPatient(null);
+  }, [saving, editingPatient]);
+
+  useEffect(() => {
+    if (!editingPatient) return;
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') closeEdit(); };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [editingPatient, closeEdit]);
+
+  // Los errores de la API se propagan para que el formulario los muestre y siga abierto.
+  const handleUpdate = async (changes: PatientChanges) => {
+    if (!editingPatient) return;
+    if (Object.keys(changes).length === 0) {
+      showToast(PATIENT_EDIT_MESSAGES.noChanges, 'info');
+      closeEdit();
+      return;
+    }
+    setSaving(true);
+    try {
+      const updated = await patientApi.updatePatient(editingPatient.id, changes);
+      replaceItem(updated);
+      showToast('Datos del paciente actualizados exitosamente', 'success');
+      setEditingPatient(null);
+      setSelectedPatient(updated);
     } finally {
       setSaving(false);
     }
@@ -348,10 +395,50 @@ export function PatientsPage() {
               </dl>
               <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
               <div className="patient-detail__actions">
+                {canEdit(selectedPatient) && (
+                  <button type="button" className="button button--primary" onClick={() => openEdit(selectedPatient)}>
+                    Editar
+                  </button>
+                )}
                 <button type="button" className="button button--secondary" onClick={() => setSelectedPatient(null)}>
                   Cerrar
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editingPatient && (
+        <div
+          className="modal-overlay"
+          role="presentation"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) closeEdit(); }}
+        >
+          <div className="modal-card patient-modal" role="dialog" aria-modal="true" aria-labelledby="patient-edit-title">
+            <div className="modal-card__heading">
+              <div className="patient-modal__title">
+                <span className="patient-modal__icon"><PawIcon size={20} /></span>
+                <div>
+                  <h3 id="patient-edit-title">Editar paciente</h3>
+                  <p>El código y el cliente asociado no se modifican.</p>
+                </div>
+              </div>
+              <button type="button" className="modal-card__close" aria-label="Cerrar" onClick={closeEdit} disabled={saving}>
+                ×
+              </button>
+            </div>
+
+            <div className="modal-card__body">
+              <PatientEditForm
+                patient={editingPatient}
+                species={species}
+                speciesLoading={speciesLoading}
+                loadBreeds={loadBreeds}
+                onSubmit={handleUpdate}
+                onCancel={closeEdit}
+                isLoading={saving}
+              />
             </div>
           </div>
         </div>

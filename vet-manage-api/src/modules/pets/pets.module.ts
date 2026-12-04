@@ -20,6 +20,7 @@ import { ChangePatientStatusService } from './services/patients/change-patient-s
 import { FindPatientSummaryService } from './services/patients/find-patient-summary.service.js';
 import { RegisterPatientService } from './services/patients/register-patient.service.js';
 import { SearchPatientsService } from './services/patients/search-patients.service.js';
+import { UpdatePatientService } from './services/patients/update-patient.service.js';
 import { ChangeSpeciesStatusService } from './services/species/change-species-status.service.js';
 import { ListActiveSpeciesService } from './services/species/list-active-species.service.js';
 import { RegisterSpeciesService } from './services/species/register-species.service.js';
@@ -44,6 +45,7 @@ import { UpdateSpeciesService } from './services/species/update-species.service.
     ClinicalHistoryService,
     RegisterPatientService,
     SearchPatientsService,
+    UpdatePatientService,
     ChangePatientStatusService,
     FindPatientSummaryService,
   ],
