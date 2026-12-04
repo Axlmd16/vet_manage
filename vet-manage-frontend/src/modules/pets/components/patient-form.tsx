@@ -185,7 +185,8 @@ export function PatientForm({
   );
 }
 
-function Field({ id, label, required, optional, hint, error, icon, children }: {
+// Campo con etiqueta, icono y error; también lo usa el formulario de edición (HU-08).
+export function Field({ id, label, required, optional, hint, error, icon, children }: {
   id: string; label: string; required?: boolean; optional?: boolean; hint?: string; error?: string; icon: ReactNode;
   children: ReactNode;
 }) {
