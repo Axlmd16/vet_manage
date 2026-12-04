@@ -102,3 +102,16 @@ describe('patientApi.updatePatient (HU-08)', () => {
     expect(patchJson).toHaveBeenCalledWith('/pets/pt-1', { weightKg: 13, color: null });
   });
 });
+
+describe('patientApi.inactivatePatient', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('llama PATCH /pets/:id/inactivate', async () => {
+    vi.mocked(patchJson).mockResolvedValue({ id: 'p1', status: 'INACTIVE' });
+
+    await expect(patientApi.inactivatePatient('p1')).resolves.toEqual({ id: 'p1', status: 'INACTIVE' });
+    expect(patchJson).toHaveBeenCalledWith('/pets/p1/inactivate', {});
+  });
+});

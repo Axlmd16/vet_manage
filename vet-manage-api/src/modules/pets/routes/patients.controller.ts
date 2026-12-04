@@ -8,6 +8,7 @@ import type { AuthenticatedRequest } from '../../identity/types/authenticated-re
 import { RegisterPatientDto } from '../dtos/patients/register-patient.dto.js';
 import { SearchPatientsQueryDto } from '../dtos/patients/search-patients-query.dto.js';
 import { UpdatePatientDto } from '../dtos/patients/update-patient.dto.js';
+import { ChangePatientStatusService } from '../services/patients/change-patient-status.service.js';
 import { PATIENT_MESSAGES, RegisterPatientService } from '../services/patients/register-patient.service.js';
 import { SearchPatientsService } from '../services/patients/search-patients.service.js';
 import { UpdatePatientService } from '../services/patients/update-patient.service.js';
@@ -18,6 +19,7 @@ export class PatientsController {
     private readonly registerPatientService: RegisterPatientService,
     private readonly searchPatientsService: SearchPatientsService,
     private readonly updatePatientService: UpdatePatientService,
+    private readonly changePatientStatusService: ChangePatientStatusService,
   ) {}
 
   // Recepcionista, Gerente, Veterinario y Técnico tienen pets:read.
@@ -48,6 +50,18 @@ export class PatientsController {
   ) {
     if (!request.user) throw ApiException.unauthorized();
     const { message, patient } = await this.updatePatientService.execute(patientId, dto, request.user.id);
+    return success(patient, message);
+  }
+
+  @Patch(':patientId/inactivate')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions('pets:inactivate')
+  async inactivatePatient(
+    @Param('patientId', ParseUUIDPipe) patientId: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    if (!request.user) throw ApiException.unauthorized();
+    const { message, patient } = await this.changePatientStatusService.inactivate(patientId, request.user.id);
     return success(patient, message);
   }
 }
