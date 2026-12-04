@@ -91,6 +91,9 @@ model User {
   devolucionesRealizadas Devolucion[]       @relation("DevolucionRealizadaPor")
   ofertasTurno           OfertaTurno[]      @relation("OfertaTurnoVeterinario")
   notifications          Notification[]
+  vaccinationsApplied    Vaccination[]      @relation("VaccinationAppliedBy")
+  vaccinationsVoided     Vaccination[]      @relation("VaccinationVoidedBy")
+  vaccinationChangesMade VaccinationChange[] @relation("VaccinationChangeChangedBy")
 
   @@index([status])
   @@map("users")

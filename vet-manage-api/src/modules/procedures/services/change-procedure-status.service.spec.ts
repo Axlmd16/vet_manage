@@ -1,0 +1,126 @@
+import 'reflect-metadata';
+import { describe, expect, it, vi } from 'vitest';
+import { PERMISSIONS_METADATA } from '../../identity/decorators/require-permissions.decorator.js';
+import { ProceduresController } from '../routes/procedures.controller.js';
+import { ChangeProcedureStatusService, PROCEDURE_STATUS_MESSAGES } from './change-procedure-status.service.js';
+
+function build(isActive = true) {
+  const existing = {
+    id: 'proc-1',
+    procedureTypeId: 'pt-1',
+    name: 'Castración Felina',
+    description: null,
+    basePrice: '50.00',
+    prerequisites: 'Ayuno',
+    requiresHospitalization: false,
+    isActive,
+    createdAt: new Date('2026-12-01T00:00:00Z'),
+    updatedAt: new Date('2026-12-01T00:00:00Z'),
+    procedureType: { id: 'pt-1', name: 'Cirugía' },
+    supplies: [],
+  };
+  const tx = { procedure: { findUnique: vi.fn().mockResolvedValue(existing) } };
+  const proceduresRepository = {
+    updateStatus: vi.fn(async (id: string, value: boolean) => ({ ...existing, id, isActive: value, updatedAt: new Date() })),
+  };
+  const prisma = { $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)) };
+  const audit = { record: vi.fn(async () => undefined) };
+  const service = new ChangeProcedureStatusService(proceduresRepository as never, prisma as never, audit as never);
+  return { service, proceduresRepository, audit, tx, existing };
+}
+
+describe('ChangeProcedureStatusService (HU-40)', () => {
+  it('inactiva un procedimiento activo y audita en la misma transacción', async () => {
+    const { service, proceduresRepository, audit, tx } = build(true);
+
+    const result = await service.execute('proc-1', false, 'u-admin');
+
+    expect(result.message).toBe('Procedimiento inactivado correctamente');
+    expect(result.procedure).toMatchObject({ id: 'proc-1', name: 'Castración Felina', isActive: false });
+    expect(proceduresRepository.updateStatus).toHaveBeenCalledWith('proc-1', false, tx);
+    expect(audit.record).toHaveBeenCalledWith(tx, {
+      actorId: 'u-admin',
+      action: 'Inactivar',
+      module: 'Procedimientos',
+      affectedRecord: 'Castración Felina (Cirugía)',
+      previousValue: { status: 'Activo' },
+      newValue: { status: 'Inactivo' },
+    });
+  });
+
+  it('activa un procedimiento inactivo y audita', async () => {
+    const { service, proceduresRepository, audit, tx } = build(false);
+
+    const result = await service.execute('proc-1', true, 'u-admin');
+
+    expect(result.message).toBe('Procedimiento activado correctamente');
+    expect(result.procedure.isActive).toBe(true);
+    expect(proceduresRepository.updateStatus).toHaveBeenCalledWith('proc-1', true, tx);
+    expect(audit.record).toHaveBeenCalledWith(tx, expect.objectContaining({
+      action: 'Activar',
+      previousValue: { status: 'Inactivo' },
+      newValue: { status: 'Activo' },
+    }));
+  });
+
+  it.each([[true, PROCEDURE_STATUS_MESSAGES.activated], [false, PROCEDURE_STATUS_MESSAGES.inactivated]])(
+    'no escribe ni audita si el procedimiento ya tiene isActive=%s',
+    async (isActive, message) => {
+      const { service, proceduresRepository, audit, existing } = build(isActive);
+
+      const result = await service.execute('proc-1', isActive, 'u-admin');
+
+      expect(result).toEqual({ message, procedure: existing });
+      expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+      expect(audit.record).not.toHaveBeenCalled();
+    },
+  );
+
+  it('responde 404 si el procedimiento no existe', async () => {
+    const { service, proceduresRepository, audit, tx } = build();
+    tx.procedure.findUnique.mockResolvedValue(null);
+
+    await expect(service.execute('proc-x', false, 'u-admin')).rejects.toMatchObject({
+      statusCode: 404,
+      message: 'Procedimiento no encontrado',
+    });
+    expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+    expect(audit.record).not.toHaveBeenCalled();
+  });
+});
+
+describe('ProceduresController status change (HU-40)', () => {
+  const procedure = { id: 'proc-1', name: 'Castración Felina', isActive: false };
+
+  function controller() {
+    const changeStatusService = { execute: vi.fn(async () => ({ message: 'Procedimiento inactivado correctamente', procedure })) };
+    const instance = new ProceduresController({} as never, {} as never, changeStatusService as never);
+    return { instance, changeStatusService };
+  }
+
+  it('exige el permiso procedures:deactivate en las rutas de cambio de estado', () => {
+    const changeStatusMethod = Object.getOwnPropertyDescriptor(ProceduresController.prototype, 'changeStatus')?.value;
+    const deactivateMethod = Object.getOwnPropertyDescriptor(ProceduresController.prototype, 'deactivate')?.value;
+    const activateMethod = Object.getOwnPropertyDescriptor(ProceduresController.prototype, 'activate')?.value;
+
+    expect(Reflect.getMetadata(PERMISSIONS_METADATA, changeStatusMethod as object)).toEqual(['procedures:deactivate']);
+    expect(Reflect.getMetadata(PERMISSIONS_METADATA, deactivateMethod as object)).toEqual(['procedures:deactivate']);
+    expect(Reflect.getMetadata(PERMISSIONS_METADATA, activateMethod as object)).toEqual(['procedures:deactivate']);
+  });
+
+  it('delega con el usuario autenticado y responde con el procedimiento y el mensaje', async () => {
+    const { instance, changeStatusService } = controller();
+
+    const result = await instance.changeStatus('proc-1', { isActive: false }, { user: { id: 'u-admin' } } as never);
+
+    expect(changeStatusService.execute).toHaveBeenCalledWith('proc-1', false, 'u-admin');
+    expect(result).toMatchObject({ success: true, message: 'Procedimiento inactivado correctamente', data: procedure });
+  });
+
+  it('rechaza la petición sin usuario autenticado', async () => {
+    const { instance, changeStatusService } = controller();
+
+    await expect(instance.changeStatus('proc-1', { isActive: true }, {} as never)).rejects.toMatchObject({ statusCode: 401 });
+    expect(changeStatusService.execute).not.toHaveBeenCalled();
+  });
+});

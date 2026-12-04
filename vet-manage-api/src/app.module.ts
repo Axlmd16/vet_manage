@@ -10,8 +10,11 @@ import { IdentityModule } from './modules/identity/identity.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { PetsModule } from './modules/pets/pets.module.js';
+import { ProcedureTypesModule } from './modules/procedure-types/procedure-types.module.js';
+import { ProceduresModule } from './modules/procedures/procedures.module.js';
 import { SchedulingModule } from './modules/scheduling/scheduling.module.js';
 import { SuppliersModule } from './modules/suppliers/suppliers.module.js';
+import { VaccinationsModule } from './modules/vaccinations/vaccinations.module.js';
 import { PrismaModule } from './infrastructure/database/prisma/prisma.module.js';
 import { RabbitmqModule } from './infrastructure/rabbitmq/rabbitmq.module.js';
 import { RedisModule } from './infrastructure/redis/redis.module.js';
@@ -33,8 +36,11 @@ import { RedisModule } from './infrastructure/redis/redis.module.js';
     InventoryModule,
     NotificationsModule,
     PetsModule,
+    ProcedureTypesModule,
+    ProceduresModule,
     SchedulingModule,
     SuppliersModule,
+    VaccinationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
