@@ -1,7 +1,9 @@
 import { getJson, patchJson, postJson } from '../../../infrastructure/api/http-client';
 import type {
   ClientOption,
+  PatientChanges,
   PatientQuery,
+  PatientSearchItem,
   PatientSearchResponse,
   RegisteredPatient,
   RegisterPatientDraft,
@@ -21,12 +23,19 @@ export const patientApi = {
   registerPatient(draft: RegisterPatientDraft) {
     return postJson<RegisteredPatient, RegisterPatientDraft>('/pets', draft);
   },
+  // HU-08: PATCH /pets/:patientId con los campos modificados.
+  updatePatient(patientId: string, changes: PatientChanges) {
+    return patchJson<PatientSearchItem, PatientChanges>(`/pets/${patientId}`, changes);
+  },
   searchPatients(query: PatientQuery = {}) {
     const params = new URLSearchParams();
     if (query.search) params.set('search', query.search);
     params.set('page', String(query.page ?? 1));
     params.set('pageSize', String(query.pageSize ?? 20));
     return getJson<PatientSearchResponse>(`/pets?${params.toString()}`);
+  },
+  inactivatePatient(patientId: string) {
+    return patchJson<{ id: string; status: 'INACTIVE' }, Record<string, never>>(`/pets/${patientId}/inactivate`, {});
   },
   // Usa el listado del dominio de clientes (HU-01) filtrando solo los activos.
   async searchActiveClients(search: string) {
@@ -37,5 +46,9 @@ export const patientApi = {
   },
   deactivatePatient(patientId: string, reason: string) {
     return patchJson<DeactivatedPatient, { reason: string }>(`/pets/${patientId}/deactivate`, { reason });
+  },
+  // HU-11: PATCH /pets/:patientId/activate (Recepcionista y Gerente).
+  activatePatient(patientId: string) {
+    return patchJson<{ id: string; status: 'ACTIVE' }, Record<string, never>>(`/pets/${patientId}/activate`, {});
   },
 };

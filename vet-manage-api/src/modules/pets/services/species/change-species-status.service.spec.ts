@@ -57,14 +57,15 @@ describe('ChangeSpeciesStatusService (HU-15)', () => {
     }));
   });
 
-  it.each([[true, SPECIES_STATUS_MESSAGES.activated], [false, SPECIES_STATUS_MESSAGES.inactivated]])(
-    'no escribe ni audita si la especie ya tiene isActive=%s',
-    async (isActive, message) => {
-      const { service, speciesRepository, audit, existing } = build(isActive);
+  it.each([
+    [true, SPECIES_STATUS_MESSAGES.alreadyActive, 'SPECIES_ALREADY_ACTIVE'],
+    [false, SPECIES_STATUS_MESSAGES.alreadyInactive, 'SPECIES_ALREADY_INACTIVE'],
+  ])(
+    'rechaza con 409 sin escribir ni auditar si la especie ya tiene isActive=%s',
+    async (isActive, message, code) => {
+      const { service, speciesRepository, audit } = build(isActive);
 
-      const result = await service.execute('sp-1', isActive, 'u-vet');
-
-      expect(result).toEqual({ message, species: existing });
+      await expect(service.execute('sp-1', isActive, 'u-vet')).rejects.toMatchObject({ statusCode: 409, message, code });
       expect(speciesRepository.updateStatus).not.toHaveBeenCalled();
       expect(audit.record).not.toHaveBeenCalled();
     },

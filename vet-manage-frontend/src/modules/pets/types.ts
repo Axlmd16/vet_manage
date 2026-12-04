@@ -117,6 +117,19 @@ export interface PatientSearchItem {
   breed: SpeciesOption;
 }
 
+// Campos que se pueden actualizar de un paciente (HU-08); solo se envían los modificados.
+export type PatientChanges = Partial<{
+  name: string;
+  speciesId: string;
+  breedId: string;
+  gender: Gender;
+  birthDate: string;
+  weightKg: number;
+  heightCm: number;
+  reproductiveStatus: ReproductiveStatus;
+  color: string | null;
+}>;
+
 export interface PatientSearchResponse {
   items: PatientSearchItem[];
   page: number;

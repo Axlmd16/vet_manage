@@ -214,6 +214,7 @@ export function ProceduresPage() {
   const { showToast } = useToast();
   const { hasPermission } = useAuth();
   const canCreate = hasPermission('procedures:create');
+  const canDeactivate = hasPermission('procedures:deactivate');
 
   useEffect(() => {
     let cancelled = false;
@@ -260,6 +261,21 @@ export function ProceduresPage() {
     }
   };
 
+  const handleToggleStatus = async (procedure: ClinicalProcedure) => {
+    try {
+      const updated = procedure.isActive
+        ? await proceduresApi.deactivate(procedure.id)
+        : await proceduresApi.activate(procedure.id);
+      setItems((current) => current.map((item) => (item.id === procedure.id ? updated : item)));
+      showToast(
+        procedure.isActive ? 'Procedimiento inactivado correctamente' : 'Procedimiento activado correctamente',
+        'success'
+      );
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : 'Error al actualizar el estado del procedimiento', 'error');
+    }
+  };
+
   return (
     <div className="procedures-page">
       <div className="species-toolbar">
@@ -292,7 +308,15 @@ export function ProceduresPage() {
           <div className="product-table-wrap">
             <table className="product-table" aria-label="Procedimientos clínicos">
               <thead>
-                <tr><th>Nombre</th><th>Tipo</th><th>Precio base</th><th>Hospitalización</th><th>Insumos</th></tr>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Tipo</th>
+                  <th>Precio base</th>
+                  <th>Hospitalización</th>
+                  <th>Insumos</th>
+                  <th>Estado</th>
+                  {canDeactivate && <th>Acciones</th>}
+                </tr>
               </thead>
               <tbody>
                 {items.map((item) => (
@@ -302,6 +326,22 @@ export function ProceduresPage() {
                     <td>{Number(item.basePrice).toFixed(2)}</td>
                     <td>{item.requiresHospitalization ? 'Sí' : 'No'}</td>
                     <td>{item.supplies.map((supply) => `${supply.quantity} × ${supply.product.name}`).join(', ') || 'Ninguno'}</td>
+                    <td>
+                      <span className={`status-badge status-badge--${item.isActive ? 'active' : 'inactive'}`}>
+                        {item.isActive ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </td>
+                    {canDeactivate && (
+                      <td>
+                        <button
+                          type="button"
+                          className="button button--ghost"
+                          onClick={() => handleToggleStatus(item)}
+                        >
+                          {item.isActive ? 'Inactivar' : 'Activar'}
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

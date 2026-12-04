@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { PawIcon, PlusIcon, SearchIcon } from '../../../common/components/icons';
 import { useToast } from '../../../common/components/toast-context';
 import { useAuth } from '../../auth/auth-context';
+import { PatientEditForm } from '../components/patient-edit-form';
 import { ClinicalHistoryModal } from '../components/clinical-history-modal';
+import { PatientVaccinationsSection } from '../../vaccinations/components/patient-vaccinations-section';
 import { PatientForm } from '../components/patient-form';
+import { PATIENT_EDIT_MESSAGES } from '../schemas/patient';
 import {
   EMPTY_RESULT_MESSAGE,
   usePatientQuery,
@@ -14,6 +17,7 @@ import { speciesApi } from '../services/species.service';
 import {
   GENDER_LABELS,
   REPRODUCTIVE_STATUS_LABELS,
+  type PatientChanges,
   type PatientSearchItem,
   type PatientStatus,
   type RegisterPatientDraft,
@@ -37,9 +41,10 @@ const statusClasses: Record<PatientStatus, string> = {
 
 export function PatientsPage() {
   const { hasPermission } = useAuth();
-  const { showToast } = useToast();
+  const { showToast, confirm } = useToast();
   const canCreate = hasPermission('pets:create');
   const canDeactivate = hasPermission('pets:deactivate');
+  const canInactivate = hasPermission('pets:inactivate');
   const canCreateClinicalHistory = hasPermission('medical-history:create');
   const canReadClinicalHistory = hasPermission('medical-history:read');
   const {
@@ -53,6 +58,7 @@ export function PatientsPage() {
     runSearch,
     clearSearch,
     goToPage,
+    replaceItem,
     totalPages,
   } = usePatientQuery();
   const [selectedPatient, setSelectedPatient] = useState<PatientSearchItem | null>(null);
@@ -62,7 +68,12 @@ export function PatientsPage() {
   const [deactivationError, setDeactivationError] = useState<string | null>(null);
   const [deactivating, setDeactivating] = useState(false);
   const [isModalOpen, setModalOpen] = useState(false);
+  // Paciente en edición (HU-08); mientras se edita, la ficha se cierra.
+  const [editingPatient, setEditingPatient] = useState<PatientSearchItem | null>(null);
   const [saving, setSaving] = useState(false);
+  const [activating, setActivating] = useState(false);
+  const [inactivatingPatient, setInactivatingPatient] = useState<PatientSearchItem | null>(null);
+  const [inactivating, setInactivating] = useState(false);
   const [species, setSpecies] = useState<SpeciesOption[]>([]);
   const [speciesLoading, setSpeciesLoading] = useState(false);
   // Cambia la key del formulario para empezar vacío cada vez que se abre el modal.
@@ -147,6 +158,87 @@ export function PatientsPage() {
       throw cause;
     } finally {
       setSaving(false);
+    }
+  };
+
+  const canActivate = (patient: PatientSearchItem) => hasPermission('pets:activate') && patient.status === 'INACTIVE';
+
+  // HU-11: confirma la transición Inactivo → Activo y actualiza la ficha y la fila sin recargar.
+  const handleActivate = async (patient: PatientSearchItem) => {
+    const accepted = await confirm(
+      `¿Confirmas que deseas activar al paciente "${patient.name}"? Su estado pasará de Inactivo a Activo.`,
+      'Sí, activar',
+      'success',
+    );
+    if (!accepted) return;
+
+    setActivating(true);
+    try {
+      await patientApi.activatePatient(patient.id);
+      const activated = { ...patient, status: 'ACTIVE' as const };
+      replaceItem(activated);
+      setSelectedPatient(activated);
+      showToast('Paciente activado exitosamente', 'success');
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : 'No se pudo activar el paciente', 'error');
+    } finally {
+      setActivating(false);
+    }
+  };
+
+  const canEdit = (patient: PatientSearchItem) => hasPermission('pets:update') && patient.status !== 'DEACTIVATED';
+
+  const openEdit = (patient: PatientSearchItem) => {
+    setSelectedPatient(null);
+    setEditingPatient(patient);
+    void loadSpecies();
+  };
+
+  const closeEdit = useCallback(() => {
+    if (saving) return;
+    setSelectedPatient(editingPatient);
+    setEditingPatient(null);
+  }, [saving, editingPatient]);
+
+  useEffect(() => {
+    if (!editingPatient) return;
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') closeEdit(); };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [editingPatient, closeEdit]);
+
+  // Los errores de la API se propagan para que el formulario los muestre y siga abierto.
+  const handleUpdate = async (changes: PatientChanges) => {
+    if (!editingPatient) return;
+    if (Object.keys(changes).length === 0) {
+      showToast(PATIENT_EDIT_MESSAGES.noChanges, 'info');
+      closeEdit();
+      return;
+    }
+    setSaving(true);
+    try {
+      const updated = await patientApi.updatePatient(editingPatient.id, changes);
+      replaceItem(updated);
+      showToast('Datos del paciente actualizados exitosamente', 'success');
+      setEditingPatient(null);
+      setSelectedPatient(updated);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const confirmInactivate = async () => {
+    if (!inactivatingPatient) return;
+    setInactivating(true);
+    try {
+      await patientApi.inactivatePatient(inactivatingPatient.id);
+      showToast('Paciente inactivado exitosamente', 'success');
+      setInactivatingPatient(null);
+      runSearch();
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : 'No se pudo inactivar el paciente', 'error');
+    } finally {
+      setInactivating(false);
     }
   };
 
@@ -248,18 +340,30 @@ export function PatientsPage() {
                       </span>
                     </td>
                     <td>
-                      {canReadClinicalHistory ? (
-                        <button
-                          type="button"
-                          className="button button--ghost patients-action-button"
-                          onClick={(e) => { e.stopPropagation(); setClinicalPatient(patient); }}
-                          title="Ver historial clínico"
-                        >
-                          Historial Clínico
-                        </button>
-                      ) : (
-                        <span style={{ color: '#9ca3af' }}>—</span>
-                      )}
+                      <div className="patients-actions">
+                        {canReadClinicalHistory && (
+                          <button
+                            type="button"
+                            className="button button--ghost patients-action-button"
+                            onClick={(e) => { e.stopPropagation(); setClinicalPatient(patient); }}
+                            title="Ver historial clínico"
+                          >
+                            Historial Clínico
+                          </button>
+                        )}
+                        {patient.status === 'ACTIVE' && canInactivate && (
+                          <button
+                            type="button"
+                            className="button button--ghost patients-action-button"
+                            onClick={(e) => { e.stopPropagation(); setInactivatingPatient(patient); }}
+                          >
+                            Inactivar
+                          </button>
+                        )}
+                        {!canReadClinicalHistory && !(patient.status === 'ACTIVE' && canInactivate) && (
+                          <span style={{ color: '#9ca3af' }}>—</span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -363,17 +467,34 @@ export function PatientsPage() {
                   </>
                 )}
               </dl>
+              <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
               <div className="patient-detail__actions">
+                {canEdit(selectedPatient) && (
+                  <button type="button" className="button button--primary" disabled={activating} onClick={() => openEdit(selectedPatient)}>
+                    Editar
+                  </button>
+                )}
+                {canActivate(selectedPatient) && (
+                  <button
+                    type="button"
+                    className="button button--primary"
+                    disabled={activating}
+                    onClick={() => void handleActivate(selectedPatient)}
+                  >
+                    {activating ? 'Activando…' : 'Activar'}
+                  </button>
+                )}
                 {canDeactivate && selectedPatient.status !== 'DEACTIVATED' && (
                   <button
                     type="button"
                     className="button button--danger"
+                    disabled={activating}
                     onClick={() => { setDeactivatingPatient(selectedPatient); setDeactivationReason(''); setDeactivationError(null); }}
                   >
                     Dar de baja
                   </button>
                 )}
-                <button type="button" className="button button--secondary" onClick={() => setSelectedPatient(null)}>
+                <button type="button" className="button button--secondary" disabled={activating} onClick={() => setSelectedPatient(null)}>
                   Cerrar
                 </button>
               </div>
@@ -414,6 +535,68 @@ export function PatientsPage() {
               <div className="patient-detail__actions">
                 <button type="button" className="button button--ghost" onClick={closeDeactivation} disabled={deactivating}>Cancelar</button>
                 <button type="button" className="button button--danger" onClick={() => void confirmDeactivation()} disabled={deactivating}>{deactivating ? 'Guardando…' : 'Confirmar baja'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editingPatient && (
+        <div
+          className="modal-overlay"
+          role="presentation"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) closeEdit(); }}
+        >
+          <div className="modal-card patient-modal" role="dialog" aria-modal="true" aria-labelledby="patient-edit-title">
+            <div className="modal-card__heading">
+              <div className="patient-modal__title">
+                <span className="patient-modal__icon"><PawIcon size={20} /></span>
+                <div>
+                  <h3 id="patient-edit-title">Editar paciente</h3>
+                  <p>El código y el cliente asociado no se modifican.</p>
+                </div>
+              </div>
+              <button type="button" className="modal-card__close" aria-label="Cerrar" onClick={closeEdit} disabled={saving}>
+                ×
+              </button>
+            </div>
+
+            <div className="modal-card__body">
+              <PatientEditForm
+                patient={editingPatient}
+                species={species}
+                speciesLoading={speciesLoading}
+                loadBreeds={loadBreeds}
+                onSubmit={handleUpdate}
+                onCancel={closeEdit}
+                isLoading={saving}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {inactivatingPatient && (
+        <div
+          className="modal-overlay"
+          role="presentation"
+          onMouseDown={(event) => { if (event.target === event.currentTarget && !inactivating) setInactivatingPatient(null); }}
+        >
+          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="patient-inactivate-title">
+            <div className="modal-card__heading">
+              <div>
+                <h3 id="patient-inactivate-title">Inactivar paciente</h3>
+                <p>{inactivatingPatient.name} ({inactivatingPatient.code}) · Activo → Inactivo</p>
+              </div>
+              <button type="button" className="modal-card__close" aria-label="Cerrar" onClick={() => setInactivatingPatient(null)} disabled={inactivating}>×</button>
+            </div>
+            <div className="modal-card__body">
+              <p>El paciente no podrá ser seleccionado en nuevas citas mientras esté inactivo. Sus datos e historial clínico se conservarán.</p>
+              <div className="patient-detail__actions">
+                <button type="button" className="button button--ghost" onClick={() => setInactivatingPatient(null)} disabled={inactivating}>Cancelar</button>
+                <button type="button" className="button button--primary" onClick={() => void confirmInactivate()} disabled={inactivating}>
+                  {inactivating ? 'Inactivando…' : 'Confirmar'}
+                </button>
               </div>
             </div>
           </div>
