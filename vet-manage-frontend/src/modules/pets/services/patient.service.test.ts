@@ -91,6 +91,18 @@ describe('patientApi.searchPatients', () => {
   });
 });
 
+describe('patientApi.updatePatient (HU-08)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('envía con PATCH solo los campos modificados', async () => {
+    await patientApi.updatePatient('pt-1', { weightKg: 13, color: null });
+
+    expect(patchJson).toHaveBeenCalledWith('/pets/pt-1', { weightKg: 13, color: null });
+  });
+});
+
 describe('patientApi.inactivatePatient', () => {
   beforeEach(() => {
     vi.clearAllMocks();
