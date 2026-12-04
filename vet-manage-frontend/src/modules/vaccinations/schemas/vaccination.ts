@@ -145,4 +145,15 @@ export function formatRegisteredAt(iso: string): string {
   return `${part('day')}-${part('month')}-${part('year')} ${part('hour')}:${part('minute')}`;
 }
 
+export function sortVaccinations(vaccinations: Vaccination[]): Vaccination[] {
+  const dateKey = (value: string) => {
+    const [day, month, year] = value.split('-').map(Number);
+    return year * 10000 + month * 100 + day;
+  };
+  return [...vaccinations].sort((left, right) =>
+    dateKey(right.applicationDate) - dateKey(left.applicationDate)
+      || right.registeredAt.localeCompare(left.registeredAt),
+  );
+}
+
 export const formatWeight = (weightKg: number) => `${String(weightKg).replace('.', ',')} kg`;

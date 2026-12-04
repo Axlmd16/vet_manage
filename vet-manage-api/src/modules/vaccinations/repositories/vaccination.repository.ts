@@ -29,6 +29,10 @@ const vaccinationSelect = {
   applicationDate: true,
   nextDoseDate: true,
   observations: true,
+  status: true,
+  voidedAt: true,
+  voidReason: true,
+  voidedBy: { select: { id: true, person: { select: { firstName: true, lastName: true } } } },
   createdAt: true,
   appliedBy: { select: { id: true, person: { select: { firstName: true, lastName: true } } } },
 } as const;

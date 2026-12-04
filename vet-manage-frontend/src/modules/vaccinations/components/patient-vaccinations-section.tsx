@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useToast } from '../../../common/components/toast-context';
 import { useAuth } from '../../auth/auth-context';
-import { formatRegisteredAt, VACCINATION_MESSAGES } from '../schemas/vaccination';
+import { formatRegisteredAt, sortVaccinations, VACCINATION_MESSAGES } from '../schemas/vaccination';
 import { vaccinationsApi } from '../services/vaccinations-api';
 import type { RegisterVaccinationDraft, UpdateVaccinationDraft, Vaccination, VaccinationChange } from '../types';
 import { VaccinationEditForm } from './vaccination-edit-form';
 import { VaccinationForm } from './vaccination-form';
 import { VaccinationHistory } from './vaccination-history';
+import { VaccinationDetail } from './vaccination-detail';
 import './vaccinations.css';
 
 type Props = {
@@ -31,6 +32,7 @@ export function PatientVaccinationsSection({ patient }: Props) {
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [historyId, setHistoryId] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
   const [changes, setChanges] = useState<VaccinationChange[]>([]);
   const [historyState, setHistoryState] = useState<'loading' | 'ready' | 'error'>('loading');
 
@@ -41,7 +43,7 @@ export function PatientVaccinationsSection({ patient }: Props) {
       .listByPatient(patient.id)
       .then((found) => {
         if (!active) return;
-        setVaccinations(found);
+        setVaccinations(sortVaccinations(found));
         setState('ready');
       })
       .catch(() => { if (active) setState('error'); });
@@ -52,7 +54,7 @@ export function PatientVaccinationsSection({ patient }: Props) {
 
   const register = async (draft: RegisterVaccinationDraft) => {
     const created = await vaccinationsApi.register(patient.id, draft);
-    setVaccinations((current) => [created, ...current]);
+    setVaccinations((current) => sortVaccinations([created, ...current]));
     setFormOpen(false);
     showToast(VACCINATION_MESSAGES.registered, 'success');
   };
@@ -68,13 +70,24 @@ export function PatientVaccinationsSection({ patient }: Props) {
   };
 
   const openCreate = () => {
+    setDetailId(null);
     setHistoryId(null);
     setChanges([]);
     setFormOpen(true);
   };
 
+  const openDetails = (vaccination: Vaccination) => {
+    setFormOpen(false);
+    setEditingId(null);
+    setDetailId(vaccination.id);
+    setHistoryId(vaccination.id);
+    setChanges([]);
+    void loadHistory(vaccination.id);
+  };
+
   const openEdit = (vaccination: Vaccination) => {
     setFormOpen(false);
+    setDetailId(null);
     setEditingId(vaccination.id);
     setHistoryId(vaccination.id);
     void loadHistory(vaccination.id);
@@ -83,19 +96,22 @@ export function PatientVaccinationsSection({ patient }: Props) {
   const cancelEdit = () => {
     setEditingId(null);
     setHistoryId(null);
+    setDetailId(null);
     setChanges([]);
   };
 
   const saveEdit = async (draft: UpdateVaccinationDraft) => {
     if (!editingId) return;
     const updated = await vaccinationsApi.update(patient.id, editingId, draft);
-    setVaccinations((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    setVaccinations((current) => sortVaccinations(current.map((item) => (item.id === updated.id ? updated : item))));
     setEditingId(null);
+    setDetailId(updated.id);
     showToast(VACCINATION_MESSAGES.updated, 'success');
     await loadHistory(updated.id);
   };
 
   const editing = vaccinations.find((item) => item.id === editingId) ?? null;
+  const detail = vaccinations.find((item) => item.id === detailId) ?? null;
 
   return (
     <section className="patient-vaccinations" aria-labelledby="patient-vaccinations-title">
@@ -130,12 +146,12 @@ export function PatientVaccinationsSection({ patient }: Props) {
         />
       )}
 
-      {historyId && <VaccinationHistory changes={changes} state={historyState} />}
+      {historyId && !detailId && <VaccinationHistory changes={changes} state={historyState} />}
 
       {state === 'loading' && <p className="patient-vaccinations__empty">Cargando vacunaciones…</p>}
       {state === 'error' && <p className="field-error" role="alert">No se pudieron cargar las vacunaciones</p>}
       {state === 'ready' && vaccinations.length === 0 && (
-        <p className="patient-vaccinations__empty">El paciente no tiene vacunaciones registradas.</p>
+        <p className="patient-vaccinations__empty">El paciente no tiene vacunaciones registradas</p>
       )}
       {state === 'ready' && vaccinations.length > 0 && (
         <div className="product-table-wrap">
@@ -150,6 +166,8 @@ export function PatientVaccinationsSection({ patient }: Props) {
                 <th>Próxima</th>
                 <th>Responsable</th>
                 <th>Registrado</th>
+                <th>Estado</th>
+                <th>Detalle</th>
                 {canUpdate && <th>Acciones</th>}
               </tr>
             </thead>
@@ -164,6 +182,12 @@ export function PatientVaccinationsSection({ patient }: Props) {
                   <td>{item.nextDoseDate ?? '—'}</td>
                   <td>{item.appliedBy.fullName}</td>
                   <td>{formatRegisteredAt(item.registeredAt)}</td>
+                  <td>{item.status === 'VOIDED' ? 'Anulada' : 'Vigente'}</td>
+                  <td>
+                    <button type="button" className="button button--ghost button--small" onClick={() => openDetails(item)}>
+                      Ver detalle
+                    </button>
+                  </td>
                   {canUpdate && (
                     <td>
                       <button type="button" className="button button--ghost button--small" onClick={() => openEdit(item)}>
@@ -176,6 +200,18 @@ export function PatientVaccinationsSection({ patient }: Props) {
             </tbody>
           </table>
         </div>
+      )}
+      {detail && (
+        <VaccinationDetail
+          vaccination={detail}
+          changes={changes}
+          historyState={historyState}
+          onClose={() => {
+            setDetailId(null);
+            setHistoryId(null);
+            setChanges([]);
+          }}
+        />
       )}
     </section>
   );

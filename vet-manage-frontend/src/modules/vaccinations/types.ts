@@ -1,6 +1,7 @@
 // Vacunaciones (HU-21).
 
 export type DoseUnit = 'ML' | 'MG' | 'TABLET' | 'DOSE';
+export type VaccinationStatus = 'ACTIVE' | 'VOIDED';
 
 // Vacuna que se puede elegir. Hoy sale de una lista fija del API; luego, del inventario (Módulo 3).
 export interface VaccineOption {
@@ -21,6 +22,10 @@ export interface Vaccination {
   applicationDate: string;
   nextDoseDate: string | null;
   observations: string | null;
+  status: VaccinationStatus;
+  voidReason: string | null;
+  voidedAt: string | null;
+  voidedBy: { id: string; fullName: string } | null;
   appliedBy: { id: string; fullName: string };
   registeredAt: string;
 }

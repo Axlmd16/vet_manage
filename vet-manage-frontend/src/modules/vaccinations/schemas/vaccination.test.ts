@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyVaccinationForm, formatRegisteredAt, formatWeight, maskDate, vaccinationToForm, validateVaccination } from './vaccination';
+import { emptyVaccinationForm, formatRegisteredAt, formatWeight, maskDate, sortVaccinations, vaccinationToForm, validateVaccination } from './vaccination';
 
 const TODAY = new Date(2026, 11, 2, 10, 0); // 02-12-2026 local
 const BIRTH = '10-05-2024';
@@ -67,6 +67,10 @@ describe('vaccinationToForm (HU-22)', () => {
     applicationDate: '15-05-2026',
     nextDoseDate: '15-05-2027',
     observations: null,
+    status: 'ACTIVE' as const,
+    voidReason: null,
+    voidedAt: null,
+    voidedBy: null,
     appliedBy: { id: 'u-vet', fullName: 'Valeria Veterinaria QA' },
     registeredAt: '2026-05-15T16:30:00.000Z',
   };
@@ -102,5 +106,37 @@ describe('formatos', () => {
 
   it('muestra el peso con coma decimal', () => {
     expect(formatWeight(12.5)).toBe('12,5 kg');
+  });
+});
+
+describe('sortVaccinations (HU-23)', () => {
+  const vaccination = (id: string, applicationDate: string, registeredAt: string) => ({
+    id,
+    vaccineId: 'static-rabia',
+    vaccineName: 'Rabia',
+    laboratory: 'Zoetis',
+    lot: id,
+    dose: '1 ml',
+    doseAmount: 1,
+    doseUnit: 'ML' as const,
+    applicationDate,
+    nextDoseDate: null,
+    observations: null,
+    status: 'ACTIVE' as const,
+    voidReason: null,
+    voidedAt: null,
+    voidedBy: null,
+    appliedBy: { id: 'u-vet', fullName: 'Valeria Veterinaria QA' },
+    registeredAt,
+  });
+
+  it('ordena por fecha de aplicación descendente y desempata por registro más reciente', () => {
+    const ordered = sortVaccinations([
+      vaccination('older', '10-03-2026', '2026-03-10T09:00:00.000Z'),
+      vaccination('same-early', '15-05-2026', '2026-05-15T14:00:00.000Z'),
+      vaccination('newest', '15-05-2026', '2026-05-15T19:30:00.000Z'),
+    ]);
+
+    expect(ordered.map(({ id }) => id)).toEqual(['newest', 'same-early', 'older']);
   });
 });
