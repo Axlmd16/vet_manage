@@ -31,6 +31,10 @@ const rabia: Vaccination = {
   applicationDate: '15-05-2026',
   nextDoseDate: '15-05-2027',
   observations: null,
+  status: 'ACTIVE',
+  voidReason: null,
+  voidedAt: null,
+  voidedBy: null,
   appliedBy: { id: 'u-vet', fullName: 'Valeria Veterinaria QA' },
   registeredAt: '2026-05-15T16:30:00.000Z',
 };
@@ -65,7 +69,7 @@ async function fillValid(form: HTMLElement) {
 async function openEdit() {
   renderSection(VET_UPDATE);
   const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
-  await userEvent.click(within(table).getByRole('button', { name: 'Editar' }));
+  await userEvent.click(within(table).getByRole('button', { name: /Editar vacunación/ }));
   const form = await screen.findByRole('form', { name: 'Editar vacunación' });
   await within(form).findByRole('option', { name: 'Rabia' });
   return form;
@@ -103,6 +107,43 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     expect(within(table).getByText('15-05-2026 11:30')).toBeInTheDocument();
   });
 
+  it('abre el detalle de solo lectura y carga su historial de cambios', async () => {
+    renderSection(VET);
+    const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
+
+    await userEvent.click(within(table).getByRole('button', { name: 'Ver detalle' }));
+
+    const detail = await screen.findByRole('region', { name: 'Detalle de vacunación' });
+    expect(within(detail).getByText('Zoetis')).toBeInTheDocument();
+    expect(within(detail).getByText('A123')).toBeInTheDocument();
+    expect(within(detail).getByText('1 ml')).toBeInTheDocument();
+    expect(within(detail).getByText('15-05-2026 11:30')).toBeInTheDocument();
+    expect(within(detail).getByText('Vigente')).toBeInTheDocument();
+    expect(vaccinationsApi.listChanges).toHaveBeenCalledWith('pt-1', 'v-1');
+  });
+
+  it('mantiene las anuladas en la lista e identifica motivo, usuario y fecha de anulación en el detalle', async () => {
+    const voided: Vaccination = {
+      ...rabia,
+      status: 'VOIDED',
+      voidReason: 'Lote contaminado',
+      voidedAt: '2026-06-01T16:30:00.000Z',
+      voidedBy: { id: 'u-vet-2', fullName: 'Mateo Técnico' },
+    };
+    vi.mocked(vaccinationsApi.listByPatient).mockResolvedValueOnce([voided]);
+    renderSection(VET);
+    const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
+
+    expect(within(table).getByText('Anulada')).toBeInTheDocument();
+    await userEvent.click(within(table).getByRole('button', { name: 'Ver detalle' }));
+
+    const detail = await screen.findByRole('region', { name: 'Detalle de vacunación' });
+    expect(within(detail).getByText('Lote contaminado')).toBeInTheDocument();
+    expect(within(detail).getByText('Mateo Técnico')).toBeInTheDocument();
+    expect(within(detail).getByText('01-06-2026 11:30')).toBeInTheDocument();
+    expect(within(detail).getByText('Esta vacunación no forma parte del esquema vigente del paciente.')).toBeInTheDocument();
+  });
+
   it('no muestra la sección sin vaccinations:read (Recepcionista)', () => {
     renderSection(['pets:read', 'pets:update']);
 
@@ -121,7 +162,7 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     vi.mocked(vaccinationsApi.listByPatient).mockResolvedValueOnce([]);
     renderSection(VET);
 
-    expect(await screen.findByText('El paciente no tiene vacunaciones registradas.')).toBeInTheDocument();
+    expect(await screen.findByText('El paciente no tiene vacunaciones registradas')).toBeInTheDocument();
   });
 
   // Formulario
@@ -225,7 +266,7 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     renderSection(VET);
 
     const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
-    expect(within(table).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+    expect(within(table).queryByRole('button', { name: /Editar vacunación/ })).not.toBeInTheDocument();
   });
 
   it('preselecciona la vacuna por nombre en registros antiguos sin vaccineId', async () => {
