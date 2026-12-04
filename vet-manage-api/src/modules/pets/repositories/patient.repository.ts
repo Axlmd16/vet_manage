@@ -86,19 +86,35 @@ export class PatientRepository {
     return (tx ?? this.prisma).patient.create({ data, include: patientWithCatalog });
   }
 
-  // Estado del paciente para cambiarlo (HU-11), con nombre y código para la auditoría.
-  findStatus(id: string, tx: Prisma.TransactionClient) {
-    return tx.patient.findUnique({ where: { id }, select: { id: true, name: true, code: true, status: true } });
-  }
-
-  async updateStatus(id: string, status: RecordStatus, tx: Prisma.TransactionClient) {
-    await tx.patient.update({ where: { id }, data: { status } });
-  }
-
   findById(id: string) {
     return this.prisma.patient.findUnique({
       where: { id },
       select: { id: true, name: true, status: true, clientId: true },
+    });
+  }
+
+  findForStatusChange(id: string, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).patient.findUnique({
+      where: { id },
+      select: { id: true, code: true, name: true, status: true },
+    });
+  }
+
+  countFuturePendingAppointments(patientId: string, now: Date, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).cita.count({
+      where: {
+        pacienteId: patientId,
+        estado: { in: ['PROGRAMADA', 'CONFIRMADA'] },
+        fechaHora: { gt: now },
+      },
+    });
+  }
+
+  updateStatus(id: string, status: RecordStatus, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).patient.update({
+      where: { id },
+      data: { status },
+      select: { id: true, status: true },
     });
   }
 

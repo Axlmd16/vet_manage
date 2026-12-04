@@ -27,7 +27,8 @@ export class ActivatePatientService {
 
   async activate(patientId: string, actorId: string): Promise<ActivatedPatientResult> {
     await this.prisma.$transaction(async (tx) => {
-      const patient = await this.patients.findStatus(patientId, tx);
+      // Mismos métodos del repositorio que la inactivación (HU-10).
+      const patient = await this.patients.findForStatusChange(patientId, tx);
       if (!patient) throw new ApiException(PATIENT_ACTIVATION_MESSAGES.notFound, 404, [], 'PATIENT_NOT_FOUND');
       if (patient.status === 'DEACTIVATED') {
         throw new ApiException(PATIENT_ACTIVATION_MESSAGES.deactivated, 400, [], 'PATIENT_STATUS_DEACTIVATED');

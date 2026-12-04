@@ -8,7 +8,7 @@ function build(patient: Record<string, unknown> | null = { id: PATIENT_ID, name:
   const tx = { tag: 'tx' };
   const prisma = { $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)) };
   const patients = {
-    findStatus: vi.fn(async () => patient),
+    findForStatusChange: vi.fn(async () => patient),
     updateStatus: vi.fn(async () => undefined),
   };
   const audit = { record: vi.fn(async () => undefined) };
