@@ -20,6 +20,15 @@ type Props = {
   };
 };
 
+function EditIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+    </svg>
+  );
+}
+
 // Sección «Vacunaciones» de la ficha del paciente (HU-21).
 export function PatientVaccinationsSection({ patient }: Props) {
   const { hasPermission } = useAuth();
@@ -189,9 +198,15 @@ export function PatientVaccinationsSection({ patient }: Props) {
                     </button>
                   </td>
                   {canUpdate && (
-                    <td>
-                      <button type="button" className="button button--ghost button--small" onClick={() => openEdit(item)}>
-                        Editar
+                    <td className="patient-vaccinations__actions">
+                      <button
+                        type="button"
+                        className="vaccination-icon-btn vaccination-icon-btn--edit"
+                        aria-label={`Editar vacunación ${item.vaccineName}`}
+                        title="Editar vacunación"
+                        onClick={() => openEdit(item)}
+                      >
+                        <EditIcon />
                       </button>
                     </td>
                   )}

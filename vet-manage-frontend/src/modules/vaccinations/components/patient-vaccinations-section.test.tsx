@@ -69,7 +69,7 @@ async function fillValid(form: HTMLElement) {
 async function openEdit() {
   renderSection(VET_UPDATE);
   const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
-  await userEvent.click(within(table).getByRole('button', { name: 'Editar' }));
+  await userEvent.click(within(table).getByRole('button', { name: /Editar vacunación/ }));
   const form = await screen.findByRole('form', { name: 'Editar vacunación' });
   await within(form).findByRole('option', { name: 'Rabia' });
   return form;
@@ -266,7 +266,7 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     renderSection(VET);
 
     const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
-    expect(within(table).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+    expect(within(table).queryByRole('button', { name: /Editar vacunación/ })).not.toBeInTheDocument();
   });
 
   it('preselecciona la vacuna por nombre en registros antiguos sin vaccineId', async () => {
