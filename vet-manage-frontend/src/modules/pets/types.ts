@@ -23,9 +23,12 @@ export interface Breed {
   description?: string | null;
   isActive: boolean;
   speciesId: string;
+  species?: SpeciesOption;
   createdAt: string;
   updatedAt: string;
 }
+
+export type BreedStatusChange = Pick<Breed, 'id' | 'isActive' | 'updatedAt'>;
 
 export interface RegisterBreedDraft {
   name: string;
@@ -117,4 +120,41 @@ export interface PatientSearchResponse {
   pageSize: number;
   total: number;
   totalPages: number;
+}
+
+export interface ClinicalHistoryCorrection {
+  id: string;
+  clinicalHistoryId: string;
+  reason: string;
+  antecedents: string;
+  createdByUserId: string;
+  createdAt: string;
+}
+
+export interface ClinicalHistory {
+  id: string;
+  historyNumber: string;
+  patientId: string;
+  antecedents: string;
+  currentStatus: string;
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+  corrections: ClinicalHistoryCorrection[];
+}
+
+export interface ClinicalHistoryView {
+  clinicalHistory: ClinicalHistory | null;
+  canRegister: boolean;
+  canCorrect: boolean;
+}
+
+export interface CorrectClinicalHistoryDraft {
+  reason: string;
+  antecedents: string;
+}
+
+export interface RegisterClinicalHistoryDraft {
+  antecedents: string;
+  currentStatus: string;
 }

@@ -10,11 +10,18 @@ import { patientApi } from '../services/patient.service';
 vi.mock('../services/species.service', () => ({ speciesApi: { listActiveSpecies: vi.fn() } }));
 vi.mock('../services/breed.service', () => ({ breedApi: { listActiveBreeds: vi.fn() } }));
 vi.mock('../services/patient.service', () => ({
-  patientApi: { registerPatient: vi.fn(), searchActiveClients: vi.fn(), searchPatients: vi.fn() },
+  patientApi: { registerPatient: vi.fn(), searchActiveClients: vi.fn(), searchPatients: vi.fn(), inactivatePatient: vi.fn() },
 }));
 
 let canCreate = true;
-vi.mock('../../auth/auth-context', () => ({ useAuth: () => ({ hasPermission: () => canCreate }) }));
+let canInactivate = true;
+let canReadClinical = true;
+vi.mock('../../auth/auth-context', () => ({
+  useAuth: () => ({
+    hasPermission: (p: string) =>
+      (p === 'pets:create' ? canCreate : p === 'pets:inactivate' ? canInactivate : p === 'medical-history:read' || p === 'medical-history:create' ? canReadClinical : false),
+  }),
+}));
 
 const showToast = vi.fn();
 
@@ -45,7 +52,7 @@ const patientPage = (overrides: Record<string, unknown> = {}) => ({
 
 function renderPage() {
   return render(
-    <ToastContext.Provider value={{ showToast, dismissToast: vi.fn() }}>
+      <ToastContext.Provider value={{ showToast, dismissToast: vi.fn(), confirm: vi.fn(async () => true) }}>
       <PatientsPage />
     </ToastContext.Provider>,
   );
@@ -55,6 +62,8 @@ describe('PatientsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     canCreate = true;
+    canInactivate = true;
+    canReadClinical = true;
     vi.mocked(speciesApi.listActiveSpecies).mockResolvedValue([{ id: 'sp-1', name: 'Canino' }]);
     vi.mocked(patientApi.searchPatients).mockResolvedValue(patientPage({ items: [], total: 0, totalPages: 0 }));
   });
@@ -163,6 +172,31 @@ describe('PatientsPage', () => {
 
     expect(await screen.findByText('No se encontraron pacientes que coincidan con la búsqueda')).toBeInTheDocument();
     expect(screen.queryByRole('table', { name: /pacientes/i })).not.toBeInTheDocument();
+  });
+
+  it('muestra Inactivar solo para activos con permiso y confirma la acción', async () => {
+    vi.mocked(patientApi.searchPatients).mockResolvedValue(patientPage({ items: [firulais], total: 1, totalPages: 1 }));
+    vi.mocked(patientApi.inactivatePatient).mockResolvedValue({ id: 'pt-1', status: 'INACTIVE' });
+
+    renderPage();
+
+    const inactivate = await screen.findByRole('button', { name: 'Inactivar' });
+    await userEvent.click(inactivate);
+    expect(screen.getByRole('dialog', { name: /inactivar paciente/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+
+    await waitFor(() => expect(patientApi.inactivatePatient).toHaveBeenCalledWith('pt-1'));
+    expect(showToast).toHaveBeenCalledWith('Paciente inactivado exitosamente', 'success');
+  });
+
+  it('oculta Inactivar sin permiso', async () => {
+    canInactivate = false;
+    vi.mocked(patientApi.searchPatients).mockResolvedValue(patientPage({ items: [firulais], total: 1, totalPages: 1 }));
+
+    renderPage();
+
+    await screen.findByText('Firulais');
+    expect(screen.queryByRole('button', { name: 'Inactivar' })).not.toBeInTheDocument();
   });
 
   it('navega a la página siguiente conservando el término', async () => {

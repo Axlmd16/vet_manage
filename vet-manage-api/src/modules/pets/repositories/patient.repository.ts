@@ -86,6 +86,46 @@ export class PatientRepository {
     return (tx ?? this.prisma).patient.create({ data, include: patientWithCatalog });
   }
 
+  findById(id: string) {
+    return this.prisma.patient.findUnique({
+      where: { id },
+      select: { id: true, name: true, status: true, clientId: true },
+    });
+  }
+
+  findForStatusChange(id: string, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).patient.findUnique({
+      where: { id },
+      select: { id: true, code: true, name: true, status: true },
+    });
+  }
+
+  countFuturePendingAppointments(patientId: string, now: Date, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).cita.count({
+      where: {
+        pacienteId: patientId,
+        estado: { in: ['PROGRAMADA', 'CONFIRMADA'] },
+        fechaHora: { gt: now },
+      },
+    });
+  }
+
+  updateStatus(id: string, status: RecordStatus, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).patient.update({
+      where: { id },
+      data: { status },
+      select: { id: true, status: true },
+    });
+  }
+
+  // Datos mínimos del paciente que necesitan otros módulos (HU-21 vacunaciones).
+  findSummary(id: string) {
+    return this.prisma.patient.findUnique({
+      where: { id },
+      select: { id: true, name: true, code: true, status: true, birthDate: true, weightKg: true },
+    });
+  }
+
   async searchPatients(query: PatientSearchQuery): Promise<{ patients: PatientSearchRecord[]; total: number }> {
     const search = query.search?.trim();
     const where: Prisma.PatientWhereInput = search ? patientSearchWhere(search) : {};

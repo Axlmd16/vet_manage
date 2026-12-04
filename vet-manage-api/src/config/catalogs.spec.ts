@@ -7,7 +7,7 @@ const keysOf = (roleName: string) =>
 
 describe('Catálogos de permisos y roles', () => {
   it('mantiene catálogos separados por módulo y los agrega en una colección plana', () => {
-    expect(PERMISSION_CATALOGS).toHaveLength(4);
+    expect(PERMISSION_CATALOGS).toHaveLength(5);
     expect(PERMISSION_CATALOGS.every((catalog) => catalog.length > 0)).toBe(true);
     expect(PERMISSIONS.length).toBe(PERMISSION_CATALOGS.reduce((total, catalog) => total + catalog.length, 0));
     expect(PERMISSIONS.some((permission) => permission.key === 'inventory:manage-products')).toBe(true);
@@ -63,11 +63,30 @@ describe('Catálogos de permisos y roles', () => {
     expect([...admin].some((key) => key.startsWith('clients:') || key.startsWith('pets:'))).toBe(false);
   });
 
+  it('el Administrador no tiene acceso a especies ni razas (matriz 2.4, HU-20)', () => {
+    const admin = keysOf('administrator');
+    expect([...admin].filter((key) => key.startsWith('breeds:') || key.startsWith('species:'))).toEqual([]);
+  });
+
+  it('solo Gerente, Veterinario, Técnico Veterinario y Recepcionista consultan razas (HU-20)', () => {
+    const withBreedRead = ['administrator', 'manager', 'veterinarian', 'veterinary_technician', 'receptionist', 'cashier', 'warehouse_keeper']
+      .filter((name) => keysOf(name).has('breeds:read'));
+    expect(withBreedRead).toEqual(['manager', 'veterinarian', 'veterinary_technician', 'receptionist']);
+  });
+
   it('el superadmin tiene todos los permisos y no es visible para administración normal', () => {
     const superadmin = ROLES.find((role) => role.name === 'superadmin');
 
     expect(superadmin?.visible).toBe(false);
     expect(keysOf('superadmin')).toEqual(new Set(PERMISSIONS.map((permission) => permission.key)));
+  });
+
+  it('solo asigna la configuración de IVA al Administrador y al Superadministrador de pruebas', () => {
+    expect(PERMISSIONS.some((permission) => permission.key === 'inventory:configure-vat')).toBe(true);
+    expect(keysOf('administrator').has('inventory:configure-vat')).toBe(true);
+    expect(keysOf('superadmin').has('inventory:configure-vat')).toBe(true);
+    expect(keysOf('manager').has('inventory:configure-vat')).toBe(false);
+    expect(keysOf('warehouse_keeper').has('inventory:configure-vat')).toBe(false);
   });
 
   it('el Recepcionista no puede dar de baja clientes ni pacientes', () => {
@@ -95,6 +114,21 @@ describe('Catálogos de permisos y roles', () => {
     expect(technician.has('procedure-reports:correct')).toBe(false);
     expect(technician.has('clients:read')).toBe(true);
     expect(technician.has('clients:create')).toBe(false);
+  });
+
+  it('permite al Administrador y al Técnico Veterinario registrar tipos de procedimiento (HU-37)', () => {
+    for (const role of ['administrator', 'veterinary_technician']) {
+      expect(keysOf(role).has('procedure-types:create')).toBe(true);
+      expect(keysOf(role).has('procedure-types:read')).toBe(true);
+    }
+  });
+
+  it('permite al Administrador y al Técnico Veterinario gestionar el catálogo de procedimientos (HU-39)', () => {
+    for (const role of ['administrator', 'veterinary_technician']) {
+      expect(keysOf(role).has('procedures:create')).toBe(true);
+      expect(keysOf(role).has('procedures:read')).toBe(true);
+      expect(keysOf(role).has('inventory:read')).toBe(true);
+    }
   });
 
   it('Gerente y Bodeguero pueden gestionar el catálogo de inventario (HU-01)', () => {
@@ -130,13 +164,20 @@ describe('Catálogos de permisos y roles', () => {
     expect(veterinarian.has('rates:manage')).toBe(false);
   });
 
-  it('el Recepcionista consulta recursos disponibles pero no gestiona bloqueos ni tarifas', () => {
+  it('el Recepcionista consulta recursos sin gestionar bloqueos ni tarifas', () => {
     const receptionist = keysOf('receptionist');
 
     expect(receptionist.has('resources:read-availability')).toBe(true);
     expect(receptionist.has('rates:read')).toBe(true);
     expect(receptionist.has('schedule-blocks:create')).toBe(false);
     expect(receptionist.has('rates:manage')).toBe(false);
+  });
+
+  it('solo la Recepcionista registra citas presenciales', () => {
+    expect(keysOf('receptionist').has('appointments:create')).toBe(true);
+    for (const name of ['administrator', 'manager', 'veterinarian', 'veterinary_technician', 'cashier']) {
+      expect(keysOf(name).has('appointments:create'), name).toBe(false);
+    }
   });
 
   it('el Bodeguero también registra entradas de lote (HU-02)', () => {
