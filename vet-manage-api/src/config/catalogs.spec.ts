@@ -123,6 +123,12 @@ describe('Catálogos de permisos y roles', () => {
     }
   });
 
+  it('permite al Administrador y al Técnico Veterinario inactivar tipos de procedimiento (HU-38)', () => {
+    for (const role of ['administrator', 'veterinary_technician']) {
+      expect(keysOf(role).has('procedure-types:inactivate')).toBe(true);
+    }
+  });
+
   it('permite al Administrador y al Técnico Veterinario gestionar el catálogo de procedimientos (HU-39)', () => {
     for (const role of ['administrator', 'veterinary_technician']) {
       expect(keysOf(role).has('procedures:create')).toBe(true);

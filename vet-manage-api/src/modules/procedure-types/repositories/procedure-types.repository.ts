@@ -24,6 +24,17 @@ export class ProcedureTypesRepository {
     });
   }
 
+  findById(id: string, tx?: Prisma.TransactionClient): Promise<ProcedureType | null> {
+    return (tx ?? this.prisma).procedureType.findUnique({ where: { id } });
+  }
+
+  updateStatus(id: string, isActive: boolean, tx?: Prisma.TransactionClient): Promise<ProcedureType> {
+    return (tx ?? this.prisma).procedureType.update({
+      where: { id },
+      data: { isActive },
+    });
+  }
+
   create(
     data: { name: string; description?: string | null },
     tx?: Prisma.TransactionClient,
