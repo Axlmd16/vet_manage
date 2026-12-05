@@ -11,6 +11,14 @@ import type {
 
 type ClientPage = { items: ClientOption[] };
 
+export type DeactivatedPatient = {
+  id: string;
+  status: 'DEACTIVATED';
+  deactivatedAt: string;
+  deactivationReason: string;
+  deactivatedBy: string | null;
+};
+
 export const patientApi = {
   registerPatient(draft: RegisterPatientDraft) {
     return postJson<RegisteredPatient, RegisterPatientDraft>('/pets', draft);
@@ -35,6 +43,9 @@ export const patientApi = {
     if (search.trim()) params.set('search', search.trim());
     const page = await getJson<ClientPage>(`/clients?${params.toString()}`);
     return page.items.map(({ id, identification, firstName, lastName }) => ({ id, identification, firstName, lastName }));
+  },
+  deactivatePatient(patientId: string, reason: string) {
+    return patchJson<DeactivatedPatient, { reason: string }>(`/pets/${patientId}/deactivate`, { reason });
   },
   // HU-11: PATCH /pets/:patientId/activate (Recepcionista y Gerente).
   activatePatient(patientId: string) {
