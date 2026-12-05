@@ -104,6 +104,9 @@ export class ClinicalHistoryService {
     const data = this.validate(dto);
     const patient = await this.getPatientOrThrow(patientId);
 
+    if (patient.status === 'DEACTIVATED') {
+      throw fail('No se puede registrar historia clínica para un paciente dado de baja', 409, ['patientId'], 'CLINICAL_HISTORY_PATIENT_DEACTIVATED');
+    }
     if (patient.status !== 'ACTIVE') {
       throw fail(CLINICAL_HISTORY_MESSAGES.patientNotActive, 409, ['patientId'], 'CLINICAL_HISTORY_PATIENT_NOT_ACTIVE');
     }
@@ -138,6 +141,9 @@ export class ClinicalHistoryService {
   async correct(patientId: string, dto: CorrectClinicalHistoryDto, actorId: string): Promise<ClinicalHistoryResponse> {
     const data = this.validateCorrection(dto);
     const patient = await this.getPatientOrThrow(patientId);
+    if (patient.status === 'DEACTIVATED') {
+      throw fail('No se puede registrar historia clínica para un paciente dado de baja', 409, ['patientId'], 'CLINICAL_HISTORY_PATIENT_DEACTIVATED');
+    }
     if (patient.status !== 'ACTIVE') {
       throw fail(CLINICAL_HISTORY_MESSAGES.patientNotActive, 409, ['patientId'], 'CLINICAL_HISTORY_PATIENT_NOT_ACTIVE');
     }

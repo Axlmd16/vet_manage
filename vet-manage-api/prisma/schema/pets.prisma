@@ -60,9 +60,14 @@ model Patient {
   species            Species            @relation(fields: [speciesId], references: [id], onDelete: Restrict)
   breedId            String             @map("breed_id") @db.Uuid
   breed              Breed              @relation(fields: [breedId], references: [id], onDelete: Restrict)
-  createdAt          DateTime           @default(now()) @map("created_at")
-  updatedAt          DateTime           @updatedAt @map("updated_at")
+  // Baja definitiva (HU-09): cuándo, quién y por qué. Nulos mientras el paciente no esté de baja.
+  deactivatedAt      DateTime? @map("deactivated_at")
+  deactivatedById    String?   @map("deactivated_by_id") @db.Uuid
+  deactivationReason String?   @map("deactivation_reason") @db.VarChar(500)
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
 
+  deactivatedBy     User?              @relation("PatientDeactivatedBy", fields: [deactivatedById], references: [id], onDelete: Restrict)
   // Agendamiento de Citas
   citas             Cita[]
   solicitudesEspera SolicitudEspera[]
@@ -74,5 +79,6 @@ model Patient {
 
   @@index([clientId])
   @@index([status])
+  @@index([deactivatedById])
   @@map("patients")
 }

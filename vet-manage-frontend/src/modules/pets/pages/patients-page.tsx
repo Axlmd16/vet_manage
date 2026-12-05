@@ -25,6 +25,8 @@ import {
 } from '../types';
 import './patients.css';
 
+const DEACTIVATION_REASON_MAX = 500;
+
 const statusLabels: Record<PatientStatus, string> = {
   ACTIVE: 'Activo',
   INACTIVE: 'Inactivo',
@@ -41,10 +43,10 @@ export function PatientsPage() {
   const { hasPermission } = useAuth();
   const { showToast, confirm } = useToast();
   const canCreate = hasPermission('pets:create');
+  const canDeactivate = hasPermission('pets:deactivate');
   const canInactivate = hasPermission('pets:inactivate');
   const canCreateClinicalHistory = hasPermission('medical-history:create');
   const canReadClinicalHistory = hasPermission('medical-history:read');
-  void canCreate;
   const {
     search,
     setSearch,
@@ -61,6 +63,10 @@ export function PatientsPage() {
   } = usePatientQuery();
   const [selectedPatient, setSelectedPatient] = useState<PatientSearchItem | null>(null);
   const [clinicalPatient, setClinicalPatient] = useState<PatientSearchItem | null>(null);
+  const [deactivatingPatient, setDeactivatingPatient] = useState<PatientSearchItem | null>(null);
+  const [deactivationReason, setDeactivationReason] = useState('');
+  const [deactivationError, setDeactivationError] = useState<string | null>(null);
+  const [deactivating, setDeactivating] = useState(false);
   const [isModalOpen, setModalOpen] = useState(false);
   // Paciente en edición (HU-08); mientras se edita, la ficha se cierra.
   const [editingPatient, setEditingPatient] = useState<PatientSearchItem | null>(null);
@@ -105,6 +111,41 @@ export function PatientsPage() {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isModalOpen, closeModal]);
+
+  const closeDeactivation = useCallback(() => {
+    if (deactivating) return;
+    setDeactivatingPatient(null);
+    setDeactivationReason('');
+    setDeactivationError(null);
+  }, [deactivating]);
+
+  useEffect(() => {
+    if (!deactivatingPatient) return;
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') closeDeactivation(); };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [deactivatingPatient, closeDeactivation]);
+
+  const confirmDeactivation = async () => {
+    if (!deactivatingPatient) return;
+    const reason = deactivationReason.trim();
+    if (!reason) { setDeactivationError('Ingrese el motivo de la baja'); return; }
+    setDeactivating(true);
+    setDeactivationError(null);
+    try {
+      const deactivated = await patientApi.deactivatePatient(deactivatingPatient.id, reason);
+      showToast('Paciente dado de baja exitosamente', 'success');
+      setSelectedPatient((current) => current?.id === deactivated.id ? { ...current, ...deactivated } : current);
+      setClinicalPatient((current) => current?.id === deactivated.id ? { ...current, ...deactivated } : current);
+      setDeactivatingPatient(null);
+      setDeactivationReason('');
+      runSearch();
+    } catch (cause) {
+      setDeactivationError(cause instanceof Error ? cause.message : 'No se pudo dar de baja el paciente');
+    } finally {
+      setDeactivating(false);
+    }
+  };
 
   const handleRegister = async (draft: RegisterPatientDraft) => {
     setSaving(true);
@@ -214,7 +255,7 @@ export function PatientsPage() {
           <h2>Pacientes</h2>
           <p>Consulte los pacientes registrados y seleccione uno para ver su ficha.</p>
         </div>
-        {hasPermission('pets:create') && (
+        {canCreate && (
           <button type="button" className="button button--primary" onClick={openModal}>
             <PlusIcon size={16} />
             Nuevo paciente
@@ -300,7 +341,7 @@ export function PatientsPage() {
                     </td>
                     <td>
                       <div className="patients-actions">
-                        {patient.status === 'ACTIVE' && canReadClinicalHistory && (
+                        {canReadClinicalHistory && (
                           <button
                             type="button"
                             className="button button--ghost patients-action-button"
@@ -319,7 +360,7 @@ export function PatientsPage() {
                             Inactivar
                           </button>
                         )}
-                        {!(patient.status === 'ACTIVE' && (canReadClinicalHistory || canInactivate)) && (
+                        {!canReadClinicalHistory && !(patient.status === 'ACTIVE' && canInactivate) && (
                           <span style={{ color: '#9ca3af' }}>—</span>
                         )}
                       </div>
@@ -418,6 +459,13 @@ export function PatientsPage() {
                   <dd>{REPRODUCTIVE_STATUS_LABELS[selectedPatient.reproductiveStatus]}</dd>
                 </div>
                 <div><dt>Color</dt><dd>{selectedPatient.color ?? 'No registrado'}</dd></div>
+                {selectedPatient.status === 'DEACTIVATED' && (
+                  <>
+                    <div><dt>Fecha de baja</dt><dd>{selectedPatient.deactivatedAt ? new Date(selectedPatient.deactivatedAt).toLocaleString() : '—'}</dd></div>
+                    <div><dt>Responsable de baja</dt><dd>{selectedPatient.deactivatedBy ?? '—'}</dd></div>
+                    <div className="patient-detail__full"><dt>Motivo de baja</dt><dd>{selectedPatient.deactivationReason ?? '—'}</dd></div>
+                  </>
+                )}
               </dl>
               <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
               <div className="patient-detail__actions">
@@ -436,9 +484,57 @@ export function PatientsPage() {
                     {activating ? 'Activando…' : 'Activar'}
                   </button>
                 )}
+                {canDeactivate && selectedPatient.status !== 'DEACTIVATED' && (
+                  <button
+                    type="button"
+                    className="button button--danger"
+                    disabled={activating}
+                    onClick={() => { setDeactivatingPatient(selectedPatient); setDeactivationReason(''); setDeactivationError(null); }}
+                  >
+                    Dar de baja
+                  </button>
+                )}
                 <button type="button" className="button button--secondary" disabled={activating} onClick={() => setSelectedPatient(null)}>
                   Cerrar
                 </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deactivatingPatient && (
+        <div className="modal-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) closeDeactivation(); }}>
+          <div className="modal-card patient-modal" role="dialog" aria-modal="true" aria-labelledby="deactivate-patient-title">
+            <div className="modal-card__heading">
+              <div className="patient-modal__title">
+                <span className="patient-modal__icon"><PawIcon size={20} /></span>
+                <div>
+                  <h3 id="deactivate-patient-title">Dar de baja paciente</h3>
+                  <p>{deactivatingPatient.name} ({deactivatingPatient.code}) · {statusLabels[deactivatingPatient.status]} → De baja</p>
+                </div>
+              </div>
+              <button type="button" className="modal-card__close" aria-label="Cerrar" onClick={closeDeactivation} disabled={deactivating}>×</button>
+            </div>
+            <div className="modal-card__body">
+              <p className="inline-notice inline-notice--warning" role="status" style={{ marginBottom: 16 }}>Esta acción es definitiva. El paciente no podrá usarse en nuevas transacciones ni reactivarse, pero su historial clínico se conservará en modo solo lectura.</p>
+              <div className="field">
+                <textarea
+                  id="deactivation-reason"
+                  aria-label="Motivo de la baja"
+                  className="patient-deactivate-reason"
+                  placeholder="Motivo de la baja *"
+                  value={deactivationReason}
+                  maxLength={DEACTIVATION_REASON_MAX}
+                  onChange={(e) => setDeactivationReason(e.target.value)}
+                  disabled={deactivating}
+                  rows={4}
+                />
+                <div className="field__meta"><span>{deactivationError ? <span className="field__error">{deactivationError}</span> : ' '}</span><span>{deactivationReason.length}/{DEACTIVATION_REASON_MAX}</span></div>
+              </div>
+              <div className="patient-detail__actions">
+                <button type="button" className="button button--ghost" onClick={closeDeactivation} disabled={deactivating}>Cancelar</button>
+                <button type="button" className="button button--danger" onClick={() => void confirmDeactivation()} disabled={deactivating}>{deactivating ? 'Guardando…' : 'Confirmar baja'}</button>
               </div>
             </div>
           </div>

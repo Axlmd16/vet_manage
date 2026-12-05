@@ -5,11 +5,13 @@ import { JwtAuthGuard } from '../../identity/guards/jwt-auth.guard.js';
 import { PermissionsGuard } from '../../identity/guards/permissions.guard.js';
 import { RequirePermissions } from '../../identity/decorators/require-permissions.decorator.js';
 import type { AuthenticatedRequest } from '../../identity/types/authenticated-request.js';
+import { DeactivatePatientDto } from '../dtos/patients/deactivate-patient.dto.js';
 import { RegisterPatientDto } from '../dtos/patients/register-patient.dto.js';
 import { SearchPatientsQueryDto } from '../dtos/patients/search-patients-query.dto.js';
-import { ActivatePatientService } from '../services/patients/activate-patient.service.js';
 import { UpdatePatientDto } from '../dtos/patients/update-patient.dto.js';
+import { ActivatePatientService } from '../services/patients/activate-patient.service.js';
 import { ChangePatientStatusService } from '../services/patients/change-patient-status.service.js';
+import { DeactivatePatientService } from '../services/patients/deactivate-patient.service.js';
 import { PATIENT_MESSAGES, RegisterPatientService } from '../services/patients/register-patient.service.js';
 import { SearchPatientsService } from '../services/patients/search-patients.service.js';
 import { UpdatePatientService } from '../services/patients/update-patient.service.js';
@@ -20,6 +22,7 @@ export class PatientsController {
     private readonly registerPatientService: RegisterPatientService,
     private readonly searchPatientsService: SearchPatientsService,
     private readonly activatePatientService: ActivatePatientService,
+    private readonly deactivatePatientService: DeactivatePatientService,
     private readonly updatePatientService: UpdatePatientService,
     private readonly changePatientStatusService: ChangePatientStatusService,
   ) {}
@@ -39,6 +42,20 @@ export class PatientsController {
   async registerPatient(@Body() dto: RegisterPatientDto, @Req() request: AuthenticatedRequest) {
     if (!request.user) throw ApiException.unauthorized();
     return success(await this.registerPatientService.execute(dto, request.user.id), PATIENT_MESSAGES.registered, 201);
+  }
+
+  // Baja definitiva (HU-09): solo Gerente y Veterinario (pets:deactivate).
+  @Patch(':patientId/deactivate')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions('pets:deactivate')
+  async deactivatePatient(
+    @Param('patientId', ParseUUIDPipe) patientId: string,
+    @Body() dto: DeactivatePatientDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    if (!request.user) throw ApiException.unauthorized();
+    const { message, patient } = await this.deactivatePatientService.execute(patientId, dto.reason, request.user.id);
+    return success(patient, message);
   }
 
   // Activa un paciente inactivo (HU-11): solo Recepcionista y Gerente tienen pets:activate.

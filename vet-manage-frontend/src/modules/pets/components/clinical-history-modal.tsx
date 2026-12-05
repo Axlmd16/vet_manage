@@ -182,9 +182,11 @@ export function ClinicalHistoryModal({ patient, canCreate, onClose }: Props) {
 
             {!loading && !error && !history && !showForm && (
               <p style={{ color: '#6b7280' }}>
-                {patient.status !== 'ACTIVE'
-                  ? 'Solo se puede registrar historia clínica para pacientes activos.'
-                  : canCreate ? 'Este paciente no tiene historia clínica registrada.' : 'Este paciente no tiene historia clínica registrada.'}
+                {patient.status === 'DEACTIVATED'
+                  ? 'El paciente está dado de baja. El historial clínico se conserva en modo solo lectura.'
+                  : patient.status !== 'ACTIVE'
+                    ? 'Solo se puede registrar historia clínica para pacientes activos.'
+                    : canCreate ? 'Este paciente no tiene historia clínica registrada.' : 'Este paciente no tiene historia clínica registrada.'}
               </p>
             )}
 
