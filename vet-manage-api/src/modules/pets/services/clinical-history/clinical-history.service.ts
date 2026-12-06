@@ -12,6 +12,8 @@ export const CLINICAL_HISTORY_MESSAGES = {
   corrected: 'Corrección de antecedentes registrada exitosamente',
   missing: 'Por favor, complete todos los campos obligatorios',
   invalidLength: 'El campo debe tener entre 10 y 150 caracteres',
+  invalidText: 'El antecedente debe contener al menos 10 - 150 caracteres y texto descriptivo válido',
+  notDescriptive: 'El antecedente debe contener al menos 10 caracteres y texto descriptivo válido',
   correctionMissingHistory: 'El paciente no cuenta con antecedentes registrados para corregir',
   patientNotFound: 'El paciente no existe',
   patientNotActive: 'Solo se puede registrar historia clínica para pacientes activos',
@@ -22,14 +24,31 @@ export const CLINICAL_HISTORY_MESSAGES = {
 const MIN = 10;
 const MAX = 150;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// HU-29: símbolos prohibidos en antecedentes/corrección: ( " ' # - )
+const FORBIDDEN_SYMBOLS = /["'()#\-]/;
+const LETTERS = /\p{L}/u;
 
 const isBlank = (value: unknown) =>
   value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : String(value));
 
+const hasForbiddenSymbols = (value: string) => FORBIDDEN_SYMBOLS.test(value);
+const isDescriptive = (value: string) => LETTERS.test(value);
+
 const fail = (message: string, status: number, fields: string[], code: string) =>
   new ApiException(message, status, fields, code);
+
+type UserNameRecord = {
+  person: { firstName: string; lastName: string } | null;
+} | null;
+
+const formatUserName = (user: UserNameRecord, fallbackId: string) => {
+  const first = user?.person?.firstName?.trim();
+  const last = user?.person?.lastName?.trim();
+  const full = [first, last].filter(Boolean).join(' ').trim();
+  return full || fallbackId;
+};
 
 export type ClinicalHistoryCorrectionResponse = {
   id: string;
@@ -37,6 +56,7 @@ export type ClinicalHistoryCorrectionResponse = {
   reason: string;
   antecedents: string;
   createdByUserId: string;
+  createdByName: string;
   createdAt: string;
 };
 
@@ -47,6 +67,7 @@ export type ClinicalHistoryResponse = {
   antecedents: string;
   currentStatus: string;
   createdByUserId: string;
+  createdByName: string;
   createdAt: string;
   updatedAt: string;
   corrections: ClinicalHistoryCorrectionResponse[];
@@ -65,6 +86,7 @@ type ClinicalHistoryCorrectionRecord = {
   antecedents: string;
   createdByUserId: string;
   createdAt: Date;
+  createdBy?: UserNameRecord;
 };
 
 type ClinicalHistoryRecord = {
@@ -76,8 +98,17 @@ type ClinicalHistoryRecord = {
   createdByUserId: string;
   createdAt: Date;
   updatedAt: Date;
+  createdBy?: UserNameRecord;
   corrections?: ClinicalHistoryCorrectionRecord[];
 };
+
+const HISTORY_INCLUDE = {
+  createdBy: { select: { person: { select: { firstName: true, lastName: true } } } },
+  corrections: {
+    orderBy: { createdAt: 'asc' as const },
+    include: { createdBy: { select: { person: { select: { firstName: true, lastName: true } } } } },
+  },
+} as const;
 
 @Injectable()
 export class ClinicalHistoryService {
@@ -91,7 +122,7 @@ export class ClinicalHistoryService {
     const patient = await this.getPatientOrThrow(patientId);
     const history = await this.prisma.clinicalHistory.findUnique({
       where: { patientId },
-      include: { corrections: { orderBy: { createdAt: 'asc' } } },
+      include: HISTORY_INCLUDE,
     });
     return {
       clinicalHistory: history ? this.toResponse(history) : null,
@@ -121,7 +152,7 @@ export class ClinicalHistoryService {
           currentStatus: data.currentStatus,
           createdByUserId: actorId,
         },
-        include: { corrections: { orderBy: { createdAt: 'asc' } } },
+        include: HISTORY_INCLUDE,
       });
       await this.audit.record(tx, {
         actorId,
@@ -158,7 +189,7 @@ export class ClinicalHistoryService {
       });
       const full = await tx.clinicalHistory.findUnique({
         where: { id: history.id },
-        include: { corrections: { orderBy: { createdAt: 'asc' } } },
+        include: HISTORY_INCLUDE,
       });
       await this.audit.record(tx, {
         actorId,
@@ -196,6 +227,20 @@ export class ClinicalHistoryService {
     if (invalidLength.length > 0) {
       throw fail(CLINICAL_HISTORY_MESSAGES.invalidLength, 400, invalidLength, 'CLINICAL_HISTORY_INVALID_LENGTH');
     }
+    const invalidFormat = [
+      ['reason', hasForbiddenSymbols(reason)],
+      ['antecedents', hasForbiddenSymbols(antecedents)],
+    ].filter(([, invalid]) => invalid).map(([field]) => field as string);
+    if (invalidFormat.length > 0) {
+      throw fail(CLINICAL_HISTORY_MESSAGES.invalidText, 400, invalidFormat, 'CLINICAL_HISTORY_INVALID_FORMAT');
+    }
+    const notDescriptive = [
+      ['reason', !isDescriptive(reason)],
+      ['antecedents', !isDescriptive(antecedents)],
+    ].filter(([, invalid]) => invalid).map(([field]) => field as string);
+    if (notDescriptive.length > 0) {
+      throw fail(CLINICAL_HISTORY_MESSAGES.notDescriptive, 400, notDescriptive, 'CLINICAL_HISTORY_NOT_DESCRIPTIVE');
+    }
     return { reason, antecedents };
   }
 
@@ -212,6 +257,20 @@ export class ClinicalHistoryService {
     if (invalidLength.length > 0) {
       throw fail(CLINICAL_HISTORY_MESSAGES.invalidLength, 400, invalidLength, 'CLINICAL_HISTORY_INVALID_LENGTH');
     }
+    const invalidFormat = [
+      ['antecedents', hasForbiddenSymbols(antecedents)],
+      ['currentStatus', hasForbiddenSymbols(currentStatus)],
+    ].filter(([, invalid]) => invalid).map(([field]) => field as string);
+    if (invalidFormat.length > 0) {
+      throw fail(CLINICAL_HISTORY_MESSAGES.invalidText, 400, invalidFormat, 'CLINICAL_HISTORY_INVALID_FORMAT');
+    }
+    const notDescriptive = [
+      ['antecedents', !isDescriptive(antecedents)],
+      ['currentStatus', !isDescriptive(currentStatus)],
+    ].filter(([, invalid]) => invalid).map(([field]) => field as string);
+    if (notDescriptive.length > 0) {
+      throw fail(CLINICAL_HISTORY_MESSAGES.notDescriptive, 400, notDescriptive, 'CLINICAL_HISTORY_NOT_DESCRIPTIVE');
+    }
 
     return { antecedents, currentStatus };
   }
@@ -224,6 +283,7 @@ export class ClinicalHistoryService {
       antecedents: history.antecedents,
       currentStatus: history.currentStatus,
       createdByUserId: history.createdByUserId,
+      createdByName: formatUserName(history.createdBy ?? null, history.createdByUserId),
       createdAt: history.createdAt.toISOString(),
       updatedAt: history.updatedAt.toISOString(),
       corrections: (history.corrections ?? []).map((correction) => ({
@@ -232,6 +292,7 @@ export class ClinicalHistoryService {
         reason: correction.reason,
         antecedents: correction.antecedents,
         createdByUserId: correction.createdByUserId,
+        createdByName: formatUserName(correction.createdBy ?? null, correction.createdByUserId),
         createdAt: correction.createdAt.toISOString(),
       })),
     };
