@@ -144,6 +144,7 @@ export interface ClinicalHistoryCorrection {
   reason: string;
   antecedents: string;
   createdByUserId: string;
+  createdByName: string;
   createdAt: string;
 }
 
@@ -154,6 +155,7 @@ export interface ClinicalHistory {
   antecedents: string;
   currentStatus: string;
   createdByUserId: string;
+  createdByName: string;
   createdAt: string;
   updatedAt: string;
   corrections: ClinicalHistoryCorrection[];
