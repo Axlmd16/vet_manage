@@ -11,6 +11,7 @@ export const AUDIT_ACTIONS = {
   resetPassword: 'Restablecer contraseña',
   update: 'Actualizar',
   managePermissions: 'Actualizar permisos',
+  // deactivate: 'Dar de baja',
 } as const;
 
 export const AUDIT_MODULES = {
@@ -19,8 +20,11 @@ export const AUDIT_MODULES = {
   patients: 'Pacientes',
   species: 'Especies',
   breeds: 'Razas',
+  procedureTypes: 'Tipos de procedimiento',
+  procedures: 'Procedimientos',
   clinicalHistory: 'Historia clínica',
   roles: 'Permisos por rol',
+  vaccinations: 'Vacunaciones',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
