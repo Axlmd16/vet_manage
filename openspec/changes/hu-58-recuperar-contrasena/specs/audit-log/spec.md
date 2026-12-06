@@ -3,15 +3,7 @@
 ### Requirement: Catalog actions for password recovery
 The shared audit catalog SHALL include the actions "Solicitar recuperación" (`AUDIT_ACTIONS.requestPasswordReset`) and "Restablecer contraseña" (`AUDIT_ACTIONS.resetPassword`).
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 #### Scenario: Positive - recovery action names
-=======
-#### Scenario: Recovery action names
->>>>>>> be08b13 (docs(openspec): proponer el cambio de HU-58 recuperar contraseña)
-=======
-#### Scenario: Positive - recovery action names
->>>>>>> a03d3ae (docs(hu-58): límite de solicitudes como criterio de aceptación y casos límite)
 - **WHEN** a user requests a recovery link and later resets the password
 - **THEN** the audit records use the catalog actions "Solicitar recuperación" and "Restablecer contraseña" with the module "Usuarios"
 
@@ -22,8 +14,6 @@ Because these endpoints have no session, the actor of the audit record SHALL be 
 
 The affected record SHALL be the person's identification and full name. The records SHALL NOT store the token, the link, the password or its hash. Requests for unknown, inactive or deactivated accounts and requests discarded by the request limit SHALL NOT create audit records.
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 #### Scenario: Positive - link requested for an active account
 - **WHEN** the Cashier "1105011850 - Camilo Cajero QA" requests a recovery link
 - **THEN** an audit record is created with user Camilo Cajero QA, role "Cajero", action "Solicitar recuperación", module "Usuarios" and affected record containing "1105011850" and "Camilo Cajero QA"
@@ -37,27 +27,5 @@ The affected record SHALL be the person's identification and full name. The reco
 - **THEN** no audit record is created
 
 #### Scenario: Negative - rejected reset
-=======
-#### Scenario: Link requested for an active account
-=======
-#### Scenario: Positive - link requested for an active account
->>>>>>> a03d3ae (docs(hu-58): límite de solicitudes como criterio de aceptación y casos límite)
-- **WHEN** the Cashier "1105011850 - Camilo Cajero QA" requests a recovery link
-- **THEN** an audit record is created with user Camilo Cajero QA, role "Cajero", action "Solicitar recuperación", module "Usuarios" and affected record containing "1105011850" and "Camilo Cajero QA"
-
-#### Scenario: Positive - password reset
-- **WHEN** the Cashier resets the password with a valid link
-- **THEN** an audit record is created with action "Restablecer contraseña", module "Usuarios" and no previous or new value
-
-#### Scenario: Negative - unknown email or limit reached
-- **WHEN** a recovery is requested for an email that does not belong to an account, or the request limit was reached
-- **THEN** no audit record is created
-
-<<<<<<< HEAD
-#### Scenario: Rejected reset
->>>>>>> be08b13 (docs(openspec): proponer el cambio de HU-58 recuperar contraseña)
-=======
-#### Scenario: Negative - rejected reset
->>>>>>> a03d3ae (docs(hu-58): límite de solicitudes como criterio de aceptación y casos límite)
 - **WHEN** the reset is rejected because the link expired, is invalid or the password does not meet the rules
 - **THEN** no audit record is created

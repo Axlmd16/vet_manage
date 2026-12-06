@@ -60,13 +60,15 @@ export const ROLES: readonly RoleDefinition[] = [
   {
     name: 'administrator',
     displayName: 'Administrador',
-    description: 'Gestiona usuarios, roles, permisos, auditoría y la configuración de la agenda.',
+    description: 'Gestiona usuarios, roles, procedimientos clínicos, permisos, auditoría y la configuración de la agenda.',
     category: 'STAFF',
     permissions: [
       'users:create', 'users:read', 'users:update', 'users:assign-roles',
       'users:change-status', 'users:deactivate',
       'roles:manage-permissions', 'audit:read', 'audit:export',
       'inventory:read',
+        'procedure-types:create', 'procedure-types:read', 'procedure-types:inactivate',
+        'procedures:create', 'procedures:read', 'procedures:deactivate',
       // Especies y razas: el Administrador no tiene acceso (matriz de roles, sección 2.4).
       ...schedulingAdmin,
       'inventory:configure-vat',
@@ -120,7 +122,9 @@ export const ROLES: readonly RoleDefinition[] = [
       'clients:read', 'pets:read', 'species:read', 'breeds:read',
       'medical-history:read',
       ...preventiveCare,
-      'procedure-types:read', 'procedures:read', 'procedure-reports:create',
+      'inventory:read',
+      'procedure-types:create', 'procedure-types:read', 'procedure-types:inactivate', 'procedures:create', 'procedures:read', 'procedures:deactivate',
+      'procedure-reports:create',
       'supplies-used:create',
       ...clinicalFiles,
     ],
@@ -135,7 +139,9 @@ export const ROLES: readonly RoleDefinition[] = [
       'pets:create', 'pets:read', 'pets:update', 'pets:inactivate', 'pets:activate',
       'species:read', 'breeds:read',
       // Agenda: consulta recursos disponibles y tarifas.
+      'calendar:read',
       'branches:read', 'resources:read-availability', 'rates:read',
+      'appointments:read', 'appointments:create', 'appointments:cancel', 'appointments:update',
       'work-schedules:read', 'schedule-blocks:read',
     ],
   },

@@ -121,15 +121,17 @@ describe('ChangeClientStatusService', () => {
       });
     });
 
-    it('es idempotente si el cliente ya está activo y no registra auditoría', async () => {
+    it('rechaza activar un cliente que ya está activo sin escribir ni auditar (409, CP-186)', async () => {
       const tx = baseTx({ status: 'ACTIVE' });
       const { service, audit } = build(tx);
 
-      const result = await service.activate('c-1', 'u-manager');
+      const error = await service.activate('c-1', 'u-manager').catch((e: unknown) => e);
 
-      expect(result).toEqual({
-        message: CLIENT_STATUS_MESSAGES.activated,
-        client: { id: 'c-1', status: 'ACTIVE' },
+      expect(error).toBeInstanceOf(ApiException);
+      expect(error).toMatchObject({
+        statusCode: 409,
+        message: CLIENT_STATUS_MESSAGES.alreadyActive,
+        code: 'CLIENT_ALREADY_ACTIVE',
       });
       expect(tx.client.update).not.toHaveBeenCalled();
       expect(audit.record).not.toHaveBeenCalled();

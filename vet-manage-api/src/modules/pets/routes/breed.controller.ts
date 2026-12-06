@@ -8,7 +8,6 @@ import type { AuthenticatedRequest } from '../../identity/types/authenticated-re
 import { ListBreedsQueryDto } from '../dtos/breeds/list-breeds-query.dto.js';
 import { RegisterBreedDto } from '../dtos/breeds/register-breed.dto.js';
 import { UpdateBreedDto } from '../dtos/breeds/update-breed.dto.js';
-import { BreedRepository } from '../repositories/breed.repository.js';
 import { ChangeBreedStatusService } from '../services/breeds/change-breed-status.service.js';
 import { FindBreedsService } from '../services/breeds/find-breeds.service.js';
 import { ListActiveBreedsService } from '../services/breeds/list-active-breeds.service.js';
@@ -21,9 +20,8 @@ export class BreedController {
     private readonly registerBreedService: RegisterBreedService,
     private readonly listActiveBreedsService: ListActiveBreedsService,
     private readonly updateBreedService: UpdateBreedService,
-    private readonly changeBreedStatusService: ChangeBreedStatusService,
-    private readonly breedRepository: BreedRepository,
     private readonly findBreedsService: FindBreedsService,
+    private readonly changeBreedStatusService: ChangeBreedStatusService,
   ) {}
 
   // Listado con búsqueda por nombre y filtro por especie (HU-20). Sin filtros devuelve todas las razas.

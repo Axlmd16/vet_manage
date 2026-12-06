@@ -3,8 +3,6 @@ import type { Breed, BreedStatusChange, RegisterBreedDraft, SpeciesOption } from
 
 export type BreedFilters = { search?: string; speciesId?: string };
 
-export type BreedFilters = { search?: string; speciesId?: string };
-
 export const breedApi = {
   // Búsqueda por nombre y filtro por especie (HU-20); sin filtros devuelve todas las razas.
   listBreeds(filters: BreedFilters = {}) {

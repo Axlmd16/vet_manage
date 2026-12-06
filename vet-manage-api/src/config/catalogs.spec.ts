@@ -126,6 +126,27 @@ describe('Catálogos de permisos y roles', () => {
     expect(technician.has('clients:create')).toBe(false);
   });
 
+  it('permite al Administrador y al Técnico Veterinario registrar tipos de procedimiento (HU-37)', () => {
+    for (const role of ['administrator', 'veterinary_technician']) {
+      expect(keysOf(role).has('procedure-types:create')).toBe(true);
+      expect(keysOf(role).has('procedure-types:read')).toBe(true);
+    }
+  });
+
+  it('permite al Administrador y al Técnico Veterinario inactivar tipos de procedimiento (HU-38)', () => {
+    for (const role of ['administrator', 'veterinary_technician']) {
+      expect(keysOf(role).has('procedure-types:inactivate')).toBe(true);
+    }
+  });
+
+  it('permite al Administrador y al Técnico Veterinario gestionar el catálogo de procedimientos (HU-39)', () => {
+    for (const role of ['administrator', 'veterinary_technician']) {
+      expect(keysOf(role).has('procedures:create')).toBe(true);
+      expect(keysOf(role).has('procedures:read')).toBe(true);
+      expect(keysOf(role).has('inventory:read')).toBe(true);
+    }
+  });
+
   it('Gerente y Bodeguero pueden gestionar el catálogo de inventario (HU-01)', () => {
     const catalogPermissions = [
       'inventory:manage-products', 'inventory:manage-categories', 'inventory:manage-brands',
@@ -159,13 +180,20 @@ describe('Catálogos de permisos y roles', () => {
     expect(veterinarian.has('rates:manage')).toBe(false);
   });
 
-  it('el Recepcionista consulta recursos disponibles pero no gestiona bloqueos ni tarifas', () => {
+  it('el Recepcionista consulta recursos sin gestionar bloqueos ni tarifas', () => {
     const receptionist = keysOf('receptionist');
 
     expect(receptionist.has('resources:read-availability')).toBe(true);
     expect(receptionist.has('rates:read')).toBe(true);
     expect(receptionist.has('schedule-blocks:create')).toBe(false);
     expect(receptionist.has('rates:manage')).toBe(false);
+  });
+
+  it('solo la Recepcionista registra citas presenciales', () => {
+    expect(keysOf('receptionist').has('appointments:create')).toBe(true);
+    for (const name of ['administrator', 'manager', 'veterinarian', 'veterinary_technician', 'cashier']) {
+      expect(keysOf(name).has('appointments:create'), name).toBe(false);
+    }
   });
 
   it('el Bodeguero también registra entradas de lote (HU-02)', () => {
@@ -178,5 +206,11 @@ describe('Catálogos de permisos y roles', () => {
       expect(keysOf(name).has('inventory:read'), name).toBe(true);
     }
     expect(keysOf('client').size).toBe(0);
+  });
+
+  it('solo el Recepcionista, el Gerente y el Veterinario actualizan pacientes (HU-08)', () => {
+    const withUpdate = ROLES.filter((role) => role.name !== 'superadmin' && keysOf(role.name).has('pets:update')).map((role) => role.name);
+    expect(withUpdate.sort()).toEqual(['manager', 'receptionist', 'veterinarian']);
+    expect(keysOf('veterinary_technician').has('pets:read')).toBe(true);
   });
 });

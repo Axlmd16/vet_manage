@@ -105,6 +105,9 @@ export interface PatientSearchItem {
   reproductiveStatus: ReproductiveStatus;
   color: string | null;
   status: PatientStatus;
+  deactivatedAt?: string | null;
+  deactivationReason?: string | null;
+  deactivatedBy?: string | null;
   client: {
     firstName: string;
     lastName: string;
@@ -114,10 +117,60 @@ export interface PatientSearchItem {
   breed: SpeciesOption;
 }
 
+// Campos que se pueden actualizar de un paciente (HU-08); solo se envían los modificados.
+export type PatientChanges = Partial<{
+  name: string;
+  speciesId: string;
+  breedId: string;
+  gender: Gender;
+  birthDate: string;
+  weightKg: number;
+  heightCm: number;
+  reproductiveStatus: ReproductiveStatus;
+  color: string | null;
+}>;
+
 export interface PatientSearchResponse {
   items: PatientSearchItem[];
   page: number;
   pageSize: number;
   total: number;
   totalPages: number;
+}
+
+export interface ClinicalHistoryCorrection {
+  id: string;
+  clinicalHistoryId: string;
+  reason: string;
+  antecedents: string;
+  createdByUserId: string;
+  createdAt: string;
+}
+
+export interface ClinicalHistory {
+  id: string;
+  historyNumber: string;
+  patientId: string;
+  antecedents: string;
+  currentStatus: string;
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+  corrections: ClinicalHistoryCorrection[];
+}
+
+export interface ClinicalHistoryView {
+  clinicalHistory: ClinicalHistory | null;
+  canRegister: boolean;
+  canCorrect: boolean;
+}
+
+export interface CorrectClinicalHistoryDraft {
+  reason: string;
+  antecedents: string;
+}
+
+export interface RegisterClinicalHistoryDraft {
+  antecedents: string;
+  currentStatus: string;
 }
