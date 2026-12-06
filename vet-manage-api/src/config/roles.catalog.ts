@@ -83,7 +83,9 @@ export const ROLES: readonly RoleDefinition[] = [
       ...clientsAndPetsFull,
       'species:read', 'breeds:read',
       'inventory:read', 'inventory:manage-products', 'inventory:manage-categories', 'inventory:manage-brands',
+      'inventory:adjust-stock', 'inventory:read-reports', 'inventory:configure-promotions',
       'suppliers:create', 'suppliers:read', 'suppliers:update', 'suppliers:deactivate',
+      'purchase-orders:create', 'purchase-orders:read',
       ...procedureCatalog,
       ...schedulingAdmin,
     ],
@@ -148,14 +150,20 @@ export const ROLES: readonly RoleDefinition[] = [
     displayName: 'Cajero',
     description: 'Gestiona cobros. Sus permisos se definen en el módulo de ventas.',
     category: 'STAFF',
-    permissions: ['inventory:read'],
+    permissions: ['inventory:read', 'inventory:register-exit'],
   },
   {
     name: 'warehouse_keeper',
     displayName: 'Bodeguero',
     description: 'Gestiona inventario. Sus permisos se definen en el módulo de inventario.',
     category: 'STAFF',
-    permissions: ['inventory:read', 'inventory:manage-products', 'inventory:manage-categories', 'inventory:manage-brands', 'inventory:register-entry'],
+    permissions: [
+      'inventory:read', 'inventory:manage-products', 'inventory:manage-categories', 'inventory:manage-brands',
+      'inventory:register-entry', 'inventory:adjust-stock', 'inventory:register-write-off',
+      'inventory:register-sale-return',
+      // HU-28: el Bodeguero consulta las órdenes y registra sus recepciones.
+      'purchase-orders:read', 'purchase-orders:receive',
+    ],
   },
   {
     name: 'client',

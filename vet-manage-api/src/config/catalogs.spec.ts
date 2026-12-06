@@ -7,10 +7,11 @@ const keysOf = (roleName: string) =>
 
 describe('Catálogos de permisos y roles', () => {
   it('mantiene catálogos separados por módulo y los agrega en una colección plana', () => {
-    expect(PERMISSION_CATALOGS).toHaveLength(5);
+    expect(PERMISSION_CATALOGS).toHaveLength(6);
     expect(PERMISSION_CATALOGS.every((catalog) => catalog.length > 0)).toBe(true);
     expect(PERMISSIONS.length).toBe(PERMISSION_CATALOGS.reduce((total, catalog) => total + catalog.length, 0));
     expect(PERMISSIONS.some((permission) => permission.key === 'inventory:manage-products')).toBe(true);
+    expect(PERMISSIONS.some((permission) => permission.key === 'inventory:register-exit')).toBe(true);
   });
 
   it('no repite claves de permisos y todas siguen el formato modulo:accion', () => {
@@ -87,6 +88,15 @@ describe('Catálogos de permisos y roles', () => {
     expect(keysOf('superadmin').has('inventory:configure-vat')).toBe(true);
     expect(keysOf('manager').has('inventory:configure-vat')).toBe(false);
     expect(keysOf('warehouse_keeper').has('inventory:configure-vat')).toBe(false);
+  });
+
+  it('solo asigna la configuración inicial de promociones al Gerente y Superadministrador', () => {
+    expect(PERMISSIONS.some((permission) => permission.key === 'inventory:configure-promotions')).toBe(true);
+    expect(keysOf('manager').has('inventory:configure-promotions')).toBe(true);
+    expect(keysOf('superadmin').has('inventory:configure-promotions')).toBe(true);
+    for (const role of ['administrator', 'warehouse_keeper', 'cashier', 'veterinarian']) {
+      expect(keysOf(role).has('inventory:configure-promotions'), role).toBe(false);
+    }
   });
 
   it('el Recepcionista no puede dar de baja clientes ni pacientes', () => {

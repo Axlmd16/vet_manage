@@ -29,6 +29,7 @@ const product = {
   description: null,
   unitPrice: '0.50',
   stock: 20,
+  minimumStock: null,
   category: { id: 'category-1', name: 'Insumos' },
   brand: { id: 'brand-1', name: 'Genérica' },
   createdAt: '2026-12-03T00:00:00.000Z',
