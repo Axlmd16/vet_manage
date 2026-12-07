@@ -172,7 +172,8 @@ export function PatientsPage() {
     return null;
   };
 
-  // HU-11: confirma la transición Inactivo → Activo y actualiza la ficha y la fila sin recargar.
+  // HU-11: confirma la transición Inactivo → Activo y actualiza la fila (y la ficha, si está abierta) sin recargar.
+  // Se usa desde la ficha y desde la columna «Acciones» de la lista (DEF-S3-38).
   const handleActivate = async (patient: PatientSearchItem) => {
     const accepted = await confirm(
       `¿Confirmas que deseas activar al paciente "${patient.name}"? Su estado pasará de Inactivo a Activo.`,
@@ -186,7 +187,7 @@ export function PatientsPage() {
       await patientApi.activatePatient(patient.id);
       const activated = { ...patient, status: 'ACTIVE' as const };
       replaceItem(activated);
-      setSelectedPatient(activated);
+      setSelectedPatient((current) => (current?.id === patient.id ? activated : current));
       showToast('Paciente activado exitosamente', 'success');
     } catch (cause) {
       showToast(cause instanceof Error ? cause.message : 'No se pudo activar el paciente', 'error');
@@ -362,6 +363,17 @@ export function PatientsPage() {
                             Historial Clínico
                           </button>
                         )}
+                        {canActivate(patient) && (
+                          <button
+                            type="button"
+                            className="button button--ghost patients-action-button"
+                            disabled={activating}
+                            aria-label={`Activar a ${patient.name}`}
+                            onClick={(e) => { e.stopPropagation(); void handleActivate(patient); }}
+                          >
+                            Activar
+                          </button>
+                        )}
                         {patient.status === 'ACTIVE' && canInactivate && (
                           <button
                             type="button"
@@ -371,7 +383,7 @@ export function PatientsPage() {
                             Inactivar
                           </button>
                         )}
-                        {!canReadClinicalHistory && !(patient.status === 'ACTIVE' && canInactivate) && (
+                        {!canReadClinicalHistory && !(patient.status === 'ACTIVE' && canInactivate) && !canActivate(patient) && (
                           <span style={{ color: '#9ca3af' }}>—</span>
                         )}
                       </div>
