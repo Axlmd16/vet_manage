@@ -90,7 +90,6 @@ function ProcedureForm({
     setPriceError(newPriceError);
 
     if (newTypeError || newNameError || newPriceError) {
-      setError('Por favor, completa todos los campos obligatorios');
       return;
     }
 
@@ -297,7 +296,9 @@ export function ProceduresPage() {
     setSubmitting(true);
     try {
       const created = await proceduresApi.register(draft);
-      setItems((current) => [...current, created].sort((a, b) => a.name.localeCompare(b.name, 'es')));
+      if (created) {
+        setItems((current) => [...current, created].sort((a, b) => a.name.localeCompare(b.name, 'es')));
+      }
       setFormOpen(false);
       showToast('Procedimiento registrado exitosamente', 'success');
     } catch (cause) {
