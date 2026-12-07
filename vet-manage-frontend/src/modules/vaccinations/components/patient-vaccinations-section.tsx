@@ -135,6 +135,7 @@ export function PatientVaccinationsSection({ patient }: Props) {
 
       {formOpen && (
         <VaccinationForm
+          patientId={patient.id}
           patientName={patient.name}
           birthDate={patient.birthDate}
           weightKg={patient.weightKg}
@@ -146,6 +147,7 @@ export function PatientVaccinationsSection({ patient }: Props) {
       {editing && (
         <VaccinationEditForm
           key={editing.id}
+          patientId={patient.id}
           patientName={patient.name}
           birthDate={patient.birthDate}
           weightKg={patient.weightKg}

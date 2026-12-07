@@ -332,4 +332,22 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     expect(within(history).getByText(/Valeria Veterinaria QA/)).toHaveTextContent('02-12-2026 10:30');
     expect(within(history).queryByRole('button')).not.toBeInTheDocument();
   });
+
+  it('carga las vacunas de la especie del paciente (DEF-S3-47)', async () => {
+    await openForm();
+
+    expect(vaccinationsApi.listVaccines).toHaveBeenCalledWith('pt-1');
+  });
+
+  it('«Dosis» ignora símbolos y letras sueltas al escribir (DEF-S3-49)', async () => {
+    const form = await openForm();
+    const dose = within(form).getByLabelText(/Dosis/);
+
+    await userEvent.type(dose, '@@');
+    expect(dose).toHaveValue('');
+    await userEvent.type(dose, 'abc');
+    expect(dose).toHaveValue('');
+    await userEvent.type(dose, '1 ml');
+    expect(dose).toHaveValue('1 ml');
+  });
 });

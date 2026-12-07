@@ -171,7 +171,7 @@ export class PatientRepository {
   findSummary(id: string) {
     return this.prisma.patient.findUnique({
       where: { id },
-      select: { id: true, name: true, code: true, status: true, birthDate: true, weightKg: true },
+      select: { id: true, name: true, code: true, status: true, birthDate: true, weightKg: true, species: { select: { name: true } } },
     });
   }
 
