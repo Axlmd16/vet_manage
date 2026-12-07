@@ -294,6 +294,7 @@ button { cursor: pointer; }
 .modal-card__close { width: 32px; height: 32px; border: 0; border-radius: 8px; color: #74808d; background: #f3f6f9; font-size: 20px; line-height: 1; }
 .modal-card__close:hover { color: #26323d; background: #e9eef3; }
 .modal-card__body { padding: 20px 24px 24px; }
+.modal-card__footer { padding: 14px 24px; border-top: 1px solid #e8edf1; background: #fff; border-radius: 0 0 16px 16px; }
 @keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .modal-overlay, .modal-card { animation: none; } }

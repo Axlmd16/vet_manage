@@ -25,6 +25,40 @@ import {
 } from '../types';
 import './patients.css';
 
+function EditPatientIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  );
+}
+
+function InactivatePatientIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+      <line x1="17" y1="8" x2="22" y2="13" /><line x1="22" y1="8" x2="17" y2="13" />
+    </svg>
+  );
+}
+
+function DeactivatePatientIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" /><line x1="8" y1="12" x2="16" y2="12" />
+    </svg>
+  );
+}
+
+function ActivatePatientIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+      <polyline points="16 11 18 13 22 9" />
+    </svg>
+  );
+}
+
 const DEACTIVATION_REASON_MAX = 500;
 
 const statusLabels: Record<PatientStatus, string> = {
@@ -351,16 +385,7 @@ export function PatientsPage() {
                             Historial Clínico
                           </button>
                         )}
-                        {patient.status === 'ACTIVE' && canInactivate && (
-                          <button
-                            type="button"
-                            className="button button--ghost patients-action-button"
-                            onClick={(e) => { e.stopPropagation(); setInactivatingPatient(patient); }}
-                          >
-                            Inactivar
-                          </button>
-                        )}
-                        {!canReadClinicalHistory && !(patient.status === 'ACTIVE' && canInactivate) && (
+                        {!canReadClinicalHistory && (
                           <span style={{ color: '#9ca3af' }}>—</span>
                         )}
                       </div>
@@ -468,36 +493,53 @@ export function PatientsPage() {
                 )}
               </dl>
               <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
-              <div className="patient-detail__actions">
-                {canEdit(selectedPatient) && (
-                  <button type="button" className="button button--primary" disabled={activating} onClick={() => openEdit(selectedPatient)}>
-                    Editar
-                  </button>
-                )}
-                {canActivate(selectedPatient) && (
-                  <button
-                    type="button"
-                    className="button button--primary"
-                    disabled={activating}
-                    onClick={() => void handleActivate(selectedPatient)}
-                  >
-                    {activating ? 'Activando…' : 'Activar'}
-                  </button>
-                )}
-                {canDeactivate && selectedPatient.status !== 'DEACTIVATED' && (
-                  <button
-                    type="button"
-                    className="button button--danger"
-                    disabled={activating}
-                    onClick={() => { setDeactivatingPatient(selectedPatient); setDeactivationReason(''); setDeactivationError(null); }}
-                  >
-                    Dar de baja
-                  </button>
-                )}
-                <button type="button" className="button button--secondary" disabled={activating} onClick={() => setSelectedPatient(null)}>
-                  Cerrar
-                </button>
-              </div>
+              {(canEdit(selectedPatient) || canActivate(selectedPatient) || (canDeactivate && selectedPatient.status !== 'DEACTIVATED') || (selectedPatient.status === 'ACTIVE' && canInactivate)) && (
+                <div className="patient-detail__section-actions">
+                  <span className="patient-detail__section-label">Acciones del paciente</span>
+                  <div className="patient-detail__action-buttons">
+                    {canEdit(selectedPatient) && (
+                      <button
+                        type="button"
+                        className="patient-action-btn patient-action-btn--edit"
+                        onClick={() => openEdit(selectedPatient)}
+                        disabled={activating}
+                      >
+                        <EditPatientIcon /> Editar
+                      </button>
+                    )}
+                    {canActivate(selectedPatient) && (
+                      <button
+                        type="button"
+                        className="patient-action-btn patient-action-btn--activate"
+                        onClick={() => void handleActivate(selectedPatient)}
+                        disabled={activating}
+                      >
+                        <ActivatePatientIcon /> Activar
+                      </button>
+                    )}
+                    {selectedPatient.status === 'ACTIVE' && canInactivate && (
+                      <button
+                        type="button"
+                        className="patient-action-btn patient-action-btn--inactivate"
+                        onClick={() => setInactivatingPatient(selectedPatient)}
+                        disabled={activating}
+                      >
+                        <InactivatePatientIcon /> Inactivar
+                      </button>
+                    )}
+                    {canDeactivate && selectedPatient.status !== 'DEACTIVATED' && (
+                      <button
+                        type="button"
+                        className="patient-action-btn patient-action-btn--deactivate"
+                        onClick={() => { setDeactivatingPatient(selectedPatient); setDeactivationReason(''); setDeactivationError(null); }}
+                        disabled={activating}
+                      >
+                        <DeactivatePatientIcon /> Dar de baja
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
