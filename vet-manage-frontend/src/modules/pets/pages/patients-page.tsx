@@ -428,13 +428,8 @@ export function PatientsPage() {
       )}
 
       {selectedPatient && (
-        <div
-          className="modal-overlay"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedPatient(null);
-          }}
-        >
+        // DEF-S3-25: la ficha se cierra con «Cerrar» o «×», no al hacer clic fuera.
+        <div className="modal-overlay" role="presentation">
           <div className="modal-card patient-detail" role="dialog" aria-modal="true" aria-labelledby="patient-detail-title">
             <div className="modal-card__heading">
               <div className="patient-modal__title">
@@ -579,7 +574,6 @@ export function PatientsPage() {
         <div
           className="modal-overlay"
           role="presentation"
-          onMouseDown={(event) => { if (event.target === event.currentTarget) closeEdit(); }}
         >
           <div className="modal-card patient-modal" role="dialog" aria-modal="true" aria-labelledby="patient-edit-title">
             <div className="modal-card__heading">
