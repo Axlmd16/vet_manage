@@ -195,7 +195,7 @@ export function PatientVaccinationsSection({ patient }: Props) {
                         type="button"
                         className="vaccination-icon-btn vaccination-icon-btn--edit"
                         aria-label={`Editar vacunación ${item.vaccineName}`}
-                        title="Editar vacunación"
+                        title={item.status === 'VOIDED' ? 'No se puede editar una vacunación anulada' : 'Editar vacunación'}
                         onClick={() => openEdit(item)}
                         disabled={item.status === 'VOIDED'}
                         aria-disabled={item.status === 'VOIDED'}
