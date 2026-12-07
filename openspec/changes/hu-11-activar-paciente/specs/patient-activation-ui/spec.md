@@ -22,3 +22,14 @@ The patient record in `/pets` SHALL show the button «Activar» only to users wi
 #### Scenario: Negative - API error
 - **WHEN** the API rejects the activation
 - **THEN** the patient keeps its status and the API message is shown
+
+### Requirement: Activate from the list and client status (Sprint 3 defects)
+The column «Acciones» of the patient list SHALL show «Activar» for inactive patients with an active client, with the same confirmation. When the client is not active, the record SHALL NOT show «Activar» and SHALL explain why.
+
+#### Scenario: Activate from the list (DEF-S3-38)
+- **WHEN** a Receptionist presses «Activar» in the row of an inactive patient and confirms
+- **THEN** the row shows «Activo» without opening the record
+
+#### Scenario: Client not active (DEF-S3-35, DEF-S3-36)
+- **WHEN** the record of an inactive patient belongs to a client «De baja» or «Inactivo»
+- **THEN** «Activar» is not shown and the record explains that the client must be active
