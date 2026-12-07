@@ -1,7 +1,7 @@
 import { ApiException } from '../../../common/errors/api-exception.js';
 import type { DoseUnit } from '../../../generated/prisma/client.js';
 import { CLINIC_TIME_ZONE, clinicToday } from '../../pets/services/patients/birth-date.js';
-import type { VaccineCatalog } from '../catalog/vaccine-catalog.js';
+import { appliesToSpecies, type VaccineCatalog } from '../catalog/vaccine-catalog.js';
 
 export const VACCINATION_MESSAGES = {
   registered: 'Vacunación registrada exitosamente',
@@ -20,6 +20,9 @@ export const VACCINATION_MESSAGES = {
   invalidLot: 'El lote solo admite letras, números y guiones, hasta 20 caracteres',
   observationsTooLong: 'Las observaciones no pueden superar 500 caracteres',
   vaccineUnavailable: 'La vacuna seleccionada no está disponible',
+  // DEF-S3-47 y DEF-S3-48.
+  speciesMismatch: 'La vacuna seleccionada no corresponde a la especie del paciente',
+  duplicate: 'Ya existe una vacunación con la misma vacuna, fecha de aplicación y lote para este paciente',
   patientNotFound: 'Paciente no encontrado',
   patientNotActive: 'Solo se pueden registrar vacunaciones de pacientes activos',
 } as const;
@@ -111,7 +114,7 @@ export const formatDose = (amount: number, unit: DoseUnit) => `${String(amount).
 // Validación compartida por el registro (HU-21) y la edición (HU-22).
 export async function validateVaccinationFields(
   dto: VaccinationFieldsDto,
-  birthDate: Date,
+  patient: { birthDate: Date; speciesName: string },
   catalog: VaccineCatalog,
 ): Promise<ValidatedVaccinationFields> {
   const missing = REQUIRED_FIELDS.filter((field) => isBlank(dto[field]));
@@ -124,7 +127,7 @@ export async function validateVaccinationFields(
   if (isAfterToday(applicationDate)) {
     throw fail(VACCINATION_MESSAGES.futureApplicationDate, 400, ['applicationDate'], 'VACCINATION_FUTURE_APPLICATION_DATE');
   }
-  if (applicationDate.getTime() < birthDate.getTime()) {
+  if (applicationDate.getTime() < patient.birthDate.getTime()) {
     throw fail(VACCINATION_MESSAGES.beforeBirth, 400, ['applicationDate'], 'VACCINATION_BEFORE_BIRTH');
   }
 
@@ -153,6 +156,9 @@ export async function validateVaccinationFields(
 
   const vaccine = await catalog.findById(String(dto.vaccineId).trim());
   if (!vaccine) throw fail(VACCINATION_MESSAGES.vaccineUnavailable, 400, ['vaccineId'], 'VACCINATION_VACCINE_UNAVAILABLE');
+  if (!appliesToSpecies(vaccine, patient.speciesName)) {
+    throw fail(VACCINATION_MESSAGES.speciesMismatch, 400, ['vaccineId'], 'VACCINATION_SPECIES_MISMATCH');
+  }
 
   return {
     vaccineId: vaccine.id,

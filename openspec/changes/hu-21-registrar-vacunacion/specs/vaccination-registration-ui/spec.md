@@ -41,3 +41,10 @@ The form SHALL show the patient's current weight in its header, a vaccine select
 #### Scenario: Positive - cancel
 - **WHEN** the user presses «Cancelar»
 - **THEN** the form closes without sending a request
+
+### Requirement: Dose field input (Sprint 3 defects)
+While typing, the field «Dosis» SHALL accept only an amount followed by the beginning of a valid unit (ml, mg, tableta or dosis).
+
+#### Scenario: Symbols or loose letters (DEF-S3-49)
+- **WHEN** the user types "@@" or "abc" in «Dosis»
+- **THEN** the field stays empty

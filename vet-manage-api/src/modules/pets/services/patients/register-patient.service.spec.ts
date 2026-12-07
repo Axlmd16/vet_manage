@@ -203,13 +203,10 @@ describe('RegisterPatientService', () => {
       );
     });
 
-    it('rechaza valores que no caben en la columna', async () => {
-      await expectError(
-        ctx.service.execute({ ...validInput(), weightKg: 10000 }, ACTOR_ID),
-        PATIENT_MESSAGES.measureTooLarge,
-        400,
-        ['weightKg'],
-      );
+    // DEF-S3-22: los límites de peso (1500 kg) y talla (300 cm) también aplican al registro.
+    it('rechaza un peso mayor a 1500 kg y una talla mayor a 300 cm', async () => {
+      await expectError(ctx.service.execute({ ...validInput(), weightKg: 1500.01 }, ACTOR_ID), PATIENT_MESSAGES.weightTooLarge, 400, ['weightKg']);
+      await expectError(ctx.service.execute({ ...validInput(), heightCm: 300.01 }, ACTOR_ID), PATIENT_MESSAGES.heightTooLarge, 400, ['heightCm']);
     });
   });
 

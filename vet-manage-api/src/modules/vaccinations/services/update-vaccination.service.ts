@@ -52,13 +52,18 @@ export class UpdateVaccinationService {
     const current = await this.vaccinations.findByIdAndPatient(vaccinationId, patientId);
     if (!current) throw fail(VACCINATION_MESSAGES.vaccinationNotFound, 404, [], 'VACCINATION_NOT_FOUND');
 
-    const data = await validateVaccinationFields(dto, patient.birthDate, this.catalog);
+    const data = await validateVaccinationFields(dto, patient, this.catalog);
     const changes = this.diff(current, data);
     if (changes.length === 0) {
       return { message: VACCINATION_MESSAGES.noChanges, vaccination: toVaccinationItem(current) };
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
+      await this.vaccinations.lockPatient(patientId, tx);
+      const duplicateKey = { patientId, vaccineId: data.vaccineId, applicationDate: data.applicationDate, lot: data.lot, excludeId: vaccinationId };
+      if (await this.vaccinations.existsDuplicate(duplicateKey, tx)) {
+        throw fail(VACCINATION_MESSAGES.duplicate, 409, ['vaccineId', 'applicationDate', 'lot'], 'VACCINATION_DUPLICATE');
+      }
       const vaccination = await this.vaccinations.update(vaccinationId, data, tx);
       const history: NewVaccinationChange[] = changes.map((change) => ({
         vaccinationId,

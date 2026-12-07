@@ -52,6 +52,17 @@ describe('zona horaria de la clínica', () => {
   });
 });
 
+describe('edad máxima (DEF-S3-24)', () => {
+  it('acepta una fecha de hace exactamente 50 años y rechaza un día antes', () => {
+    expect(parseBirthDate('19-11-1976', today)).not.toBeNull();
+    expect(parseBirthDate('18-11-1976', today)).toBeNull();
+  });
+
+  it('rechaza el 01-01-1900', () => {
+    expect(parseBirthDate('01-01-1900', today)).toBeNull();
+  });
+});
+
 describe('formatBirthDate', () => {
   it('formatea la fecha como DD-MM-YYYY', () => {
     expect(formatBirthDate(new Date(Date.UTC(2024, 4, 3)))).toBe('03-05-2024');

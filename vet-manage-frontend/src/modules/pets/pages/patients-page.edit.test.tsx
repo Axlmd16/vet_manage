@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastContext } from '../../../common/components/toast-context';
@@ -31,7 +31,7 @@ const firulais: PatientSearchItem = {
   reproductiveStatus: 'STERILIZED',
   color: 'Café',
   status: 'ACTIVE',
-  client: { identification: '0961441234', firstName: 'Ana', lastName: 'Pérez' },
+  client: { identification: '0961441234', firstName: 'Ana', lastName: 'Pérez', status: 'ACTIVE' as const },
   species: { id: 'sp-1', name: 'Canino' },
   breed: { id: 'br-1', name: 'Labrador' },
 };
@@ -171,7 +171,7 @@ describe('PatientsPage – editar paciente (HU-08)', () => {
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Fecha de nacimiento inválida');
   });
 
-  it.each([['0'], ['-2'], ['abc']])('no envía el peso %s e indica el campo (Esc. 6)', async (weight) => {
+  it.each([['0'], ['0,00'], ['abc']])('no envía el peso %s e indica el campo (Esc. 6)', async (weight) => {
     const dialog = await openEdit();
 
     await userEvent.clear(within(dialog).getByLabelText(/Peso/));
@@ -209,15 +209,15 @@ describe('PatientsPage – editar paciente (HU-08)', () => {
   });
 
   // Valor límite
-  it('acepta un peso de 0,01 y rechaza 10000', async () => {
+  it('acepta un peso de 0,01 y rechaza más de 1500 kg (DEF-S3-22)', async () => {
     vi.mocked(patientApi.updatePatient).mockResolvedValue({ ...firulais, weightKg: 0.01 });
     const dialog = await openEdit();
     const weight = within(dialog).getByLabelText(/Peso/);
 
     await userEvent.clear(weight);
-    await userEvent.type(weight, '10000');
+    await userEvent.type(weight, '1500,01');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('El peso y la talla no pueden superar 9999.99');
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('El peso no puede superar 1500 kg');
 
     await userEvent.clear(weight);
     await userEvent.type(weight, '0,01');
@@ -230,5 +230,58 @@ describe('PatientsPage – editar paciente (HU-08)', () => {
 
     expect(within(dialog).getByLabelText(/Raza/)).toHaveValue('br-old');
     expect(within(dialog).getByRole('option', { name: 'Antigua (inactiva)' })).toBeInTheDocument();
+  });
+
+  // DEF-S3-23: un paciente de un cliente dado de baja queda en solo lectura.
+  it('no muestra «Editar» si el cliente del paciente está dado de baja', async () => {
+    renderWith({ ...firulais, client: { ...firulais.client, status: 'DEACTIVATED' } }, ['pets:read', 'pets:update']);
+
+    const record = await openRecord();
+
+    expect(within(record).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+  });
+
+  it('muestra «Editar» si el cliente está inactivo', async () => {
+    renderWith({ ...firulais, client: { ...firulais.client, status: 'INACTIVE' } }, ['pets:read', 'pets:update']);
+
+    const record = await openRecord();
+
+    expect(within(record).getByRole('button', { name: 'Editar' })).toBeInTheDocument();
+  });
+
+  // DEF-S3-25: clic fuera de la ficha o de la edición no las cierra ni pierde cambios.
+  it('hacer clic fuera de la ficha no la cierra', async () => {
+    renderWith(firulais, ['pets:read', 'pets:update']);
+    const record = await openRecord();
+
+    fireEvent.mouseDown(record.parentElement!);
+
+    expect(screen.getByRole('dialog', { name: 'Ficha de Firulais' })).toBeInTheDocument();
+  });
+
+  it('hacer clic fuera de «Editar paciente» no la cierra ni pierde lo escrito', async () => {
+    const dialog = await openEdit();
+    await userEvent.clear(within(dialog).getByLabelText(/Nombre/));
+    await userEvent.type(within(dialog).getByLabelText(/Nombre/), 'Luna Prueba');
+
+    fireEvent.mouseDown(dialog.parentElement!);
+
+    const stillOpen = screen.getByRole('dialog', { name: 'Editar paciente' });
+    expect(within(stillOpen).getByLabelText(/Nombre/)).toHaveValue('Luna Prueba');
+  });
+
+  // DEF-S3-26: peso y talla no aceptan letras al escribir.
+  it('peso y talla ignoran las letras al escribir', async () => {
+    const dialog = await openEdit();
+    const weight = within(dialog).getByLabelText(/Peso/);
+    const height = within(dialog).getByLabelText(/Talla/);
+
+    await userEvent.clear(weight);
+    await userEvent.type(weight, 'abc');
+    await userEvent.clear(height);
+    await userEvent.type(height, 'x4y2');
+
+    expect(weight).toHaveValue('');
+    expect(height).toHaveValue('42');
   });
 });
