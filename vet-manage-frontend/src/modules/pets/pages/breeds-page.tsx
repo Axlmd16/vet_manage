@@ -236,6 +236,7 @@ export function BreedsPage() {
       `¿Confirmas que deseas ${action} la raza "${breed.name}"?`,
       `Sí, ${action}`,
       activating ? 'success' : 'danger',
+      'Cancelar',
     );
     if (!accepted) return;
 
