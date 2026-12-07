@@ -58,11 +58,21 @@ export class ChangeBreedStatusService {
         );
       }
 
-      const updatedBreed = await tx.breed.update({
-        where: { id: breedId },
+      const update = await tx.breed.updateMany({
+        where: { id: breedId, isActive: breed.isActive },
         data: { isActive },
+      });
+      if (update.count !== 1) {
+        throw ApiException.conflict(
+          isActive ? BREED_STATUS_MESSAGES.alreadyActive : BREED_STATUS_MESSAGES.alreadyInactive,
+        );
+      }
+
+      const updatedBreed = await tx.breed.findUnique({
+        where: { id: breedId },
         select: { id: true, isActive: true, updatedAt: true },
       });
+      if (!updatedBreed) throw ApiException.notFound(BREED_STATUS_MESSAGES.notFound);
 
       await this.audit.record(tx, {
         actorId,

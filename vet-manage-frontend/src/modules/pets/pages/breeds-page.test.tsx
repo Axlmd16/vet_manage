@@ -143,6 +143,7 @@ describe('BreedsPage', () => {
       '¿Confirmas que deseas inactivar la raza "Labrador"?',
       'Sí, inactivar',
       'danger',
+      'Cancelar',
     );
     await waitFor(() => expect(breedApi.inactivateBreed).toHaveBeenCalledWith('br-1'));
     expect(await screen.findByText('Inactiva')).toBeInTheDocument();
