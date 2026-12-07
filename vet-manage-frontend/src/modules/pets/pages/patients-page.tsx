@@ -346,7 +346,7 @@ export function PatientsPage() {
                             type="button"
                             className="button button--ghost patients-action-button"
                             onClick={(e) => { e.stopPropagation(); setClinicalPatient(patient); }}
-                            title="Ver historial clínico"
+                            title="Consultar historia clínica"
                           >
                             Historial Clínico
                           </button>
