@@ -266,20 +266,63 @@ describe('UpdatePatientService (HU-08)', () => {
   });
 
   // Valor límite
-  it('acepta peso 0,01 y talla 9999,99', async () => {
+  // DEF-S3-22: límites realistas de peso (1500 kg) y talla (300 cm).
+  it('acepta peso 0,01 y 1500 kg y talla 300 cm', async () => {
     const ctx = build();
 
-    await ctx.service.execute(PATIENT_ID, { weightKg: 0.01, heightCm: 9999.99 }, 'u-vet');
+    await ctx.service.execute(PATIENT_ID, { weightKg: 0.01 }, 'u-vet');
+    await ctx.service.execute(PATIENT_ID, { weightKg: 1500, heightCm: 300 }, 'u-vet');
 
-    expect(ctx.patients.update).toHaveBeenCalledWith(PATIENT_ID, { weightKg: 0.01, heightCm: 9999.99 }, ctx.tx);
+    expect(ctx.patients.update).toHaveBeenNthCalledWith(1, PATIENT_ID, { weightKg: 0.01 }, ctx.tx);
+    expect(ctx.patients.update).toHaveBeenNthCalledWith(2, PATIENT_ID, { weightKg: 1500, heightCm: 300 }, ctx.tx);
   });
 
-  it('rechaza un peso de 10000', async () => {
+  it.each([
+    ['peso de 1500,01 kg', { weightKg: 1500.01 }, PATIENT_MESSAGES.weightTooLarge, 'weightKg'],
+    ['talla de 300,01 cm', { heightCm: 300.01 }, PATIENT_MESSAGES.heightTooLarge, 'heightCm'],
+    ['talla de 9999,99 cm', { heightCm: 9999.99 }, PATIENT_MESSAGES.heightTooLarge, 'heightCm'],
+  ])('rechaza un %s sin guardar', async (_, input, message, field) => {
     const ctx = build();
 
-    const error = await rejection(ctx.service.execute(PATIENT_ID, { weightKg: 10000 }, 'u-vet'));
+    const error = await rejection(ctx.service.execute(PATIENT_ID, input, 'u-vet'));
 
-    expect(error).toMatchObject({ message: PATIENT_MESSAGES.measureTooLarge, errors: ['weightKg'] });
+    expect(error).toMatchObject({ statusCode: 400, message, errors: [field] });
+    expect(ctx.patients.update).not.toHaveBeenCalled();
+  });
+
+  // DEF-S3-27: nombre y color sin símbolos.
+  it.each([
+    ['nombre con @@', { name: 'Luna@@' }, PATIENT_MESSAGES.invalidNameCharacters],
+    ['nombre que empieza con punto', { name: '.Luna' }, PATIENT_MESSAGES.invalidNameCharacters],
+    ['color con @@', { color: 'Blanco@@' }, PATIENT_MESSAGES.invalidColorCharacters],
+    ['color con números', { color: 'Blanco 2' }, PATIENT_MESSAGES.invalidColorCharacters],
+  ])('rechaza un %s', async (_, input, message) => {
+    const ctx = build();
+
+    expect((await rejection(ctx.service.execute(PATIENT_ID, input, 'u-vet'))).message).toBe(message);
+    expect(ctx.patients.update).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Firulais Jr.'], ["O'Malley"], ['Ñata-2'], ['Luna'],
+  ])('acepta el nombre «%s»', async (name) => {
+    await expect(build().service.execute(PATIENT_ID, { name }, 'u-vet')).resolves.toBeDefined();
+  });
+
+  it.each([['Café con blanco'], ['Negro/blanco'], ['Atigrado, gris']])('acepta el color «%s»', async (color) => {
+    await expect(build().service.execute(PATIENT_ID, { color }, 'u-vet')).resolves.toBeDefined();
+  });
+
+  // DEF-S3-24: edad máxima de 50 años (hoy es 02-12-2026 en la clínica).
+  it.each([
+    ['exactamente 50 años', '02-12-1976', true],
+    ['50 años y un día', '01-12-1976', false],
+    ['01-01-1900', '01-01-1900', false],
+  ])('fecha de nacimiento de %s: aceptada=%s', async (_, birthDate, accepted) => {
+    const outcome = build().service.execute(PATIENT_ID, { birthDate }, 'u-vet');
+
+    if (accepted) await expect(outcome).resolves.toBeDefined();
+    else expect(await rejection(outcome)).toMatchObject({ message: 'Fecha de nacimiento inválida', errors: ['birthDate'] });
   });
 
   it.each([

@@ -209,15 +209,15 @@ describe('PatientsPage – editar paciente (HU-08)', () => {
   });
 
   // Valor límite
-  it('acepta un peso de 0,01 y rechaza 10000', async () => {
+  it('acepta un peso de 0,01 y rechaza más de 1500 kg (DEF-S3-22)', async () => {
     vi.mocked(patientApi.updatePatient).mockResolvedValue({ ...firulais, weightKg: 0.01 });
     const dialog = await openEdit();
     const weight = within(dialog).getByLabelText(/Peso/);
 
     await userEvent.clear(weight);
-    await userEvent.type(weight, '10000');
+    await userEvent.type(weight, '1500,01');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('El peso y la talla no pueden superar 9999.99');
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('El peso no puede superar 1500 kg');
 
     await userEvent.clear(weight);
     await userEvent.type(weight, '0,01');
