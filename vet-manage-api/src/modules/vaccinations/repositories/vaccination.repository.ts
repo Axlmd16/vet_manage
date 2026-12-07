@@ -65,7 +65,8 @@ export class VaccinationRepository {
   // Serializa los registros y ediciones de un mismo paciente hasta el fin de la transacción, sin tocar
   // la tabla de pacientes (otro dominio): así dos peticiones idénticas no pasan ambas la revisión de duplicados.
   async lockPatient(patientId: string, tx: Prisma.TransactionClient): Promise<void> {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'vaccinations:' + patientId}))`;
+    // pg_advisory_xact_lock devuelve void y Prisma no puede leer esa columna: se llama desde FROM y se devuelve 1.
+    await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${'vaccinations:' + patientId}))`;
   }
 
   // Vacunación con la misma vacuna, fecha de aplicación y lote para el paciente (DEF-S3-48).
