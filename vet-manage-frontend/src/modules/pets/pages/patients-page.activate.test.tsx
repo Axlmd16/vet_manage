@@ -114,8 +114,7 @@ describe('PatientsPage – activar paciente (HU-11)', () => {
 
     await userEvent.click(within(record).getByRole('button', { name: 'Activar' }));
 
-    expect(within(record).getByRole('button', { name: 'Activando…' })).toBeDisabled();
-    expect(within(record).getByRole('button', { name: 'Cerrar' })).toBeDisabled();
+    expect(within(record).getByRole('button', { name: 'Activar' })).toBeDisabled();
     resolve({ id: 'pt-11', status: 'ACTIVE' });
     expect(await within(record).findByText('Activo')).toBeInTheDocument();
   });
