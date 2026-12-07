@@ -7,6 +7,9 @@ import type { CorrectClinicalHistoryDto } from '../../dtos/clinical-history/corr
 import type { RegisterClinicalHistoryDto } from '../../dtos/clinical-history/register-clinical-history.dto.js';
 import { PatientRepository } from '../../repositories/patient.repository.js';
 
+const isUniqueViolation = (error: unknown) =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
+
 export const CLINICAL_HISTORY_MESSAGES = {
   registered: 'Historia clínica registrada exitosamente',
   corrected: 'Corrección de antecedentes registrada exitosamente',
@@ -24,8 +27,8 @@ export const CLINICAL_HISTORY_MESSAGES = {
 const MIN = 10;
 const MAX = 150;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// HU-29: símbolos prohibidos en antecedentes/corrección: ( " ' # - )
-const FORBIDDEN_SYMBOLS = /["'()#\-]/;
+// HU-29: símbolos prohibidos en antecedentes/corrección: ( " ' # - ) y etiquetas HTML/JS.
+const FORBIDDEN_SYMBOLS = /["'()#\-<>`]/;
 const LETTERS = /\p{L}/u;
 
 const isBlank = (value: unknown) =>
@@ -147,26 +150,33 @@ export class ClinicalHistoryService {
       throw fail(CLINICAL_HISTORY_MESSAGES.alreadyExists, 409, ['patientId'], 'CLINICAL_HISTORY_ALREADY_EXISTS');
     }
 
-    const created = await this.prisma.$transaction(async (tx) => {
-      const history = await tx.clinicalHistory.create({
-        data: {
-          patientId,
-          antecedents: data.antecedents,
-          currentStatus: data.currentStatus,
-          createdByUserId: actorId,
-        },
-        include: HISTORY_INCLUDE,
+    try {
+      const created = await this.prisma.$transaction(async (tx) => {
+        const history = await tx.clinicalHistory.create({
+          data: {
+            patientId,
+            antecedents: data.antecedents,
+            currentStatus: data.currentStatus,
+            createdByUserId: actorId,
+          },
+          include: HISTORY_INCLUDE,
+        });
+        await this.audit.record(tx, {
+          actorId,
+          action: AUDIT_ACTIONS.register,
+          module: AUDIT_MODULES.clinicalHistory,
+          affectedRecord: `${patient.name} (${history.historyNumber})`,
+        });
+        return history;
       });
-      await this.audit.record(tx, {
-        actorId,
-        action: AUDIT_ACTIONS.register,
-        module: AUDIT_MODULES.clinicalHistory,
-        affectedRecord: `${patient.name} (${history.historyNumber})`,
-      });
-      return history;
-    });
 
-    return this.toResponse(created);
+      return this.toResponse(created);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw fail(CLINICAL_HISTORY_MESSAGES.alreadyExists, 409, ['patientId'], 'CLINICAL_HISTORY_ALREADY_EXISTS');
+      }
+      throw error;
+    }
   }
 
   async correct(patientId: string, dto: CorrectClinicalHistoryDto, actorId: string): Promise<ClinicalHistoryResponse> {
