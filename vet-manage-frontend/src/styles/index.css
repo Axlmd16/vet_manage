@@ -251,7 +251,7 @@ button { cursor: pointer; }
 .species-table__actions { width: 10%; white-space: nowrap; text-align: right; }
 .breeds-table__name { width: 20%; }
 /* HU-20: búsqueda, filtro por especie y detalle de raza */
-.breeds-filters { align-items: center; flex-wrap: wrap; }
+.breeds-filters { flex: 1; align-items: center; flex-wrap: wrap; margin-bottom: 0; }
 .breeds-filters__species { min-height: 42px; min-width: 200px; padding: 0 12px; border: 1px solid #e1e7ed; border-radius: 10px; color: #26323d; background: #fff; font-size: 12px; }
 .breeds-name-link { padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; cursor: pointer; }
 .breeds-name-link:hover strong, .breeds-name-link:focus-visible strong { color: #416fe7; text-decoration: underline; }

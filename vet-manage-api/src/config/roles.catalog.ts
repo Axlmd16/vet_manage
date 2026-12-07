@@ -67,7 +67,6 @@ export const ROLES: readonly RoleDefinition[] = [
       'users:change-status', 'users:deactivate',
       'roles:manage-permissions', 'audit:read', 'audit:export',
       'inventory:read',
-        'procedure-types:create', 'procedure-types:read', 'procedure-types:inactivate',
         'procedures:create', 'procedures:read', 'procedures:deactivate',
       // Especies y razas: el Administrador no tiene acceso (matriz de roles, sección 2.4).
       ...schedulingAdmin,
@@ -123,7 +122,7 @@ export const ROLES: readonly RoleDefinition[] = [
       'medical-history:read',
       ...preventiveCare,
       'inventory:read',
-      'procedure-types:create', 'procedure-types:read', 'procedure-types:inactivate', 'procedures:create', 'procedures:read', 'procedures:deactivate',
+      'procedure-types:read', 'procedures:create', 'procedures:read', 'procedures:deactivate',
       'procedure-reports:create',
       'supplies-used:create',
       ...clinicalFiles,
