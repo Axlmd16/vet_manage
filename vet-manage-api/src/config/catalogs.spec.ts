@@ -144,12 +144,17 @@ describe('Catálogos de permisos y roles', () => {
     expect(keysOf('administrator').has('procedure-types:inactivate')).toBe(false);
   });
 
-  it('permite al Administrador y al Técnico Veterinario gestionar el catálogo de procedimientos (HU-39)', () => {
-    for (const role of ['administrator', 'veterinary_technician']) {
+  it('permite solo a Gerente y Veterinario gestionar el catálogo de procedimientos (HU-39)', () => {
+    for (const role of ['manager', 'veterinarian']) {
       expect(keysOf(role).has('procedures:create')).toBe(true);
       expect(keysOf(role).has('procedures:read')).toBe(true);
+      expect(keysOf(role).has('procedures:deactivate')).toBe(true);
       expect(keysOf(role).has('inventory:read')).toBe(true);
     }
+    expect(keysOf('veterinary_technician').has('procedures:read')).toBe(true);
+    expect(keysOf('veterinary_technician').has('procedures:create')).toBe(false);
+    expect(keysOf('veterinary_technician').has('procedures:deactivate')).toBe(false);
+    expect(keysOf('administrator').has('procedures:create')).toBe(false);
   });
 
   it('Gerente y Bodeguero pueden gestionar el catálogo de inventario (HU-01)', () => {
