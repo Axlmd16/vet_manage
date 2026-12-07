@@ -30,6 +30,8 @@ export const PATIENT_MESSAGES = {
   breedMismatch: 'La raza no corresponde a la especie seleccionada',
   patientNotFound: 'Paciente no encontrado',
   deactivatedNotEditable: 'No se puede editar un paciente dado de baja',
+  // DEF-S3-23: un paciente de un cliente dado de baja queda en solo lectura.
+  clientDeactivatedNotEditable: 'No se puede editar un paciente cuyo cliente está dado de baja',
 } as const;
 
 export const PATIENT_NAME_MAX = 100;

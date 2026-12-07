@@ -34,7 +34,7 @@ function currentPatient(overrides: Record<string, unknown> = {}) {
     color: 'Café',
     status: 'ACTIVE',
     createdAt: new Date('2026-11-01T12:00:00.000Z'),
-    client: { person: { identification: '1105017030', firstName: 'Pedro', lastName: 'Castillo' } },
+    client: { status: 'ACTIVE', person: { identification: '1105017030', firstName: 'Pedro', lastName: 'Castillo' } },
     speciesId: DOG,
     breedId: MESTIZO_DOG,
     species: { id: DOG, name: 'Canino', isActive: true },
@@ -339,5 +339,22 @@ describe('UpdatePatientService (HU-08)', () => {
 
     if (accepted) await expect(outcome).resolves.toBeDefined();
     else expect((await rejection(outcome)).statusCode).toBe(400);
+  });
+
+  // DEF-S3-23: un paciente de un cliente dado de baja no se edita.
+  it('responde 409 si el cliente del paciente está dado de baja, sin escribir ni auditar', async () => {
+    const ctx = build(currentPatient({ client: { status: 'DEACTIVATED', person: { identification: '1105018145', firstName: 'Hugo', lastName: 'Vivanco' } } }));
+
+    const error = await rejection(ctx.service.execute(PATIENT_ID, { name: 'Sombra' }, 'u-vet'));
+
+    expect(error).toMatchObject({ statusCode: 409, message: 'No se puede editar un paciente cuyo cliente está dado de baja', code: 'PATIENT_CLIENT_DEACTIVATED' });
+    expect(ctx.patients.update).not.toHaveBeenCalled();
+    expect(ctx.audit.record).not.toHaveBeenCalled();
+  });
+
+  it('permite editar un paciente de un cliente inactivo', async () => {
+    const ctx = build(currentPatient({ client: { status: 'INACTIVE', person: { identification: '1105017774', firstName: 'Rosa', lastName: 'Jaramillo' } } }));
+
+    await expect(ctx.service.execute(PATIENT_ID, { weightKg: 11 }, 'u-recep')).resolves.toMatchObject({ patient: { client: { status: 'INACTIVE' } } });
   });
 });

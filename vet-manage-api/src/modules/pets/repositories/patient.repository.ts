@@ -39,6 +39,7 @@ export type PatientSearchRecord = {
   deactivatedBy: { person: { firstName: string; lastName: string } } | null;
   createdAt: Date;
   client: {
+    status: RecordStatus;
     person: { identification: string; firstName: string; lastName: string };
   };
   species: { id: string; name: string };
@@ -66,8 +67,9 @@ const patientRecordSelect = {
   deactivationReason: true,
   deactivatedBy: { select: { person: { select: { firstName: true, lastName: true } } } },
   createdAt: true,
+  // El estado del cliente decide si el paciente se puede editar o activar (DEF-S3-23, 35, 36).
   client: {
-    select: { person: { select: { identification: true, firstName: true, lastName: true } } },
+    select: { status: true, person: { select: { identification: true, firstName: true, lastName: true } } },
   },
   species: { select: { id: true, name: true } },
   breed: { select: { id: true, name: true } },
@@ -137,7 +139,7 @@ export class PatientRepository {
   findForStatusChange(id: string, tx?: Prisma.TransactionClient) {
     return (tx ?? this.prisma).patient.findUnique({
       where: { id },
-      select: { id: true, code: true, name: true, status: true },
+      select: { id: true, code: true, name: true, status: true, client: { select: { status: true } } },
     });
   }
 

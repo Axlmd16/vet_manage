@@ -31,7 +31,7 @@ const firulais: PatientSearchItem = {
   reproductiveStatus: 'STERILIZED',
   color: 'Café',
   status: 'ACTIVE',
-  client: { identification: '0961441234', firstName: 'Ana', lastName: 'Pérez' },
+  client: { identification: '0961441234', firstName: 'Ana', lastName: 'Pérez', status: 'ACTIVE' as const },
   species: { id: 'sp-1', name: 'Canino' },
   breed: { id: 'br-1', name: 'Labrador' },
 };
@@ -230,5 +230,22 @@ describe('PatientsPage – editar paciente (HU-08)', () => {
 
     expect(within(dialog).getByLabelText(/Raza/)).toHaveValue('br-old');
     expect(within(dialog).getByRole('option', { name: 'Antigua (inactiva)' })).toBeInTheDocument();
+  });
+
+  // DEF-S3-23: un paciente de un cliente dado de baja queda en solo lectura.
+  it('no muestra «Editar» si el cliente del paciente está dado de baja', async () => {
+    renderWith({ ...firulais, client: { ...firulais.client, status: 'DEACTIVATED' } }, ['pets:read', 'pets:update']);
+
+    const record = await openRecord();
+
+    expect(within(record).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+  });
+
+  it('muestra «Editar» si el cliente está inactivo', async () => {
+    renderWith({ ...firulais, client: { ...firulais.client, status: 'INACTIVE' } }, ['pets:read', 'pets:update']);
+
+    const record = await openRecord();
+
+    expect(within(record).getByRole('button', { name: 'Editar' })).toBeInTheDocument();
   });
 });

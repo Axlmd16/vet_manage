@@ -49,6 +49,9 @@ export class UpdatePatientService {
       if (current.status === 'DEACTIVATED') {
         throw fail(PATIENT_MESSAGES.deactivatedNotEditable, 409, [], 'PATIENT_DEACTIVATED_NOT_EDITABLE');
       }
+      if (current.client.status === 'DEACTIVATED') {
+        throw fail(PATIENT_MESSAGES.clientDeactivatedNotEditable, 409, [], 'PATIENT_CLIENT_DEACTIVATED');
+      }
 
       // Todo se valida antes de escribir: un dato inválido no deja cambios parciales.
       const requested = this.validate(dto);

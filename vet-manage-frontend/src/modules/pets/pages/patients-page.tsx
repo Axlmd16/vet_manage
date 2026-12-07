@@ -161,7 +161,16 @@ export function PatientsPage() {
     }
   };
 
-  const canActivate = (patient: PatientSearchItem) => hasPermission('pets:activate') && patient.status === 'INACTIVE';
+  // DEF-S3-35 y DEF-S3-36: solo se activa si el cliente está activo.
+  const canActivate = (patient: PatientSearchItem) =>
+    hasPermission('pets:activate') && patient.status === 'INACTIVE' && patient.client.status === 'ACTIVE';
+  // Aviso en la ficha cuando el paciente no se puede activar por el estado de su cliente.
+  const activationBlockedReason = (patient: PatientSearchItem) => {
+    if (!hasPermission('pets:activate') || patient.status !== 'INACTIVE') return null;
+    if (patient.client.status === 'DEACTIVATED') return 'El cliente está dado de baja: este paciente no se puede activar.';
+    if (patient.client.status === 'INACTIVE') return 'Active primero al cliente para poder activar a este paciente.';
+    return null;
+  };
 
   // HU-11: confirma la transición Inactivo → Activo y actualiza la ficha y la fila sin recargar.
   const handleActivate = async (patient: PatientSearchItem) => {
@@ -186,7 +195,9 @@ export function PatientsPage() {
     }
   };
 
-  const canEdit = (patient: PatientSearchItem) => hasPermission('pets:update') && patient.status !== 'DEACTIVATED';
+  // DEF-S3-23: un paciente de un cliente dado de baja queda en solo lectura.
+  const canEdit = (patient: PatientSearchItem) =>
+    hasPermission('pets:update') && patient.status !== 'DEACTIVATED' && patient.client.status !== 'DEACTIVATED';
 
   const openEdit = (patient: PatientSearchItem) => {
     setSelectedPatient(null);
@@ -443,6 +454,14 @@ export function PatientsPage() {
                 </div>
                 <div><dt>Cédula del cliente</dt><dd>{selectedPatient.client.identification}</dd></div>
                 <div>
+                  <dt>Estado del cliente</dt>
+                  <dd>
+                    <span className={`status-badge status-badge--${statusClasses[selectedPatient.client.status]}`}>
+                      {statusLabels[selectedPatient.client.status]}
+                    </span>
+                  </dd>
+                </div>
+                <div>
                   <dt>Estado</dt>
                   <dd>
                     <span className={`status-badge status-badge--${statusClasses[selectedPatient.status]}`}>
@@ -468,6 +487,9 @@ export function PatientsPage() {
                 )}
               </dl>
               <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
+              {activationBlockedReason(selectedPatient) && (
+                <p className="inline-notice patient-detail__notice" role="note">{activationBlockedReason(selectedPatient)}</p>
+              )}
               <div className="patient-detail__actions">
                 {canEdit(selectedPatient) && (
                   <button type="button" className="button button--primary" disabled={activating} onClick={() => openEdit(selectedPatient)}>

@@ -112,6 +112,8 @@ export interface PatientSearchItem {
     firstName: string;
     lastName: string;
     identification: string;
+    // Decide si el paciente se puede editar o activar (DEF-S3-23, 35, 36).
+    status: PatientStatus;
   };
   species: SpeciesOption;
   breed: SpeciesOption;

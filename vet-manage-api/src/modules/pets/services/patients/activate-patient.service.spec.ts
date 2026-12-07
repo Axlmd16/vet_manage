@@ -4,7 +4,11 @@ import { ActivatePatientService, PATIENT_ACTIVATION_MESSAGES } from './activate-
 
 const PATIENT_ID = '11111111-1111-4111-8111-111111111111';
 
-function build(patient: Record<string, unknown> | null = { id: PATIENT_ID, name: 'Nube Inactiva', code: 'PAC-000011', status: 'INACTIVE' }) {
+const inactivePatient = (clientStatus = 'ACTIVE') => ({
+  id: PATIENT_ID, name: 'Nube Inactiva', code: 'PAC-000011', status: 'INACTIVE', client: { status: clientStatus },
+});
+
+function build(patient: Record<string, unknown> | null = inactivePatient()) {
   const tx = { tag: 'tx' };
   const prisma = { $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)) };
   const patients = {
@@ -76,5 +80,17 @@ describe('ActivatePatientService (HU-11)', () => {
     ctx.audit.record.mockRejectedValueOnce(new Error('fallo de auditoría'));
 
     await expect(ctx.service.activate(PATIENT_ID, 'u-recep')).rejects.toThrow('fallo de auditoría');
+  });
+
+  // DEF-S3-35 y DEF-S3-36: el cliente debe estar activo.
+  it.each([
+    ['dado de baja', 'DEACTIVATED', 'No se puede activar un paciente cuyo cliente está dado de baja', 'PATIENT_CLIENT_DEACTIVATED'],
+    ['inactivo', 'INACTIVE', 'Active primero al cliente para poder activar a su paciente', 'PATIENT_CLIENT_INACTIVE'],
+  ])('rechaza activar si el cliente está %s (409) sin escribir ni auditar', async (_, clientStatus, message, code) => {
+    const ctx = build(inactivePatient(clientStatus));
+
+    await expect(ctx.service.activate(PATIENT_ID, 'u-recep')).rejects.toMatchObject({ statusCode: 409, message, code });
+    expect(ctx.patients.updateStatus).not.toHaveBeenCalled();
+    expect(ctx.audit.record).not.toHaveBeenCalled();
   });
 });

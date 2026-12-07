@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastContext } from '../../../common/components/toast-context';
@@ -30,7 +30,7 @@ const nube: PatientSearchItem = {
   reproductiveStatus: 'STERILIZED',
   color: 'Gris',
   status: 'INACTIVE',
-  client: { identification: '1105016669', firstName: 'Ana', lastName: 'Ruiz' },
+  client: { identification: '1105016669', firstName: 'Ana', lastName: 'Ruiz', status: 'ACTIVE' as const },
   species: { id: 'sp-2', name: 'Felino' },
   breed: { id: 'br-3', name: 'Mestizo' },
 };
@@ -53,7 +53,7 @@ describe('PatientsPage – activar paciente (HU-11)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     confirm.mockResolvedValue(true);
-    vi.mocked(patientApi.activatePatient).mockResolvedValue({ id: 'pt-11', status: 'ACTIVE' });
+    vi.mocked(patientApi.activatePatient).mockResolvedValue({ id: 'pt-11', status: 'ACTIVE' as const });
   });
 
   // Positivos
@@ -65,7 +65,8 @@ describe('PatientsPage – activar paciente (HU-11)', () => {
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining('pasará de Inactivo a Activo'), 'Sí, activar', 'success');
     expect(patientApi.activatePatient).toHaveBeenCalledWith('pt-11');
     expect(showToast).toHaveBeenCalledWith('Paciente activado exitosamente', 'success');
-    expect(await within(record).findByText('Activo')).toBeInTheDocument();
+    // «Activo» aparece dos veces: estado del paciente y estado del cliente.
+    await waitFor(() => expect(within(record).getAllByText('Activo')).toHaveLength(2));
     expect(within(record).queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
     expect(within(screen.getByRole('table', { name: 'Pacientes' })).getByText('Activo')).toBeInTheDocument();
   });
@@ -116,7 +117,19 @@ describe('PatientsPage – activar paciente (HU-11)', () => {
 
     expect(within(record).getByRole('button', { name: 'Activando…' })).toBeDisabled();
     expect(within(record).getByRole('button', { name: 'Cerrar' })).toBeDisabled();
-    resolve({ id: 'pt-11', status: 'ACTIVE' });
-    expect(await within(record).findByText('Activo')).toBeInTheDocument();
+    resolve({ id: 'pt-11', status: 'ACTIVE' as const });
+    // «Activo» aparece dos veces: estado del paciente y estado del cliente.
+    await waitFor(() => expect(within(record).getAllByText('Activo')).toHaveLength(2));
+  });
+
+  // DEF-S3-35 y DEF-S3-36: el cliente debe estar activo para activar a su paciente.
+  it.each([
+    ['dado de baja', 'DEACTIVATED', 'El cliente está dado de baja: este paciente no se puede activar.'],
+    ['inactivo', 'INACTIVE', 'Active primero al cliente para poder activar a este paciente.'],
+  ] as const)('con el cliente %s no muestra «Activar» y explica por qué', async (_, clientStatus, notice) => {
+    const record = await openRecord({ ...nube, client: { ...nube.client, status: clientStatus } }, RECEPTIONIST);
+
+    expect(within(record).queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
+    expect(within(record).getByRole('note')).toHaveTextContent(notice);
   });
 });
