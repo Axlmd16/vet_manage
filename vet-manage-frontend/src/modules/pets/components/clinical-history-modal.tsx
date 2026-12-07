@@ -9,7 +9,7 @@ import { GENDER_LABELS, REPRODUCTIVE_STATUS_LABELS } from '../types';
 type Props = { patient: PatientSearchItem; canCreate: boolean; onClose: () => void };
 const MIN = 10;
 const MAX = 150;
-const FORBIDDEN_SYMBOLS = /["'()#\-]/;
+const FORBIDDEN_SYMBOLS = /["'()#\-<>`]/;
 const LETTERS = /\p{L}/u;
 
 const fieldError = (value: string) => {
