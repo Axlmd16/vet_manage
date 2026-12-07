@@ -117,6 +117,12 @@ export class PatientRepository {
     return (tx ?? this.prisma).patient.create({ data, include: patientWithCatalog });
   }
 
+  // Bloquea la fila del paciente hasta terminar la transacción. Una segunda petición simultánea espera y
+  // luego lee los datos ya cambiados, así no se duplican cambios ni auditorías (DEF-S3-29, DEF-S3-39).
+  async lockForUpdate(id: string, tx: Prisma.TransactionClient): Promise<void> {
+    await tx.$queryRaw`SELECT id FROM patients WHERE id = ${id}::uuid FOR UPDATE`;
+  }
+
   // Paciente con sus ids de especie y raza, para validar y auditar la actualización.
   findForUpdate(id: string, tx: Prisma.TransactionClient) {
     return tx.patient.findUnique({

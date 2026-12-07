@@ -47,6 +47,7 @@ function build(current: ReturnType<typeof currentPatient> | null = currentPatien
   const tx = { tag: 'tx' };
   const prisma = { $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)) };
   const patients = {
+    lockForUpdate: vi.fn(async () => undefined),
     findForUpdate: vi.fn(async () => current),
     update: vi.fn(async (_id: string, data: Record<string, unknown>) => {
       const sp = data.speciesId ? species[data.speciesId as string] : current!.species;
@@ -356,5 +357,24 @@ describe('UpdatePatientService (HU-08)', () => {
     const ctx = build(currentPatient({ client: { status: 'INACTIVE', person: { identification: '1105017774', firstName: 'Rosa', lastName: 'Jaramillo' } } }));
 
     await expect(ctx.service.execute(PATIENT_ID, { weightKg: 11 }, 'u-recep')).resolves.toMatchObject({ patient: { client: { status: 'INACTIVE' } } });
+  });
+
+  // DEF-S3-29: la fila se bloquea antes de leerla; la segunda petición simultánea ve el cambio y no audita.
+  it('bloquea la fila del paciente antes de leerla, dentro de la transacción', async () => {
+    const ctx = build();
+
+    await ctx.service.execute(PATIENT_ID, { weightKg: 13 }, 'u-vet');
+
+    expect(ctx.patients.lockForUpdate).toHaveBeenCalledWith(PATIENT_ID, ctx.tx);
+    expect(ctx.patients.lockForUpdate.mock.invocationCallOrder[0]).toBeLessThan(ctx.patients.findForUpdate.mock.invocationCallOrder[0]);
+  });
+
+  it('una segunda actualización idéntica, ya aplicada, no escribe ni audita', async () => {
+    const ctx = build(currentPatient({ weightKg: 13 }));
+
+    await ctx.service.execute(PATIENT_ID, { weightKg: 13 }, 'u-vet');
+
+    expect(ctx.patients.update).not.toHaveBeenCalled();
+    expect(ctx.audit.record).not.toHaveBeenCalled();
   });
 });

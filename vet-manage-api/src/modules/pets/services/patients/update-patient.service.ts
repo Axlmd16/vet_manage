@@ -44,6 +44,7 @@ export class UpdatePatientService {
 
   async execute(patientId: string, dto: UpdatePatientDto, actorId: string): Promise<UpdatedPatientResult> {
     const patient = await this.prisma.$transaction(async (tx) => {
+      await this.patients.lockForUpdate(patientId, tx);
       const current = await this.patients.findForUpdate(patientId, tx);
       if (!current) throw fail(PATIENT_MESSAGES.patientNotFound, 404, [], 'PATIENT_NOT_FOUND');
       if (current.status === 'DEACTIVATED') {
