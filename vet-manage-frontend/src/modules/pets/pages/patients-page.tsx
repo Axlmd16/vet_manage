@@ -397,7 +397,19 @@ export function PatientsPage() {
                             Historial Clínico
                           </button>
                         )}
-                        {!canReadClinicalHistory && (
+                        {/* DEF-S3-38: «Activar» también en la lista para los pacientes inactivos que se pueden activar. */}
+                        {canActivate(patient) && (
+                          <button
+                            type="button"
+                            className="button button--ghost patients-action-button"
+                            disabled={activating}
+                            aria-label={`Activar a ${patient.name}`}
+                            onClick={(e) => { e.stopPropagation(); void handleActivate(patient); }}
+                          >
+                            Activar
+                          </button>
+                        )}
+                        {!canReadClinicalHistory && !canActivate(patient) && (
                           <span style={{ color: '#9ca3af' }}>—</span>
                         )}
                       </div>
