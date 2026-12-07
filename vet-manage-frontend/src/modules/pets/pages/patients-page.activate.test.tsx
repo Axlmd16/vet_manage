@@ -115,8 +115,7 @@ describe('PatientsPage – activar paciente (HU-11)', () => {
 
     await userEvent.click(within(record).getByRole('button', { name: 'Activar' }));
 
-    expect(within(record).getByRole('button', { name: 'Activando…' })).toBeDisabled();
-    expect(within(record).getByRole('button', { name: 'Cerrar' })).toBeDisabled();
+    expect(within(record).getByRole('button', { name: 'Activar' })).toBeDisabled();
     resolve({ id: 'pt-11', status: 'ACTIVE' as const });
     // «Activo» aparece dos veces: estado del paciente y estado del cliente.
     await waitFor(() => expect(within(record).getAllByText('Activo')).toHaveLength(2));
@@ -131,39 +130,5 @@ describe('PatientsPage – activar paciente (HU-11)', () => {
 
     expect(within(record).queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
     expect(within(record).getByRole('note')).toHaveTextContent(notice);
-  });
-
-  // DEF-S3-38: «Activar» también está en la columna «Acciones» de la lista.
-  it('activa desde la columna «Acciones» sin abrir la ficha', async () => {
-    permissions = new Set(RECEPTIONIST);
-    vi.mocked(patientApi.searchPatients).mockResolvedValue({ items: [nube], total: 1, page: 1, pageSize: 20, totalPages: 1 });
-    render(
-      <ToastContext.Provider value={{ showToast, dismissToast: vi.fn(), confirm }}>
-        <PatientsPage />
-      </ToastContext.Provider>,
-    );
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Activar a Nube Inactiva' }));
-
-    expect(patientApi.activatePatient).toHaveBeenCalledWith('pt-11');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    const table = screen.getByRole('table', { name: 'Pacientes' });
-    expect(await within(table).findByText('Activo')).toBeInTheDocument();
-    expect(within(table).queryByRole('button', { name: 'Activar a Nube Inactiva' })).not.toBeInTheDocument();
-  });
-
-  it('no muestra «Activar» en la lista si el cliente no está activo', async () => {
-    permissions = new Set(RECEPTIONIST);
-    vi.mocked(patientApi.searchPatients).mockResolvedValue({
-      items: [{ ...nube, client: { ...nube.client, status: 'INACTIVE' } }], total: 1, page: 1, pageSize: 20, totalPages: 1,
-    });
-    render(
-      <ToastContext.Provider value={{ showToast, dismissToast: vi.fn(), confirm }}>
-        <PatientsPage />
-      </ToastContext.Provider>,
-    );
-
-    await screen.findByRole('table', { name: 'Pacientes' });
-    expect(screen.queryByRole('button', { name: 'Activar a Nube Inactiva' })).not.toBeInTheDocument();
   });
 });

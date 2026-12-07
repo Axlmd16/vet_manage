@@ -66,6 +66,23 @@ describe('ClinicalHistoryService', () => {
       .rejects.toMatchObject({ statusCode: 400, message: CLINICAL_HISTORY_MESSAGES.notDescriptive, errors: ['antecedents'] });
   });
 
+  it('rechaza etiquetas HTML/JS en antecedentes (DEF-S3-10)', async () => {
+    const { service, patients } = makeService();
+    patients.findById.mockResolvedValue({ id: patientId, name: 'Luna', status: 'ACTIVE' });
+    await expect(service.register(patientId, { antecedents: "<script>alert('X')</script> alergia severa", currentStatus: 'Estado clínico válido' }, actorId))
+      .rejects.toMatchObject({ statusCode: 400, message: CLINICAL_HISTORY_MESSAGES.invalidText, errors: ['antecedents'] });
+  });
+
+  it('responde 409 cuando ocurre doble registro concurrente (DEF-S3-09)', async () => {
+    const { service, prisma, patients } = makeService();
+    patients.findById.mockResolvedValue({ id: patientId, name: 'Luna', status: 'ACTIVE' });
+    prisma.clinicalHistory.findUnique.mockResolvedValue(null);
+    prisma.$transaction.mockRejectedValue({ code: 'P2002' });
+
+    await expect(service.register(patientId, { antecedents: 'Antecedente clínico válido', currentStatus: 'Estado clínico válido' }, actorId))
+      .rejects.toMatchObject({ statusCode: 409, message: CLINICAL_HISTORY_MESSAGES.alreadyExists, errors: ['patientId'] });
+  });
+
   it('rechaza historia duplicada', async () => {
     const { service, prisma, patients } = makeService();
     patients.findById.mockResolvedValue({ id: patientId, name: 'Luna', status: 'ACTIVE' });
