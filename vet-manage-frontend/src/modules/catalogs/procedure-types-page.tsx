@@ -81,9 +81,11 @@ export function ProcedureTypesPage() {
   const [listError, setListError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const { showToast } = useToast();
+  const [changingId, setChangingId] = useState<string | null>(null);
+  const { showToast, confirm } = useToast();
   const { hasPermission } = useAuth();
   const canCreate = hasPermission('procedure-types:create');
+  const canInactivate = hasPermission('procedure-types:inactivate');
 
   useEffect(() => {
     let cancelled = false;
@@ -115,6 +117,35 @@ export function ProcedureTypesPage() {
       throw cause;
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleToggleStatus = async (item: ProcedureType) => {
+    const activating = !item.isActive;
+    const action = activating ? 'activar' : 'inactivar';
+    const accepted = await confirm(
+      `¿Confirmas que deseas ${action} el tipo de procedimiento "${item.name}"?`,
+      `Sí, ${action}`,
+      activating ? 'success' : 'danger',
+    );
+    if (!accepted) return;
+
+    setChangingId(item.id);
+    try {
+      const updated = activating
+        ? await procedureTypesApi.activate(item.id)
+        : await procedureTypesApi.inactivate(item.id);
+      setItems((current) => current.map((row) => (row.id === updated.id ? updated : row)));
+      showToast(
+        activating
+          ? 'Tipo de procedimiento activado correctamente'
+          : 'Tipo de procedimiento inactivado correctamente',
+        'success',
+      );
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : 'Error al actualizar el estado del tipo de procedimiento', 'error');
+    } finally {
+      setChangingId(null);
     }
   };
 
@@ -153,7 +184,7 @@ export function ProcedureTypesPage() {
           <div className="product-table-wrap">
             <table className="product-table" aria-label="Tipos de procedimiento clínico">
               <thead>
-                <tr><th>Nombre</th><th>Descripción</th><th>Estado</th></tr>
+                <tr><th>Nombre</th><th>Descripción</th><th>Estado</th>{canInactivate && <th>Acciones</th>}</tr>
               </thead>
               <tbody>
                 {items.map((item) => (
@@ -165,6 +196,21 @@ export function ProcedureTypesPage() {
                         {item.isActive ? 'Activo' : 'Inactivo'}
                       </span>
                     </td>
+                    {canInactivate && (
+                      <td>
+                        <button
+                          type="button"
+                          className="button button--ghost"
+                          aria-label={`${item.isActive ? 'Inactivar' : 'Activar'} ${item.name}`}
+                          title={`${item.isActive ? 'Inactivar' : 'Activar'} tipo de procedimiento`}
+                          data-tooltip={`${item.isActive ? 'Inactivar' : 'Activar'} tipo de procedimiento`}
+                          disabled={changingId === item.id}
+                          onClick={() => void handleToggleStatus(item)}
+                        >
+                          {item.isActive ? 'Inactivar' : 'Activar'}
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

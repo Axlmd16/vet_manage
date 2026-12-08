@@ -10,6 +10,7 @@ import {
   type VaccinationField,
   type VaccinationFieldErrors,
   type VaccinationFormInput,
+  isDoseDraft,
 } from '../schemas/vaccination';
 import { vaccinationsApi } from '../services/vaccinations-api';
 import type { RegisterVaccinationDraft, VaccineOption } from '../types';
@@ -17,6 +18,7 @@ import type { RegisterVaccinationDraft, VaccineOption } from '../types';
 const FIELDS = new Set<string>(Object.keys(emptyVaccinationForm));
 
 type Props = {
+  patientId: string;
   patientName: string;
   birthDate: string;
   weightKg: number;
@@ -26,7 +28,7 @@ type Props = {
 };
 
 // Registro de vacunación (HU-21). El responsable y la fecha de registro los pone el servidor.
-export function VaccinationForm({ patientName, birthDate, weightKg, onSubmit, onCancel }: Props) {
+export function VaccinationForm({ patientId, patientName, birthDate, weightKg, onSubmit, onCancel }: Props) {
   const [form, setForm] = useState<VaccinationFormInput>(emptyVaccinationForm);
   const [errors, setErrors] = useState<VaccinationFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export function VaccinationForm({ patientName, birthDate, weightKg, onSubmit, on
   useEffect(() => {
     let active = true;
     vaccinationsApi
-      .listVaccines()
+      .listVaccines(patientId)
       .then((found) => {
         if (!active) return;
         setVaccines(found);
@@ -45,7 +47,7 @@ export function VaccinationForm({ patientName, birthDate, weightKg, onSubmit, on
       })
       .catch(() => { if (active) setVaccinesState('error'); });
     return () => { active = false; };
-  }, []);
+  }, [patientId]);
 
   const update = (field: VaccinationField, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -119,7 +121,7 @@ export function VaccinationForm({ patientName, birthDate, weightKg, onSubmit, on
 
         <FormField id="vaccination-dose" label="Dosis" required error={errors.dose}>
           <input id="vaccination-dose" value={form.dose} placeholder="Ej. 1 ml" disabled={saving}
-            aria-invalid={Boolean(errors.dose)} onChange={(event) => update('dose', event.target.value)} />
+            aria-invalid={Boolean(errors.dose)} onChange={(event) => { if (isDoseDraft(event.target.value)) update('dose', event.target.value); }} />
         </FormField>
 
         <FormField id="vaccination-next-dose" label="Próxima vacuna" optional error={errors.nextDoseDate}>

@@ -105,10 +105,15 @@ export interface PatientSearchItem {
   reproductiveStatus: ReproductiveStatus;
   color: string | null;
   status: PatientStatus;
+  deactivatedAt?: string | null;
+  deactivationReason?: string | null;
+  deactivatedBy?: string | null;
   client: {
     firstName: string;
     lastName: string;
     identification: string;
+    // Decide si el paciente se puede editar o activar (DEF-S3-23, 35, 36).
+    status: PatientStatus;
   };
   species: SpeciesOption;
   breed: SpeciesOption;
@@ -141,6 +146,7 @@ export interface ClinicalHistoryCorrection {
   reason: string;
   antecedents: string;
   createdByUserId: string;
+  createdByName: string;
   createdAt: string;
 }
 
@@ -151,6 +157,7 @@ export interface ClinicalHistory {
   antecedents: string;
   currentStatus: string;
   createdByUserId: string;
+  createdByName: string;
   createdAt: string;
   updatedAt: string;
   corrections: ClinicalHistoryCorrection[];

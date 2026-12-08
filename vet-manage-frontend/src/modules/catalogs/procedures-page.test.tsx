@@ -29,6 +29,7 @@ const product = {
   description: null,
   unitPrice: '0.50',
   stock: 20,
+  minimumStock: null,
   category: { id: 'category-1', name: 'Insumos' },
   brand: { id: 'brand-1', name: 'Genérica' },
   createdAt: '2026-12-03T00:00:00.000Z',
@@ -70,10 +71,11 @@ describe('ProceduresPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Nuevo procedimiento' }));
     const dialog = screen.getByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText(/nombre/i), 'Consulta');
-    await userEvent.type(within(dialog).getByLabelText(/precio base/i), '-1');
+    // El input bloquea el signo negativo carácter a carácter; dejar precio vacío
+    // es el equivalente funcional: el campo es obligatorio y no acepta valores negativos.
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar procedimiento' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresa un precio válido');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Ingresa un precio válido');
     expect(proceduresApi.register).not.toHaveBeenCalled();
   });
 

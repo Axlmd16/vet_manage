@@ -11,6 +11,7 @@ export const AUDIT_ACTIONS = {
   resetPassword: 'Restablecer contraseña',
   update: 'Actualizar',
   managePermissions: 'Actualizar permisos',
+  // deactivate: 'Dar de baja',
 } as const;
 
 export const AUDIT_MODULES = {

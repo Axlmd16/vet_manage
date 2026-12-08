@@ -36,7 +36,7 @@ const firulais = {
   reproductiveStatus: 'STERILIZED' as const,
   color: 'Café',
   status: 'ACTIVE' as const,
-  client: { identification: '0961441234', firstName: 'Ana', lastName: 'Pérez' },
+  client: { identification: '0961441234', firstName: 'Ana', lastName: 'Pérez', status: 'ACTIVE' as const },
   species: { id: 'sp-1', name: 'Canino' },
   breed: { id: 'br-1', name: 'Labrador' },
 };
@@ -180,6 +180,7 @@ describe('PatientsPage', () => {
 
     renderPage();
 
+    await userEvent.click(await screen.findByRole('button', { name: 'Firulais' }));
     const inactivate = await screen.findByRole('button', { name: 'Inactivar' });
     await userEvent.click(inactivate);
     expect(screen.getByRole('dialog', { name: /inactivar paciente/i })).toBeInTheDocument();
@@ -268,7 +269,7 @@ describe('PatientsPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Firulais' }));
     await screen.findByRole('dialog', { name: /ficha de firulais/i });
-    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+    await user.click(screen.getByRole('button', { name: 'Cerrar ficha' }));
 
     expect(screen.queryByRole('dialog', { name: /ficha de firulais/i })).not.toBeInTheDocument();
     expect(screen.getByRole('table', { name: /pacientes/i })).toBeInTheDocument();

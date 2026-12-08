@@ -103,8 +103,10 @@ describe('PatientVaccinationsSection (HU-21)', () => {
 
     const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
     expect(within(table).getByText('Rabia')).toBeInTheDocument();
-    expect(within(table).getByText('Valeria Veterinaria QA')).toBeInTheDocument();
-    expect(within(table).getByText('15-05-2026 11:30')).toBeInTheDocument();
+    await userEvent.click(within(table).getByRole('button', { name: 'Ver detalle' }));
+    const detail = await screen.findByRole('region', { name: 'Detalle de vacunación' });
+    expect(within(detail).getByText('Valeria Veterinaria QA')).toBeInTheDocument();
+    expect(within(detail).getByText('15-05-2026 11:30')).toBeInTheDocument();
   });
 
   it('abre el detalle de solo lectura y carga su historial de cambios', async () => {
@@ -198,7 +200,7 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     expect(showToast).toHaveBeenCalledWith('Vacunación registrada exitosamente', 'success');
     expect(screen.queryByRole('form', { name: 'Registrar vacunación' })).not.toBeInTheDocument();
     const rows = within(screen.getByRole('table', { name: 'Vacunaciones del paciente' })).getAllByRole('row');
-    expect(rows[1]).toHaveTextContent('B77');
+    expect(rows[1]).toHaveTextContent('02-12-2026');
   });
 
   it('no envía con obligatorios vacíos y los resalta (Esc. 3)', async () => {
@@ -297,7 +299,7 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     expect(showToast).toHaveBeenCalledWith('Vacunación actualizada correctamente', 'success');
     expect(screen.queryByRole('form', { name: 'Editar vacunación' })).not.toBeInTheDocument();
     const table = within(screen.getByRole('table', { name: 'Vacunaciones del paciente' }));
-    expect(table.getByText('B456')).toBeInTheDocument();
+    expect(table.getByText('Rabia')).toBeInTheDocument();
     expect(await screen.findByText('Lote: "A123" cambia a "B456"')).toBeInTheDocument();
     expect(vaccinationsApi.listChanges).toHaveBeenCalledTimes(2);
   });
@@ -331,5 +333,23 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     const history = screen.getByRole('region', { name: 'Historial de cambios' });
     expect(within(history).getByText(/Valeria Veterinaria QA/)).toHaveTextContent('02-12-2026 10:30');
     expect(within(history).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('carga las vacunas de la especie del paciente (DEF-S3-47)', async () => {
+    await openForm();
+
+    expect(vaccinationsApi.listVaccines).toHaveBeenCalledWith('pt-1');
+  });
+
+  it('«Dosis» ignora símbolos y letras sueltas al escribir (DEF-S3-49)', async () => {
+    const form = await openForm();
+    const dose = within(form).getByLabelText(/Dosis/);
+
+    await userEvent.type(dose, '@@');
+    expect(dose).toHaveValue('');
+    await userEvent.type(dose, 'abc');
+    expect(dose).toHaveValue('');
+    await userEvent.type(dose, '1 ml');
+    expect(dose).toHaveValue('1 ml');
   });
 });

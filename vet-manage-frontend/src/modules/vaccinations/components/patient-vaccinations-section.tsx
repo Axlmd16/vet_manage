@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useToast } from '../../../common/components/toast-context';
 import { useAuth } from '../../auth/auth-context';
-import { formatRegisteredAt, sortVaccinations, VACCINATION_MESSAGES } from '../schemas/vaccination';
+import { sortVaccinations, VACCINATION_MESSAGES } from '../schemas/vaccination';
 import { vaccinationsApi } from '../services/vaccinations-api';
 import type { RegisterVaccinationDraft, UpdateVaccinationDraft, Vaccination, VaccinationChange } from '../types';
 import { VaccinationEditForm } from './vaccination-edit-form';
@@ -135,6 +135,7 @@ export function PatientVaccinationsSection({ patient }: Props) {
 
       {formOpen && (
         <VaccinationForm
+          patientId={patient.id}
           patientName={patient.name}
           birthDate={patient.birthDate}
           weightKg={patient.weightKg}
@@ -146,6 +147,7 @@ export function PatientVaccinationsSection({ patient }: Props) {
       {editing && (
         <VaccinationEditForm
           key={editing.id}
+          patientId={patient.id}
           patientName={patient.name}
           birthDate={patient.birthDate}
           weightKg={patient.weightKg}
@@ -169,12 +171,8 @@ export function PatientVaccinationsSection({ patient }: Props) {
               <tr>
                 <th>Aplicación</th>
                 <th>Vacuna</th>
-                <th>Laboratorio</th>
-                <th>Lote</th>
                 <th>Dosis</th>
                 <th>Próxima</th>
-                <th>Responsable</th>
-                <th>Registrado</th>
                 <th>Estado</th>
                 <th>Detalle</th>
                 {canUpdate && <th>Acciones</th>}
@@ -185,12 +183,8 @@ export function PatientVaccinationsSection({ patient }: Props) {
                 <tr key={item.id}>
                   <td>{item.applicationDate}</td>
                   <td>{item.vaccineName}</td>
-                  <td>{item.laboratory}</td>
-                  <td>{item.lot}</td>
                   <td>{item.dose}</td>
                   <td>{item.nextDoseDate ?? '—'}</td>
-                  <td>{item.appliedBy.fullName}</td>
-                  <td>{formatRegisteredAt(item.registeredAt)}</td>
                   <td>{item.status === 'VOIDED' ? 'Anulada' : 'Vigente'}</td>
                   <td>
                     <button type="button" className="button button--ghost button--small" onClick={() => openDetails(item)}>
@@ -203,8 +197,10 @@ export function PatientVaccinationsSection({ patient }: Props) {
                         type="button"
                         className="vaccination-icon-btn vaccination-icon-btn--edit"
                         aria-label={`Editar vacunación ${item.vaccineName}`}
-                        title="Editar vacunación"
+                        title={item.status === 'VOIDED' ? 'No se puede editar una vacunación anulada' : 'Editar vacunación'}
                         onClick={() => openEdit(item)}
+                        disabled={item.status === 'VOIDED'}
+                        aria-disabled={item.status === 'VOIDED'}
                       >
                         <EditIcon />
                       </button>

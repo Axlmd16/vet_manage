@@ -34,8 +34,12 @@ export type PatientSearchRecord = {
   reproductiveStatus: ReproductiveStatus;
   color: string | null;
   status: RecordStatus;
+  deactivatedAt: Date | null;
+  deactivationReason: string | null;
+  deactivatedBy: { person: { firstName: string; lastName: string } } | null;
   createdAt: Date;
   client: {
+    status: RecordStatus;
     person: { identification: string; firstName: string; lastName: string };
   };
   species: { id: string; name: string };
@@ -59,9 +63,13 @@ const patientRecordSelect = {
   reproductiveStatus: true,
   color: true,
   status: true,
+  deactivatedAt: true,
+  deactivationReason: true,
+  deactivatedBy: { select: { person: { select: { firstName: true, lastName: true } } } },
   createdAt: true,
+  // El estado del cliente decide si el paciente se puede editar o activar (DEF-S3-23, 35, 36).
   client: {
-    select: { person: { select: { identification: true, firstName: true, lastName: true } } },
+    select: { status: true, person: { select: { identification: true, firstName: true, lastName: true } } },
   },
   species: { select: { id: true, name: true } },
   breed: { select: { id: true, name: true } },
@@ -109,6 +117,12 @@ export class PatientRepository {
     return (tx ?? this.prisma).patient.create({ data, include: patientWithCatalog });
   }
 
+  // Bloquea la fila del paciente hasta terminar la transacción. Una segunda petición simultánea espera y
+  // luego lee los datos ya cambiados, así no se duplican cambios ni auditorías (DEF-S3-29, DEF-S3-39).
+  async lockForUpdate(id: string, tx: Prisma.TransactionClient): Promise<void> {
+    await tx.$queryRaw`SELECT id FROM patients WHERE id = ${id}::uuid FOR UPDATE`;
+  }
+
   // Paciente con sus ids de especie y raza, para validar y auditar la actualización.
   findForUpdate(id: string, tx: Prisma.TransactionClient) {
     return tx.patient.findUnique({
@@ -131,7 +145,7 @@ export class PatientRepository {
   findForStatusChange(id: string, tx?: Prisma.TransactionClient) {
     return (tx ?? this.prisma).patient.findUnique({
       where: { id },
-      select: { id: true, code: true, name: true, status: true },
+      select: { id: true, code: true, name: true, status: true, client: { select: { status: true } } },
     });
   }
 
@@ -157,7 +171,7 @@ export class PatientRepository {
   findSummary(id: string) {
     return this.prisma.patient.findUnique({
       where: { id },
-      select: { id: true, name: true, code: true, status: true, birthDate: true, weightKg: true },
+      select: { id: true, name: true, code: true, status: true, birthDate: true, weightKg: true, species: { select: { name: true } } },
     });
   }
 
@@ -168,7 +182,12 @@ export class PatientRepository {
     const [patients, total] = await Promise.all([
       this.prisma.patient.findMany({
         where,
-        select: patientRecordSelect,
+        select: {
+          ...patientRecordSelect,
+          deactivatedAt: true,
+          deactivationReason: true,
+          deactivatedBy: { select: { person: { select: { firstName: true, lastName: true } } } },
+        },
         orderBy: [{ name: 'asc' }, { code: 'asc' }],
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
