@@ -1,6 +1,6 @@
 import { ApiException } from '../../../../common/errors/api-exception.js';
 import type { Gender, ReproductiveStatus } from '../../../../generated/prisma/client.js';
-import { parseBirthDate } from './birth-date.js';
+import { inspectBirthDate, MAX_PATIENT_AGE_YEARS } from './birth-date.js';
 
 // Reglas y mensajes de los datos del paciente, compartidos por el registro (HU-07) y la actualización (HU-08).
 export const PATIENT_MESSAGES = {
@@ -11,6 +11,7 @@ export const PATIENT_MESSAGES = {
   clientUnavailable: 'El cliente seleccionado no está disponible',
   clientDeactivated: 'El cliente está desactivado',
   invalidBirthDate: 'Fecha de nacimiento inválida',
+  futureBirthDate: 'La fecha de nacimiento no puede ser posterior a la fecha actual',
   invalidMeasures: 'El peso y la talla deben ser valores numéricos mayores que cero',
   invalidGender: 'El sexo debe ser Macho o Hembra',
   invalidReproductiveStatus: 'El estado reproductivo debe ser Esterilizado, No esterilizado o Desconocido',
@@ -33,6 +34,11 @@ export const PATIENT_MESSAGES = {
   // DEF-S3-23: un paciente de un cliente dado de baja queda en solo lectura.
   clientDeactivatedNotEditable: 'No se puede editar un paciente cuyo cliente está dado de baja',
 } as const;
+
+// DEF-S3-24: el mensaje dice la edad que resultaría y el límite, para que se entienda qué está mal.
+export const birthDateTooOldMessage = (ageYears: number) =>
+  `La fecha de nacimiento supera la edad máxima permitida de ${MAX_PATIENT_AGE_YEARS} años`
+  + (ageYears > MAX_PATIENT_AGE_YEARS ? ` (el paciente tendría ${ageYears} años)` : '');
 
 export const PATIENT_NAME_MAX = 100;
 export const PATIENT_COLOR_MAX = 50;
@@ -85,9 +91,12 @@ export function checkReproductiveStatus(value: unknown): ReproductiveStatus {
 }
 
 export function checkBirthDate(value: unknown): Date {
-  const birthDate = parseBirthDate(value);
-  if (!birthDate) throw fail(PATIENT_MESSAGES.invalidBirthDate, 400, ['birthDate'], 'PATIENT_INVALID_BIRTH_DATE');
-  return birthDate;
+  const result = inspectBirthDate(value);
+  if (result.ok) return result.date;
+  const message = result.reason === 'tooOld'
+    ? birthDateTooOldMessage(result.ageYears)
+    : result.reason === 'future' ? PATIENT_MESSAGES.futureBirthDate : PATIENT_MESSAGES.invalidBirthDate;
+  throw fail(message, 400, ['birthDate'], 'PATIENT_INVALID_BIRTH_DATE');
 }
 
 // Valida juntos peso y talla para indicar todos los campos inválidos; un campo ausente (undefined) no se revisa.

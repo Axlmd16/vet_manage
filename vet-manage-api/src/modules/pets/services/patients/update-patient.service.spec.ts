@@ -175,14 +175,18 @@ describe('UpdatePatientService (HU-08)', () => {
     },
   );
 
-  it.each([['inexistente', '31-02-2024'], ['futura', '03-12-2026'], ['con formato incorrecto', '2024/01/10']])(
-    'rechaza una fecha de nacimiento %s',
-    async (_, birthDate) => {
+  it.each([
+    ['inexistente', '31-02-2024', 'Fecha de nacimiento inválida'],
+    ['futura', '03-12-2026', 'La fecha de nacimiento no puede ser posterior a la fecha actual'],
+    ['con formato incorrecto', '2024/01/10', 'Fecha de nacimiento inválida'],
+  ])(
+    'rechaza una fecha de nacimiento %s con un mensaje según el error',
+    async (_, birthDate, message) => {
       const ctx = build();
 
       const error = await rejection(ctx.service.execute(PATIENT_ID, { birthDate }, 'u-vet'));
 
-      expect(error).toMatchObject({ statusCode: 400, message: 'Fecha de nacimiento inválida', errors: ['birthDate'] });
+      expect(error).toMatchObject({ statusCode: 400, message, errors: ['birthDate'] });
       expect(ctx.patients.update).not.toHaveBeenCalled();
     },
   );
@@ -317,13 +321,14 @@ describe('UpdatePatientService (HU-08)', () => {
   // DEF-S3-24: edad máxima de 50 años (hoy es 02-12-2026 en la clínica).
   it.each([
     ['exactamente 50 años', '02-12-1976', true],
-    ['50 años y un día', '01-12-1976', false],
-    ['01-01-1900', '01-01-1900', false],
-  ])('fecha de nacimiento de %s: aceptada=%s', async (_, birthDate, accepted) => {
+    ['50 años y un día', '01-12-1976', false, 'La fecha de nacimiento supera la edad máxima permitida de 50 años'],
+    ['01-01-1900', '01-01-1900', false,
+      'La fecha de nacimiento supera la edad máxima permitida de 50 años (el paciente tendría 126 años)'],
+  ])('fecha de nacimiento de %s: aceptada=%s', async (_, birthDate, accepted, message?: string) => {
     const outcome = build().service.execute(PATIENT_ID, { birthDate }, 'u-vet');
 
     if (accepted) await expect(outcome).resolves.toBeDefined();
-    else expect(await rejection(outcome)).toMatchObject({ message: 'Fecha de nacimiento inválida', errors: ['birthDate'] });
+    else expect(await rejection(outcome)).toMatchObject({ message, errors: ['birthDate'] });
   });
 
   it.each([

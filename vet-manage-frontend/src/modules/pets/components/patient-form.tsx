@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import {
   CalendarIcon, GenderIcon, HeartIcon, PaletteIcon, PawIcon, RulerIcon, ScaleIcon, TagIcon, UserIcon,
 } from '../../../common/components/icons';
+import { apiFieldErrors, generalMessage } from '../../../common/validation/form-errors';
 import { ApiError } from '../../../infrastructure/api/http-client';
 import { emptyPatientForm, maskBirthDate, sanitizeMeasureInput, validatePatientDraft } from '../schemas/patient';
 import type { PatientField, PatientFieldErrors, PatientFormInput } from '../schemas/patient';
@@ -65,7 +66,8 @@ export function PatientForm({
     const validation = validatePatientDraft(form);
     if (!validation.valid) {
       setErrors(validation.errors);
-      setFormError(validation.message);
+      // Un error de un solo campo se muestra bajo ese campo, sin repetirlo como mensaje general.
+      setFormError(generalMessage(validation.errors, validation.message));
       return;
     }
 
@@ -77,11 +79,13 @@ export function PatientForm({
       // El backend devuelve en `errors` los campos que hay que resaltar.
       const message = cause instanceof Error ? cause.message : 'Error al registrar el paciente';
       if (cause instanceof ApiError) {
-        const fieldErrors: PatientFieldErrors = {};
-        for (const field of cause.errors) if (FIELDS.has(field)) fieldErrors[field as PatientField] = message;
+        // Bajo el campo si el API señala uno solo; si señala varios (p. ej., un duplicado), solo como mensaje general.
+        const fieldErrors = apiFieldErrors<PatientField>(cause.errors, FIELDS, message);
         setErrors(fieldErrors);
+        setFormError(generalMessage(fieldErrors, message));
+      } else {
+        setFormError(message);
       }
-      setFormError(message);
     }
   };
 

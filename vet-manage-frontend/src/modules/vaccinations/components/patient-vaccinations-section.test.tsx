@@ -238,6 +238,47 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     expect(within(form).getByRole('button', { name: 'Guardar' })).toBeEnabled();
   });
 
+  // Un error se muestra una sola vez: en general si afecta a varios campos, bajo el campo si es de uno solo.
+  it('una vacunación duplicada muestra el mensaje una sola vez, como mensaje general (DEF-S3-48)', async () => {
+    const duplicate = 'Ya existe una vacunación con la misma vacuna, fecha de aplicación y lote para este paciente';
+    vi.mocked(vaccinationsApi.register).mockRejectedValue(
+      new ApiError(duplicate, 409, { errors: ['vaccineId', 'applicationDate', 'lot'] }),
+    );
+    const form = await openForm();
+    await fillValid(form);
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }));
+
+    expect(await within(form).findByRole('alert')).toHaveTextContent(duplicate);
+    expect(within(form).getAllByText(duplicate)).toHaveLength(1);
+  });
+
+  it('un rechazo del API sobre un solo campo se muestra solo bajo ese campo', async () => {
+    const message = 'El lote solo admite letras, números y guiones, hasta 20 caracteres';
+    vi.mocked(vaccinationsApi.register).mockRejectedValue(new ApiError(message, 400, { errors: ['lot'] }));
+    const form = await openForm();
+    await fillValid(form);
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }));
+
+    expect(await within(form).findByText(message)).toBeInTheDocument();
+    expect(within(form).getAllByText(message)).toHaveLength(1);
+    expect(within(form).queryByRole('alert')).not.toBeInTheDocument();
+    expect(within(form).getByLabelText(/Lote/)).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('una dosis inválida explica el error una sola vez, bajo «Dosis»', async () => {
+    const form = await openForm();
+    await fillValid(form);
+    await userEvent.clear(within(form).getByLabelText(/Dosis/));
+    await userEvent.type(within(form).getByLabelText(/Dosis/), '0 ml');
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Guardar' }));
+
+    expect(within(form).getAllByText(/La dosis debe ser una cantidad mayor a cero/)).toHaveLength(1);
+    expect(within(form).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('«Cancelar» cierra el formulario sin llamar a la API', async () => {
     const form = await openForm();
 

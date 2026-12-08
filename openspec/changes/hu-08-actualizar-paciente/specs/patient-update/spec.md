@@ -94,12 +94,20 @@ Only users with `pets:update` (Receptionist, Manager and Veterinarian) SHALL upd
 - **THEN** the system answers `401`
 
 ### Requirement: Realistic patient data (Sprint 3 defects)
-The system SHALL reject, both when registering and when updating a patient: a birth date earlier than 50 years before today in the clinic time zone, a name with characters other than letters, numbers, spaces, periods, hyphens and apostrophes, and a color with characters other than letters, spaces, commas, hyphens and slashes.
+The system SHALL reject, both when registering and when updating a patient, with a message that names the kind of error: a birth date earlier than 50 years before today in the clinic time zone, a name with characters other than letters, numbers, spaces, periods, hyphens and apostrophes, and a color with characters other than letters, spaces, commas, hyphens and slashes.
 
 #### Scenario: Boundary - birth date 50 years ago (DEF-S3-24)
 - **WHEN** the birth date is exactly 50 years before today
 - **THEN** it is accepted
-- **AND WHEN** it is one day earlier or "01-01-1900"
+- **AND WHEN** it is one day earlier
+- **THEN** the system answers `400` with "La fecha de nacimiento supera la edad máxima permitida de 50 años"
+- **AND WHEN** it is "01-01-1900"
+- **THEN** the system answers `400` with "La fecha de nacimiento supera la edad máxima permitida de 50 años (el paciente tendría 126 años)"
+
+#### Scenario: Negative - future or non-existent birth date
+- **WHEN** the birth date is after today
+- **THEN** the system answers `400` with "La fecha de nacimiento no puede ser posterior a la fecha actual"
+- **AND WHEN** the birth date does not exist (e.g. "31-02-2024") or does not follow DD-MM-YYYY
 - **THEN** the system answers `400` with "Fecha de nacimiento inválida"
 
 #### Scenario: Negative - symbols in name or color (DEF-S3-27)
