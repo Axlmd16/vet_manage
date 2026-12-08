@@ -41,6 +41,7 @@ type MockAppointment = {
 function createHarness(options: {
   patientClientId?: string;
   patientStatus?: string;
+  serviceActive?: boolean;
   serviceMaxDuration?: number;
   serviceProcedureActive?: boolean | null;
   blocked?: boolean;
@@ -81,6 +82,7 @@ function createHarness(options: {
       servicio: {
         findFirst: vi.fn().mockResolvedValue({
           id: ids.service,
+          estado: options.serviceActive ?? true,
           duracionMaximaMin: options.serviceMaxDuration ?? 60,
           procedure:
             options.serviceProcedureActive === undefined
@@ -223,7 +225,7 @@ describe('AppointmentsRepository - HU-003', () => {
   });
 
   it('rechaza un servicio cuyo procedimiento del catálogo está inactivo', async () => {
-    const { repository } = createHarness({ serviceProcedureActive: false });
+    const { repository } = createHarness({ serviceActive: false, serviceProcedureActive: false });
 
     await expect(repository.register(request, ids.actor)).rejects.toMatchObject({
       message: APPOINTMENT_MESSAGES.inactiveProcedure,

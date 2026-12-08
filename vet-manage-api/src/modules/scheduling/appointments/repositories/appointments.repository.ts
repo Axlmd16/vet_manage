@@ -111,9 +111,10 @@ export class AppointmentsRepository {
           select: { id: true },
         }),
         tx.servicio.findFirst({
-          where: { id: dto.servicioId, estado: true },
+          where: { id: dto.servicioId },
           select: {
             id: true,
+            estado: true,
             duracionMaximaMin: true,
             procedure: { select: { isActive: true } },
           },
@@ -130,6 +131,7 @@ export class AppointmentsRepository {
       if (service.procedure && !service.procedure.isActive) {
         throw ApiException.badRequest(APPOINTMENT_MESSAGES.inactiveProcedure);
       }
+      if (!service.estado) throw ApiException.badRequest('El servicio no está activo');
       if (!veterinarian) throw ApiException.badRequest('El veterinario no está activo');
       if (
         dto.duracionMin < 30 ||
