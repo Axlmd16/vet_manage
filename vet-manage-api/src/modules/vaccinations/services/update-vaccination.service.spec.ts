@@ -250,4 +250,14 @@ describe('UpdateVaccinationService (HU-22)', () => {
     expect(ctx.vaccinations.existsDuplicate).toHaveBeenCalledWith(expect.objectContaining({ excludeId: VACCINATION_ID }), ctx.tx);
     expect(ctx.vaccinations.update).not.toHaveBeenCalled();
   });
+
+  it('rechaza editar una vacunación anulada (Esc. 10)', async () => {
+    const ctx = build({ vaccination: { ...current, status: 'VOIDED', voidReason: 'Registro duplicado' } });
+
+    const error = await rejection(ctx.service.update(PATIENT_ID, VACCINATION_ID, valid, 'u-vet'));
+
+    expect(error).toMatchObject({ statusCode: 409, message: 'No es posible editar una vacunación anulada', code: 'VACCINATION_VOIDED' });
+    expect(ctx.prisma.$transaction).not.toHaveBeenCalled();
+    expect(ctx.vaccinations.update).not.toHaveBeenCalled();
+  });
 });

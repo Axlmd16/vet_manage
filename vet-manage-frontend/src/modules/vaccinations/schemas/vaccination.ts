@@ -15,6 +15,7 @@ export const VACCINATION_MESSAGES = {
   invalidDose: 'La dosis debe ser una cantidad mayor a cero con su unidad (ml, mg, tableta o dosis)',
   invalidLot: 'El lote solo admite letras, números y guiones, hasta 20 caracteres',
   observationsTooLong: 'Las observaciones no pueden superar 500 caracteres',
+  voided: 'No es posible editar una vacunación anulada',
 } as const;
 
 // Aviso para QA mientras la selección de vacuna use la lista fija (decisión del PO, 02/12/2026).

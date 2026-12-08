@@ -24,6 +24,7 @@ export const VACCINATION_MESSAGES = {
   // DEF-S3-47 y DEF-S3-48.
   speciesMismatch: 'La vacuna seleccionada no corresponde a la especie del paciente',
   duplicate: 'Ya existe una vacunación con la misma vacuna, fecha de aplicación y lote para este paciente',
+  voided: 'No es posible editar una vacunación anulada',
   patientNotFound: 'Paciente no encontrado',
   patientNotActive: 'Solo se pueden registrar vacunaciones de pacientes activos',
 } as const;

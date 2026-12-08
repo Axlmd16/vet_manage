@@ -95,6 +95,10 @@ export function PatientVaccinationsSection({ patient }: Props) {
   };
 
   const openEdit = (vaccination: Vaccination) => {
+    if (vaccination.status === 'VOIDED') {
+      showToast(VACCINATION_MESSAGES.voided, 'error');
+      return;
+    }
     setFormOpen(false);
     setDetailId(null);
     setEditingId(vaccination.id);
@@ -193,17 +197,17 @@ export function PatientVaccinationsSection({ patient }: Props) {
                   </td>
                   {canUpdate && (
                     <td className="patient-vaccinations__actions">
-                      <button
-                        type="button"
-                        className="vaccination-icon-btn vaccination-icon-btn--edit"
-                        aria-label={`Editar vacunación ${item.vaccineName}`}
-                        title={item.status === 'VOIDED' ? 'No se puede editar una vacunación anulada' : 'Editar vacunación'}
-                        onClick={() => openEdit(item)}
-                        disabled={item.status === 'VOIDED'}
-                        aria-disabled={item.status === 'VOIDED'}
-                      >
-                        <EditIcon />
-                      </button>
+                      {item.status !== 'VOIDED' && (
+                        <button
+                          type="button"
+                          className="vaccination-icon-btn vaccination-icon-btn--edit"
+                          aria-label={`Editar vacunación ${item.vaccineName}`}
+                          title="Editar vacunación"
+                          onClick={() => openEdit(item)}
+                        >
+                          <EditIcon />
+                        </button>
+                      )}
                     </td>
                   )}
                 </tr>

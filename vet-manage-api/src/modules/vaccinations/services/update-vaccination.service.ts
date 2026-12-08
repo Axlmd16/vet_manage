@@ -51,6 +51,7 @@ export class UpdateVaccinationService {
 
     const current = await this.vaccinations.findByIdAndPatient(vaccinationId, patientId);
     if (!current) throw fail(VACCINATION_MESSAGES.vaccinationNotFound, 404, [], 'VACCINATION_NOT_FOUND');
+    if (current.status === 'VOIDED') throw fail(VACCINATION_MESSAGES.voided, 409, [], 'VACCINATION_VOIDED');
 
     const data = await validateVaccinationFields(dto, patient, this.catalog, { context: 'edit' });
     const changes = this.diff(current, data);

@@ -137,6 +137,7 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     const table = await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
 
     expect(within(table).getByText('Anulada')).toBeInTheDocument();
+    expect(within(table).queryByRole('button', { name: 'Editar vacunación Rabia' })).not.toBeInTheDocument();
     await userEvent.click(within(table).getByRole('button', { name: 'Ver detalle' }));
 
     const detail = await screen.findByRole('region', { name: 'Detalle de vacunación' });
