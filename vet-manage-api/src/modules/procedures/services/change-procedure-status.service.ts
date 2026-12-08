@@ -4,15 +4,20 @@ import type { Procedure } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma/prisma.service.js';
 import { AUDIT_ACTIONS, AUDIT_MODULES } from '../../audit/audit.catalog.js';
 import { AuditService } from '../../audit/services/audit.service.js';
+import { localNow } from '../../scheduling/common/local-time.js';
 import { ProceduresRepository } from '../repositories/procedures.repository.js';
 
 export const PROCEDURE_STATUS_MESSAGES = {
   notFound: 'Procedimiento no encontrado',
   inactivated: 'Procedimiento inactivado correctamente',
   activated: 'Procedimiento activado correctamente',
+  hasFutureAppointments:
+    'Existen citas programadas a futuro para este procedimiento. Cancélalas o reasígnalas antes de inactivarlo',
 } as const;
 
 const statusLabel = (isActive: boolean) => (isActive ? 'Activo' : 'Inactivo');
+
+const SCHEDULED_APPOINTMENT_STATES = ['PROGRAMADA', 'CONFIRMADA'] as const;
 
 export type ChangedProcedureStatus = { message: string; procedure: Procedure };
 
@@ -36,7 +41,32 @@ export class ChangeProcedureStatusService {
 
       if (existing.isActive === isActive) return existing;
 
+      // Un procedimiento se publica en la agenda como servicio; su estado y el
+      // de las citas futuras deben validarse en la misma transacción.
+      const linkedServices = await tx.servicio.findMany({
+        where: { procedureId: id },
+        select: { id: true },
+      });
+
+      if (!isActive && linkedServices.length > 0) {
+        const futureAppointment = await tx.cita.findFirst({
+          where: {
+            servicioId: { in: linkedServices.map(({ id: serviceId }) => serviceId) },
+            estado: { in: [...SCHEDULED_APPOINTMENT_STATES] },
+            fechaHora: { gt: localNow() },
+          },
+          select: { id: true },
+        });
+        if (futureAppointment) {
+          throw ApiException.conflict(PROCEDURE_STATUS_MESSAGES.hasFutureAppointments);
+        }
+      }
+
       const updated = await this.proceduresRepository.updateStatus(id, isActive, tx);
+      await tx.servicio.updateMany({
+        where: { procedureId: id },
+        data: { estado: isActive },
+      });
       await this.audit.record(tx, {
         actorId,
         action: isActive ? AUDIT_ACTIONS.activate : AUDIT_ACTIONS.inactivate,

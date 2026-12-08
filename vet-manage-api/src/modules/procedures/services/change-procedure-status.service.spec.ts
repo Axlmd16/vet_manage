@@ -4,7 +4,10 @@ import { PERMISSIONS_METADATA } from '../../identity/decorators/require-permissi
 import { ProceduresController } from '../routes/procedures.controller.js';
 import { ChangeProcedureStatusService, PROCEDURE_STATUS_MESSAGES } from './change-procedure-status.service.js';
 
-function build(isActive = true) {
+function build(
+  isActive = true,
+  options: { linkedServiceIds?: string[]; futureAppointment?: boolean } = {},
+) {
   const existing = {
     id: 'proc-1',
     procedureTypeId: 'pt-1',
@@ -19,7 +22,20 @@ function build(isActive = true) {
     procedureType: { id: 'pt-1', name: 'Cirugía' },
     supplies: [],
   };
-  const tx = { procedure: { findUnique: vi.fn().mockResolvedValue(existing) } };
+  const tx = {
+    procedure: { findUnique: vi.fn().mockResolvedValue(existing) },
+    servicio: {
+      findMany: vi.fn().mockResolvedValue(
+        (options.linkedServiceIds ?? []).map((id) => ({ id })),
+      ),
+      updateMany: vi.fn(async () => ({ count: 1 })),
+    },
+    cita: {
+      findFirst: vi.fn().mockResolvedValue(
+        options.futureAppointment ? { id: 'cita-1' } : null,
+      ),
+    },
+  };
   const proceduresRepository = {
     updateStatus: vi.fn(async (id: string, value: boolean) => ({ ...existing, id, isActive: value, updatedAt: new Date() })),
   };
@@ -38,6 +54,10 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
     expect(result.message).toBe('Procedimiento inactivado correctamente');
     expect(result.procedure).toMatchObject({ id: 'proc-1', name: 'Castración Felina', isActive: false });
     expect(proceduresRepository.updateStatus).toHaveBeenCalledWith('proc-1', false, tx);
+    expect(tx.servicio.updateMany).toHaveBeenCalledWith({
+      where: { procedureId: 'proc-1' },
+      data: { estado: false },
+    });
     expect(audit.record).toHaveBeenCalledWith(tx, {
       actorId: 'u-admin',
       action: 'Inactivar',
@@ -56,6 +76,10 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
     expect(result.message).toBe('Procedimiento activado correctamente');
     expect(result.procedure.isActive).toBe(true);
     expect(proceduresRepository.updateStatus).toHaveBeenCalledWith('proc-1', true, tx);
+    expect(tx.servicio.updateMany).toHaveBeenCalledWith({
+      where: { procedureId: 'proc-1' },
+      data: { estado: true },
+    });
     expect(audit.record).toHaveBeenCalledWith(tx, expect.objectContaining({
       action: 'Activar',
       previousValue: { status: 'Inactivo' },
@@ -66,15 +90,31 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
   it.each([[true, PROCEDURE_STATUS_MESSAGES.activated], [false, PROCEDURE_STATUS_MESSAGES.inactivated]])(
     'no escribe ni audita si el procedimiento ya tiene isActive=%s',
     async (isActive, message) => {
-      const { service, proceduresRepository, audit, existing } = build(isActive);
+      const { service, proceduresRepository, audit, tx, existing } = build(isActive);
 
       const result = await service.execute('proc-1', isActive, 'u-admin');
 
       expect(result).toEqual({ message, procedure: existing });
       expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+      expect(tx.servicio.updateMany).not.toHaveBeenCalled();
       expect(audit.record).not.toHaveBeenCalled();
     },
   );
+
+  it('impide inactivar un procedimiento con citas futuras programadas en la agenda', async () => {
+    const { service, proceduresRepository, audit, tx } = build(true, {
+      linkedServiceIds: ['servicio-1'],
+      futureAppointment: true,
+    });
+
+    await expect(service.execute('proc-1', false, 'u-admin')).rejects.toMatchObject({
+      statusCode: 409,
+      message: 'Existen citas programadas a futuro para este procedimiento. Cancélalas o reasígnalas antes de inactivarlo',
+    });
+    expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+    expect(tx.servicio.updateMany).not.toHaveBeenCalled();
+    expect(audit.record).not.toHaveBeenCalled();
+  });
 
   it('responde 404 si el procedimiento no existe', async () => {
     const { service, proceduresRepository, audit, tx } = build();

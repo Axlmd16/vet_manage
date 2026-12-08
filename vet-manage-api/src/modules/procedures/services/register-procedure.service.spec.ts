@@ -4,7 +4,14 @@ import { RegisterProcedureService } from './register-procedure.service.js';
 
 const actorId = 'user-1';
 const type = { id: 'type-1', name: 'Cirugía', isActive: true };
-const tx = { name: 'tx' };
+const tx = {
+  servicio: {
+    findUnique: vi.fn(),
+    create: vi.fn(),
+  },
+  sucursal: { findMany: vi.fn() },
+  tarifa: { createMany: vi.fn() },
+};
 
 describe('RegisterProcedureService', () => {
   const findProcedureType = vi.fn();
@@ -23,8 +30,15 @@ describe('RegisterProcedureService', () => {
     create.mockResolvedValue({
       id: 'procedure-1',
       name: 'Castración Felina',
+      basePrice: 75,
+      requiresHospitalization: false,
+      procedureType: { id: type.id, name: type.name },
       supplies: [{ productId: 'product-1', quantity: 2 }],
     });
+    tx.servicio.findUnique.mockResolvedValue(null);
+    tx.servicio.create.mockResolvedValue({ id: 'service-1' });
+    tx.sucursal.findMany.mockResolvedValue([{ id: 'branch-1' }, { id: 'branch-2' }]);
+    tx.tarifa.createMany.mockResolvedValue({ count: 2 });
     service = new RegisterProcedureService(
       { findProcedureType, findByNameInType, findActiveProducts, create } as unknown as ProceduresRepository,
       prisma as never,
@@ -53,12 +67,72 @@ describe('RegisterProcedureService', () => {
       supplies: [{ productId: 'product-1', quantity: 2 }],
     }, tx);
     expect(result.id).toBe('procedure-1');
+    expect(tx.servicio.create).toHaveBeenCalledWith({
+      data: {
+        nombre: 'Castración Felina (Cirugía)',
+        duracionMaximaMin: 60,
+        estado: true,
+        procedureId: 'procedure-1',
+      },
+      select: { id: true },
+    });
+    expect(tx.tarifa.createMany).toHaveBeenCalledWith({
+      data: [
+        { servicioId: 'service-1', sucursalId: 'branch-1', importe: 75, estado: true },
+        { servicioId: 'service-1', sucursalId: 'branch-2', importe: 75, estado: true },
+      ],
+    });
     expect(audit.record).toHaveBeenCalledWith(tx, {
       actorId,
       action: 'Registrar',
       module: 'Procedimientos',
       affectedRecord: 'Castración Felina (Cirugía)',
     });
+  });
+
+  it('publica el procedimiento con duración de hospitalización y nombre de servicio único', async () => {
+    findActiveProducts.mockResolvedValue([]);
+    create.mockResolvedValue({
+      id: 'procedure-2',
+      name: 'Osteosíntesis',
+      basePrice: 300,
+      requiresHospitalization: true,
+      procedureType: { id: type.id, name: type.name },
+      supplies: [],
+    });
+    tx.servicio.findUnique
+      .mockResolvedValueOnce({ id: 'existing-service' })
+      .mockResolvedValueOnce(null);
+
+    await service.execute({
+      procedureTypeId: type.id,
+      name: 'Osteosíntesis',
+      basePrice: 300,
+      requiresHospitalization: true,
+    }, actorId);
+
+    expect(tx.servicio.create).toHaveBeenCalledWith({
+      data: {
+        nombre: 'Osteosíntesis (Cirugía) #2',
+        duracionMaximaMin: 120,
+        estado: true,
+        procedureId: 'procedure-2',
+      },
+      select: { id: true },
+    });
+  });
+
+  it('no crea tarifas si todavía no hay sucursales activas', async () => {
+    findActiveProducts.mockResolvedValue([]);
+    tx.sucursal.findMany.mockResolvedValue([]);
+
+    await service.execute({
+      procedureTypeId: type.id,
+      name: 'Castración Felina',
+      basePrice: 75,
+    }, actorId);
+
+    expect(tx.tarifa.createMany).not.toHaveBeenCalled();
   });
 
   it.each([-0.01, Number.NaN])('rejects invalid prices (%s)', async (basePrice) => {

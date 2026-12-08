@@ -42,6 +42,7 @@ function createHarness(options: {
   patientClientId?: string;
   patientStatus?: string;
   serviceMaxDuration?: number;
+  serviceProcedureActive?: boolean | null;
   blocked?: boolean;
   conflicts?: MockAppointment[];
   sharedAppointments?: MockAppointment[];
@@ -81,6 +82,10 @@ function createHarness(options: {
         findFirst: vi.fn().mockResolvedValue({
           id: ids.service,
           duracionMaximaMin: options.serviceMaxDuration ?? 60,
+          procedure:
+            options.serviceProcedureActive === undefined
+              ? null
+              : { isActive: options.serviceProcedureActive },
         }),
       },
       user: { findFirst: vi.fn().mockResolvedValue({ id: ids.vet }) },
@@ -214,6 +219,22 @@ describe('AppointmentsRepository - HU-003', () => {
 
     await expect(repository.register(request, ids.actor)).rejects.toMatchObject({
       message: APPOINTMENT_MESSAGES.blocked,
+    });
+  });
+
+  it('rechaza un servicio cuyo procedimiento del catálogo está inactivo', async () => {
+    const { repository } = createHarness({ serviceProcedureActive: false });
+
+    await expect(repository.register(request, ids.actor)).rejects.toMatchObject({
+      message: APPOINTMENT_MESSAGES.inactiveProcedure,
+    });
+  });
+
+  it('permite un servicio con procedimiento activo', async () => {
+    const { repository } = createHarness({ serviceProcedureActive: true });
+
+    await expect(repository.register(request, ids.actor)).resolves.toMatchObject({
+      estado: 'PROGRAMADA',
     });
   });
 
