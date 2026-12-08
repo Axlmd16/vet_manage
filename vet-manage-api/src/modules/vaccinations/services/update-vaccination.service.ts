@@ -48,6 +48,7 @@ export class UpdateVaccinationService {
   ): Promise<UpdatedVaccinationResult> {
     const patient = await this.patients.findById(patientId);
     if (!patient) throw fail(VACCINATION_MESSAGES.patientNotFound, 404, [], 'VACCINATION_PATIENT_NOT_FOUND');
+    if (patient.status !== 'ACTIVE') throw fail(VACCINATION_MESSAGES.patientNotActiveEdit, 409, [], 'VACCINATION_PATIENT_NOT_ACTIVE');
 
     const current = await this.vaccinations.findByIdAndPatient(vaccinationId, patientId);
     if (!current) throw fail(VACCINATION_MESSAGES.vaccinationNotFound, 404, [], 'VACCINATION_NOT_FOUND');

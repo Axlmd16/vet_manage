@@ -173,6 +173,16 @@ describe('UpdateVaccinationService (HU-22)', () => {
     expect(error).toMatchObject({ statusCode: 404, message: 'Paciente no encontrado' });
   });
 
+  it('rechaza editar una vacunación de paciente inactivo/dado de baja (CP-509)', async () => {
+    const ctx = build({ patient: { ...activePatient, status: 'DEACTIVATED' } });
+
+    const error = await rejection(ctx.service.update(PATIENT_ID, VACCINATION_ID, valid, 'u-vet'));
+
+    expect(error).toMatchObject({ statusCode: 409, message: 'Solo se pueden editar vacunaciones de pacientes activos', code: 'VACCINATION_PATIENT_NOT_ACTIVE' });
+    expect(ctx.prisma.$transaction).not.toHaveBeenCalled();
+    expect(ctx.vaccinations.update).not.toHaveBeenCalled();
+  });
+
   it.each([['applicationDate'], ['vaccineId'], ['lot'], ['dose']])('rechaza sin %s y no escribe (Esc. 3)', async (field) => {
     const ctx = build();
 

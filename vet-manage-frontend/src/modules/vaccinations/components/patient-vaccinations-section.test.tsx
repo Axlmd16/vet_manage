@@ -154,11 +154,12 @@ describe('PatientVaccinationsSection (HU-21)', () => {
     expect(vaccinationsApi.listByPatient).not.toHaveBeenCalled();
   });
 
-  it.each([['Inactivo', 'INACTIVE'], ['De baja', 'DEACTIVATED']] as const)('no muestra «Registrar vacunación» para un paciente %s', async (_, status) => {
+  it.each([['Inactivo', 'INACTIVE'], ['De baja', 'DEACTIVATED']] as const)('no muestra acciones de registro/edición para un paciente %s', async (_, status) => {
     renderSection(VET, { status });
 
     await screen.findByRole('table', { name: 'Vacunaciones del paciente' });
     expect(screen.queryByRole('button', { name: 'Registrar vacunación' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Editar vacunación Rabia' })).not.toBeInTheDocument();
   });
 
   it('avisa cuando el paciente no tiene vacunaciones', async () => {

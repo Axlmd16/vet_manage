@@ -35,7 +35,7 @@ export function PatientVaccinationsSection({ patient }: Props) {
   const { showToast } = useToast();
   const canRead = hasPermission('vaccinations:read');
   const canCreate = hasPermission('vaccinations:create') && patient.status === 'ACTIVE';
-  const canUpdate = hasPermission('vaccinations:update');
+  const canUpdate = hasPermission('vaccinations:update') && patient.status === 'ACTIVE';
   const [vaccinations, setVaccinations] = useState<Vaccination[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [formOpen, setFormOpen] = useState(false);

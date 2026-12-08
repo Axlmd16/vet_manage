@@ -27,6 +27,7 @@ export const VACCINATION_MESSAGES = {
   voided: 'No es posible editar una vacunación anulada',
   patientNotFound: 'Paciente no encontrado',
   patientNotActive: 'Solo se pueden registrar vacunaciones de pacientes activos',
+  patientNotActiveEdit: 'Solo se pueden editar vacunaciones de pacientes activos',
 } as const;
 
 export const OBSERVATIONS_MAX = 500;
