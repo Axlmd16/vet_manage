@@ -23,7 +23,11 @@ function build(
     supplies: [],
   };
   const tx = {
-    procedure: { findUnique: vi.fn().mockResolvedValue(existing) },
+    procedure: {
+      findUnique: vi.fn().mockResolvedValue(existing),
+      updateMany: vi.fn(async () => ({ count: 1 })),
+      findUniqueOrThrow: vi.fn(async ({ where }: { where: { id: string } }) => ({ ...existing, id: where.id, isActive: !existing.isActive, updatedAt: new Date() })),
+    },
     servicio: {
       findMany: vi.fn().mockResolvedValue(
         (options.linkedServiceIds ?? []).map((id) => ({ id, procedureId: 'proc-1' })),
@@ -53,7 +57,7 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
 
     expect(result.message).toBe('Procedimiento inactivado correctamente');
     expect(result.procedure).toMatchObject({ id: 'proc-1', name: 'Castración Felina', isActive: false });
-    expect(proceduresRepository.updateStatus).toHaveBeenCalledWith('proc-1', false, tx);
+    expect(tx.procedure.updateMany).toHaveBeenCalledWith({ where: { id: 'proc-1', isActive: true }, data: { isActive: false } });
     expect(tx.servicio.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       data: { estado: false },
     }));
@@ -74,7 +78,7 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
 
     expect(result.message).toBe('Procedimiento activado correctamente');
     expect(result.procedure.isActive).toBe(true);
-    expect(proceduresRepository.updateStatus).toHaveBeenCalledWith('proc-1', true, tx);
+    expect(tx.procedure.updateMany).toHaveBeenCalledWith({ where: { id: 'proc-1', isActive: false }, data: { isActive: true } });
     expect(tx.servicio.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       data: { estado: true },
     }));
@@ -93,7 +97,7 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
       const result = await service.execute('proc-1', isActive, 'u-admin');
 
       expect(result).toEqual({ message, procedure: existing });
-      expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+      expect(tx.procedure.updateMany).not.toHaveBeenCalled();
       expect(tx.servicio.updateMany).not.toHaveBeenCalled();
       expect(audit.record).not.toHaveBeenCalled();
     },
@@ -112,7 +116,7 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
       statusCode: 409,
       message: PROCEDURE_STATUS_MESSAGES.inactiveType,
     });
-    expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+    expect(tx.procedure.updateMany).not.toHaveBeenCalled();
     expect(tx.servicio.updateMany).not.toHaveBeenCalled();
     expect(audit.record).not.toHaveBeenCalled();
   });
@@ -128,7 +132,20 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
     expect(tx.cita.findFirst).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({ servicioId: { in: ['orphan-service'] } }),
     }));
-    expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+    expect(tx.procedure.updateMany).not.toHaveBeenCalled();
+    expect(audit.record).not.toHaveBeenCalled();
+  });
+
+  it('no duplica el cambio cuando una solicitud concurrente pierde la carrera', async () => {
+    const { service, audit, tx, existing } = build(false);
+    tx.procedure.updateMany.mockResolvedValue({ count: 0 });
+    tx.procedure.findUnique
+      .mockResolvedValueOnce(existing)
+      .mockResolvedValueOnce({ ...existing, isActive: true });
+
+    const result = await service.execute('proc-1', true, 'u-admin');
+
+    expect(result).toEqual({ message: PROCEDURE_STATUS_MESSAGES.activated, procedure: { ...existing, isActive: true } });
     expect(audit.record).not.toHaveBeenCalled();
   });
 
@@ -142,7 +159,7 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
       statusCode: 409,
       message: 'Existen citas programadas a futuro para este procedimiento. Cancélalas o reasígnalas antes de inactivarlo',
     });
-    expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+    expect(tx.procedure.updateMany).not.toHaveBeenCalled();
     expect(tx.servicio.updateMany).not.toHaveBeenCalled();
     expect(audit.record).not.toHaveBeenCalled();
   });
@@ -155,7 +172,7 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
       statusCode: 404,
       message: 'Procedimiento no encontrado',
     });
-    expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+    expect(tx.procedure.updateMany).not.toHaveBeenCalled();
     expect(audit.record).not.toHaveBeenCalled();
   });
 });

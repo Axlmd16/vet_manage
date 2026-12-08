@@ -72,7 +72,29 @@ export class ChangeProcedureStatusService {
         }
       }
 
-      const updated = await this.proceduresRepository.updateStatus(id, isActive, tx);
+      const claimed = await tx.procedure.updateMany({
+        where: { id, isActive: existing.isActive },
+        data: { isActive },
+      });
+      if (claimed.count === 0) {
+        const current = await tx.procedure.findUnique({
+          where: { id },
+          include: {
+            procedureType: { select: { id: true, name: true, isActive: true } },
+            supplies: { include: { product: { select: { id: true, code: true, name: true } } } },
+          },
+        });
+        if (!current) throw ApiException.notFound(PROCEDURE_STATUS_MESSAGES.notFound);
+        return current;
+      }
+
+      const updated = await tx.procedure.findUniqueOrThrow({
+        where: { id },
+        include: {
+          procedureType: { select: { id: true, name: true } },
+          supplies: { include: { product: { select: { id: true, code: true, name: true } } } },
+        },
+      });
       const orphanIds = linkedServices
         .filter((service) => service.procedureId !== id)
         .map((service) => service.id);
