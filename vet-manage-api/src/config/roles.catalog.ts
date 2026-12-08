@@ -94,7 +94,7 @@ export const ROLES: readonly RoleDefinition[] = [
     description: 'Atiende pacientes y gestiona su historia clínica.',
     category: 'STAFF',
     permissions: [
-      ...clientsAndPetsFull.filter((key) => key !== 'pets:inactivate' && key !== 'pets:activate'),
+      ...clientsAndPetsFull.filter((key) => key !== 'pets:deactivate' && key !== 'pets:activate'),
       ...catalogManagement('species'),
       ...catalogManagement('breeds'),
       'inventory:read',
@@ -108,7 +108,8 @@ export const ROLES: readonly RoleDefinition[] = [
       ...clinicalFiles,
       // Agenda: consulta su jornada y registra su disponibilidad diaria.
       'branches:read', 'work-schedules:read', 'saturday-shifts:read',
-      'daily-availability:read', 'daily-availability:manage-own', 'schedule-blocks:read',
+      'daily-availabilities:read', 'daily-availabilities:create', 'daily-availabilities:update', 'daily-availabilities:delete',
+      'resources:read', 'appointments:read',
     ],
   },
   {
