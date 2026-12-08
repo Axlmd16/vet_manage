@@ -168,12 +168,13 @@ export function PatientsPage() {
     setDeactivationError(null);
     try {
       const deactivated = await patientApi.deactivatePatient(deactivatingPatient.id, reason);
+      const updated = { ...deactivatingPatient, ...deactivated };
+      replaceItem(updated);
+      setSelectedPatient((current) => (current?.id === deactivated.id ? { ...current, ...deactivated } : current));
+      setClinicalPatient((current) => (current?.id === deactivated.id ? { ...current, ...deactivated } : current));
       showToast('Paciente dado de baja exitosamente', 'success');
-      setSelectedPatient((current) => current?.id === deactivated.id ? { ...current, ...deactivated } : current);
-      setClinicalPatient((current) => current?.id === deactivated.id ? { ...current, ...deactivated } : current);
       setDeactivatingPatient(null);
       setDeactivationReason('');
-      runSearch();
     } catch (cause) {
       setDeactivationError(cause instanceof Error ? cause.message : 'No se pudo dar de baja el paciente');
     } finally {
@@ -278,9 +279,12 @@ export function PatientsPage() {
     setInactivating(true);
     try {
       await patientApi.inactivatePatient(inactivatingPatient.id);
+      const inactivated = { ...inactivatingPatient, status: 'INACTIVE' as const };
+      replaceItem(inactivated);
+      setSelectedPatient((current) => (current?.id === inactivated.id ? inactivated : current));
+      setClinicalPatient((current) => (current?.id === inactivated.id ? inactivated : current));
       showToast('Paciente inactivado exitosamente', 'success');
       setInactivatingPatient(null);
-      runSearch();
     } catch (cause) {
       showToast(cause instanceof Error ? cause.message : 'No se pudo inactivar el paciente', 'error');
     } finally {
