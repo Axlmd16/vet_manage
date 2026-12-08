@@ -52,7 +52,7 @@ export class UpdateVaccinationService {
     const current = await this.vaccinations.findByIdAndPatient(vaccinationId, patientId);
     if (!current) throw fail(VACCINATION_MESSAGES.vaccinationNotFound, 404, [], 'VACCINATION_NOT_FOUND');
 
-    const data = await validateVaccinationFields(dto, patient, this.catalog);
+    const data = await validateVaccinationFields(dto, patient, this.catalog, { context: 'edit' });
     const changes = this.diff(current, data);
     if (changes.length === 0) {
       return { message: VACCINATION_MESSAGES.noChanges, vaccination: toVaccinationItem(current) };

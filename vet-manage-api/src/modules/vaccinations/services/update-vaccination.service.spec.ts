@@ -182,18 +182,22 @@ describe('UpdateVaccinationService (HU-22)', () => {
     expect(ctx.prisma.$transaction).not.toHaveBeenCalled();
   });
 
-  it.each([['03-12-2026'], ['31-02-2026']])('rechaza la fecha de aplicación %s (Esc. 4)', async (applicationDate) => {
+  it.each([['03-12-2026'], ['31-02-2026']])('rechaza la fecha de aplicación %s (Esc. 8)', async (applicationDate) => {
     const error = await rejection(build().service.update(PATIENT_ID, VACCINATION_ID, { ...valid, applicationDate }, 'u-vet'));
 
-    expect(error.statusCode).toBe(400);
-    expect(error.errors).toEqual(['applicationDate']);
+    expect(error).toMatchObject({
+      statusCode: 400,
+      message: 'Las fechas ingresadas no son válidas',
+      errors: ['applicationDate'],
+    });
   });
 
-  it('rechaza una próxima vacuna no posterior (Esc. 5)', async () => {
-    const error = await rejection(build().service.update(PATIENT_ID, VACCINATION_ID, { ...valid, nextDoseDate: '15-05-2026' }, 'u-vet'));
+  it.each([['15-05-2026'], ['14-05-2026']])('rechaza una próxima vacuna no posterior %s (Esc. 8)', async (nextDoseDate) => {
+    const error = await rejection(build().service.update(PATIENT_ID, VACCINATION_ID, { ...valid, nextDoseDate }, 'u-vet'));
 
     expect(error).toMatchObject({
-      message: 'La fecha de la próxima vacuna debe ser posterior a la fecha de aplicación',
+      statusCode: 400,
+      message: 'Las fechas ingresadas no son válidas',
       errors: ['nextDoseDate'],
     });
   });

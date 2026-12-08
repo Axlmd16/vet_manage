@@ -11,6 +11,7 @@ export const VACCINATION_MESSAGES = {
   beforeBirth: 'La fecha de aplicación no puede ser anterior a la fecha de nacimiento del paciente',
   invalidNextDoseDate: 'Fecha de la próxima vacuna inválida',
   nextDoseNotAfter: 'La fecha de la próxima vacuna debe ser posterior a la fecha de aplicación',
+  invalidDates: 'Las fechas ingresadas no son válidas',
   invalidDose: 'La dosis debe ser una cantidad mayor a cero con su unidad (ml, mg, tableta o dosis)',
   invalidLot: 'El lote solo admite letras, números y guiones, hasta 20 caracteres',
   observationsTooLong: 'Las observaciones no pueden superar 500 caracteres',
@@ -93,22 +94,28 @@ export function maskDate(value: string): string {
 const fail = (field: VaccinationField, message: string): Validation =>
   ({ valid: false, value: null, errors: { [field]: message }, message });
 
-export function validateVaccination(input: VaccinationFormInput, birthDate: string, today: Date = new Date()): Validation {
+export function validateVaccination(
+  input: VaccinationFormInput,
+  birthDate: string,
+  today: Date = new Date(),
+  options: { context?: 'create' | 'edit' } = {},
+): Validation {
+  const isEdit = options.context === 'edit';
   const required: VaccinationField[] = ['applicationDate', 'vaccineId', 'lot', 'dose'];
   const errors: VaccinationFieldErrors = {};
   for (const field of required) if (!input[field].trim()) errors[field] = 'Campo obligatorio';
   if (Object.keys(errors).length > 0) return { valid: false, value: null, errors, message: VACCINATION_MESSAGES.missing };
 
   const application = dayNumber(input.applicationDate);
-  if (application === null) return fail('applicationDate', VACCINATION_MESSAGES.invalidApplicationDate);
-  if (application > todayNumber(today)) return fail('applicationDate', VACCINATION_MESSAGES.futureApplicationDate);
+  if (application === null) return fail('applicationDate', isEdit ? VACCINATION_MESSAGES.invalidDates : VACCINATION_MESSAGES.invalidApplicationDate);
+  if (application > todayNumber(today)) return fail('applicationDate', isEdit ? VACCINATION_MESSAGES.invalidDates : VACCINATION_MESSAGES.futureApplicationDate);
   const birth = dayNumber(birthDate);
   if (birth !== null && application < birth) return fail('applicationDate', VACCINATION_MESSAGES.beforeBirth);
 
   if (input.nextDoseDate.trim()) {
     const next = dayNumber(input.nextDoseDate);
-    if (next === null) return fail('nextDoseDate', VACCINATION_MESSAGES.invalidNextDoseDate);
-    if (next <= application) return fail('nextDoseDate', VACCINATION_MESSAGES.nextDoseNotAfter);
+    if (next === null) return fail('nextDoseDate', isEdit ? VACCINATION_MESSAGES.invalidDates : VACCINATION_MESSAGES.invalidNextDoseDate);
+    if (next <= application) return fail('nextDoseDate', isEdit ? VACCINATION_MESSAGES.invalidDates : VACCINATION_MESSAGES.nextDoseNotAfter);
   }
 
   if (!isValidDose(input.dose)) return fail('dose', VACCINATION_MESSAGES.invalidDose);
