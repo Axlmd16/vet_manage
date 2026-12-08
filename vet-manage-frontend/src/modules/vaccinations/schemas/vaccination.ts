@@ -157,3 +157,14 @@ export function sortVaccinations(vaccinations: Vaccination[]): Vaccination[] {
 }
 
 export const formatWeight = (weightKg: number) => `${String(weightKg).replace('.', ',')} kg`;
+
+// DEF-S3-49: mientras se escribe, «Dosis» solo admite lo que puede llegar a ser una dosis válida:
+// una cantidad (hasta 4 enteros y 2 decimales) y, después, el inicio de una unidad (ml, mg, tableta o dosis).
+const DOSE_UNITS = ['ml', 'mg', 'tableta', 'tabletas', 'dosis'];
+export function isDoseDraft(value: string): boolean {
+  const match = /^(\d{0,4})([.,]\d{0,2})?( ?)([a-zA-Z]*)$/.exec(value);
+  if (!match) return false;
+  const [, amount, decimals, space, letters] = match;
+  if (!amount && (decimals || space || letters)) return false;
+  return !letters || DOSE_UNITS.some((unit) => unit.startsWith(letters.toLowerCase()));
+}

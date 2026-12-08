@@ -11,7 +11,20 @@ export function clinicToday(now: Date = new Date(), timeZone: string = CLINIC_TI
   return Date.UTC(part('year'), part('month') - 1, part('day'));
 }
 
-// Convierte una fecha DD-MM-YYYY en Date (UTC). Devuelve null si no existe o es posterior a hoy en la clínica.
+// DEF-S3-24: edad máxima aceptada para un paciente.
+export const MAX_PATIENT_AGE_YEARS = 50;
+
+// Mismo día y mes de hace `years` años en la zona de la clínica (el 29-02 pasa al 28-02 si ese año no es bisiesto).
+export function clinicYearsAgo(years: number, now: Date = new Date()): number {
+  const today = new Date(clinicToday(now));
+  const year = today.getUTCFullYear() - years;
+  const month = today.getUTCMonth();
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return Date.UTC(year, month, Math.min(today.getUTCDate(), lastDay));
+}
+
+// Convierte una fecha DD-MM-YYYY en Date (UTC). Devuelve null si no existe, es posterior a hoy
+// o anterior a hace MAX_PATIENT_AGE_YEARS años (en la zona de la clínica).
 export function parseBirthDate(value: unknown, now: Date = new Date()): Date | null {
   if (typeof value !== 'string') return null;
   const match = BIRTH_DATE_PATTERN.exec(value.trim());
@@ -27,6 +40,7 @@ export function parseBirthDate(value: unknown, now: Date = new Date()): Date | n
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
 
   if (date.getTime() > clinicToday(now)) return null;
+  if (date.getTime() < clinicYearsAgo(MAX_PATIENT_AGE_YEARS, now)) return null;
 
   return date;
 }

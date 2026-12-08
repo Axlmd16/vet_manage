@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyVaccinationForm, formatRegisteredAt, formatWeight, maskDate, sortVaccinations, vaccinationToForm, validateVaccination } from './vaccination';
+import { emptyVaccinationForm, isDoseDraft, formatRegisteredAt, formatWeight, maskDate, sortVaccinations, vaccinationToForm, validateVaccination } from './vaccination';
 
 const TODAY = new Date(2026, 11, 2, 10, 0); // 02-12-2026 local
 const BIRTH = '10-05-2024';
@@ -138,5 +138,15 @@ describe('sortVaccinations (HU-23)', () => {
     ]);
 
     expect(ordered.map(({ id }) => id)).toEqual(['newest', 'same-early', 'older']);
+  });
+});
+
+describe('isDoseDraft (DEF-S3-49)', () => {
+  it.each(['', '1', '1,', '1,5', '1 ', '1 m', '1 ml', '0.5mg', '2 tab', '2 tabletas', '1 DOSIS'])('admite «%s» mientras se escribe', (value) => {
+    expect(isDoseDraft(value)).toBe(true);
+  });
+
+  it.each(['@@', 'abc', 'ml', '1 litro', '1@', '12345', '1,555', '1 ml!'])('rechaza «%s»', (value) => {
+    expect(isDoseDraft(value)).toBe(false);
   });
 });

@@ -4,7 +4,7 @@ import {
   CalendarIcon, GenderIcon, HeartIcon, PaletteIcon, PawIcon, RulerIcon, ScaleIcon, TagIcon, UserIcon,
 } from '../../../common/components/icons';
 import { ApiError } from '../../../infrastructure/api/http-client';
-import { emptyPatientForm, maskBirthDate, validatePatientDraft } from '../schemas/patient';
+import { emptyPatientForm, maskBirthDate, sanitizeMeasureInput, validatePatientDraft } from '../schemas/patient';
 import type { PatientField, PatientFieldErrors, PatientFormInput } from '../schemas/patient';
 import { GENDER_LABELS, REPRODUCTIVE_STATUS_LABELS } from '../types';
 import type { ClientOption, RegisterPatientDraft, SpeciesOption } from '../types';
@@ -147,12 +147,12 @@ export function PatientForm({
 
           <Field id="patient-weight" label="Peso (kg)" required error={errors.weightKg} icon={<ScaleIcon size={16} />}>
             <input id="patient-weight" value={form.weightKg} inputMode="decimal" placeholder="Ej. 12.5" disabled={busy}
-              aria-invalid={Boolean(errors.weightKg)} onChange={(event) => update('weightKg', event.target.value)} />
+              aria-invalid={Boolean(errors.weightKg)} onChange={(event) => update('weightKg', sanitizeMeasureInput(event.target.value))} />
           </Field>
 
           <Field id="patient-height" label="Talla (cm)" required error={errors.heightCm} icon={<RulerIcon size={16} />}>
             <input id="patient-height" value={form.heightCm} inputMode="decimal" placeholder="Ej. 45" disabled={busy}
-              aria-invalid={Boolean(errors.heightCm)} onChange={(event) => update('heightCm', event.target.value)} />
+              aria-invalid={Boolean(errors.heightCm)} onChange={(event) => update('heightCm', sanitizeMeasureInput(event.target.value))} />
           </Field>
 
           <Field id="patient-color" label="Color" optional error={errors.color} icon={<PaletteIcon size={16} />}>
