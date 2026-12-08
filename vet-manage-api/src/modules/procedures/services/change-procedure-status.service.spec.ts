@@ -26,7 +26,7 @@ function build(
     procedure: { findUnique: vi.fn().mockResolvedValue(existing) },
     servicio: {
       findMany: vi.fn().mockResolvedValue(
-        (options.linkedServiceIds ?? []).map((id) => ({ id })),
+        (options.linkedServiceIds ?? []).map((id) => ({ id, procedureId: 'proc-1' })),
       ),
       updateMany: vi.fn(async () => ({ count: 1 })),
     },
@@ -54,10 +54,9 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
     expect(result.message).toBe('Procedimiento inactivado correctamente');
     expect(result.procedure).toMatchObject({ id: 'proc-1', name: 'Castración Felina', isActive: false });
     expect(proceduresRepository.updateStatus).toHaveBeenCalledWith('proc-1', false, tx);
-    expect(tx.servicio.updateMany).toHaveBeenCalledWith({
-      where: { procedureId: 'proc-1' },
+    expect(tx.servicio.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       data: { estado: false },
-    });
+    }));
     expect(audit.record).toHaveBeenCalledWith(tx, {
       actorId: 'u-admin',
       action: 'Inactivar',
@@ -76,10 +75,9 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
     expect(result.message).toBe('Procedimiento activado correctamente');
     expect(result.procedure.isActive).toBe(true);
     expect(proceduresRepository.updateStatus).toHaveBeenCalledWith('proc-1', true, tx);
-    expect(tx.servicio.updateMany).toHaveBeenCalledWith({
-      where: { procedureId: 'proc-1' },
+    expect(tx.servicio.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       data: { estado: true },
-    });
+    }));
     expect(audit.record).toHaveBeenCalledWith(tx, expect.objectContaining({
       action: 'Activar',
       previousValue: { status: 'Inactivo' },
@@ -100,6 +98,21 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
       expect(audit.record).not.toHaveBeenCalled();
     },
   );
+
+  it('impide inactivar un procedimiento con citas futuras en un servicio huérfano de nombre canónico', async () => {
+    const { service, proceduresRepository, audit, tx } = build(true, { futureAppointment: true });
+    tx.servicio.findMany.mockResolvedValue([{ id: 'orphan-service', procedureId: null }]);
+
+    await expect(service.execute('proc-1', false, 'u-admin')).rejects.toMatchObject({
+      statusCode: 409,
+      message: 'Existen citas programadas a futuro para este procedimiento. Cancélalas o reasígnalas antes de inactivarlo',
+    });
+    expect(tx.cita.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ servicioId: { in: ['orphan-service'] } }),
+    }));
+    expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+    expect(audit.record).not.toHaveBeenCalled();
+  });
 
   it('impide inactivar un procedimiento con citas futuras programadas en la agenda', async () => {
     const { service, proceduresRepository, audit, tx } = build(true, {

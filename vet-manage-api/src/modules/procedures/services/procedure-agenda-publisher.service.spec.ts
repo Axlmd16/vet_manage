@@ -17,6 +17,7 @@ function makeTx() {
   return {
     sucursal: { findMany: vi.fn(async () => [{ id: 'branch-1' }, { id: 'branch-2' }]) },
     servicio: {
+      findFirst: vi.fn(async () => null),
       findUnique: vi.fn(async () => null),
       upsert: vi.fn(async () => ({ id: 'service-1', estado: true, tarifas: [] })),
       update: vi.fn(async () => ({ id: 'service-1', estado: true, tarifas: [] })),
@@ -65,6 +66,41 @@ describe('ProcedureAgendaPublisher', () => {
         { servicioId: 'service-1', sucursalId: 'branch-1', importe: basePrice, estado: true },
         { servicioId: 'service-1', sucursalId: 'branch-2', importe: basePrice, estado: true },
       ],
+    });
+  });
+
+  it('adopta un servicio huérfano con el nombre canónico en lugar de duplicarlo', async () => {
+    const tx = makeTx();
+    const orphan = {
+      id: 'orphan-service',
+      estado: true,
+      tarifas: [{ sucursalId: 'branch-1' }],
+    };
+    tx.servicio.findFirst.mockResolvedValue(orphan);
+    tx.servicio.update.mockResolvedValue(orphan);
+
+    await publisher.publish(tx as never, procedure());
+
+    expect(tx.servicio.findFirst).toHaveBeenCalledWith({
+      where: { nombre: 'Castración Felina (Cirugía)', procedureId: null },
+      select: {
+        id: true,
+        estado: true,
+        tarifas: { where: { estado: true }, select: { sucursalId: true } },
+      },
+    });
+    expect(tx.servicio.update).toHaveBeenCalledWith({
+      where: { id: 'orphan-service' },
+      data: { procedureId: 'procedure-1', duracionMaximaMin: 60 },
+      select: {
+        id: true,
+        estado: true,
+        tarifas: { where: { estado: true }, select: { sucursalId: true } },
+      },
+    });
+    expect(tx.servicio.upsert).not.toHaveBeenCalled();
+    expect(tx.tarifa.createMany).toHaveBeenCalledWith({
+      data: [{ servicioId: 'orphan-service', sucursalId: 'branch-2', importe: basePrice, estado: true }],
     });
   });
 

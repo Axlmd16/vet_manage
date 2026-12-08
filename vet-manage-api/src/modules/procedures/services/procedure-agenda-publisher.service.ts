@@ -123,6 +123,30 @@ export class ProcedureAgendaPublisher {
   }
 
   private async findOrCreateService(tx: Prisma.TransactionClient, procedure: PublishableProcedure) {
+    const canonical = this.serviceName(procedure.name, procedure.procedureType.name, 1);
+    const orphan = await tx.servicio.findFirst({
+      where: { nombre: canonical, procedureId: null },
+      select: {
+        id: true,
+        estado: true,
+        tarifas: { where: { estado: true }, select: { sucursalId: true } },
+      },
+    });
+    if (orphan) {
+      return tx.servicio.update({
+        where: { id: orphan.id },
+        data: {
+          procedureId: procedure.id,
+          duracionMaximaMin: procedure.requiresHospitalization ? 120 : 60,
+        },
+        select: {
+          id: true,
+          estado: true,
+          tarifas: { where: { estado: true }, select: { sucursalId: true } },
+        },
+      });
+    }
+
     const nombre = await this.uniqueServiceName(tx, procedure.name, procedure.procedureType.name);
     return tx.servicio.upsert({
       where: { procedureId: procedure.id },
@@ -136,10 +160,7 @@ export class ProcedureAgendaPublisher {
       select: {
         id: true,
         estado: true,
-        tarifas: {
-          where: { estado: true },
-          select: { sucursalId: true },
-        },
+        tarifas: { where: { estado: true }, select: { sucursalId: true } },
       },
     });
   }

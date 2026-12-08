@@ -43,9 +43,15 @@ export class ChangeProcedureStatusService {
 
       // Un procedimiento se publica en la agenda como servicio; su estado y el
       // de las citas futuras deben validarse en la misma transacción.
+      const canonicalName = `${existing.name} (${existing.procedureType.name})`.slice(0, 150);
       const linkedServices = await tx.servicio.findMany({
-        where: { procedureId: id },
-        select: { id: true },
+        where: {
+          OR: [
+            { procedureId: id },
+            { nombre: canonicalName, procedureId: null },
+          ],
+        },
+        select: { id: true, procedureId: true },
       });
 
       if (!isActive && linkedServices.length > 0) {
@@ -63,8 +69,19 @@ export class ChangeProcedureStatusService {
       }
 
       const updated = await this.proceduresRepository.updateStatus(id, isActive, tx);
+      const orphanIds = linkedServices
+        .filter((service) => service.procedureId !== id)
+        .map((service) => service.id);
+      if (orphanIds.length > 0 && !linkedServices.some((service) => service.procedureId === id)) {
+        await tx.servicio.updateMany({
+          where: { id: { in: orphanIds } },
+          data: { procedureId: id, estado: isActive },
+        });
+      }
       await tx.servicio.updateMany({
-        where: { procedureId: id },
+        where: orphanIds.length > 0
+          ? { OR: [{ procedureId: id }, { id: { in: orphanIds } }] }
+          : { procedureId: id },
         data: { estado: isActive },
       });
       await this.audit.record(tx, {
