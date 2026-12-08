@@ -108,13 +108,14 @@ describe('Catálogos de permisos y roles', () => {
     expect(receptionist.has('pets:deactivate')).toBe(false);
   });
 
-  it('el Veterinario registra, actualiza y da de baja pacientes', () => {
+  it('el Veterinario registra, actualiza e inactiva pacientes, pero no da de baja', () => {
     const veterinarian = keysOf('veterinarian');
 
     expect(veterinarian.has('pets:create')).toBe(true);
     expect(veterinarian.has('pets:update')).toBe(true);
-    expect(veterinarian.has('pets:deactivate')).toBe(true);
-    expect(veterinarian.has('pets:inactivate')).toBe(false);
+    expect(veterinarian.has('pets:deactivate')).toBe(false);
+    expect(veterinarian.has('pets:inactivate')).toBe(true);
+    expect(veterinarian.has('pets:activate')).toBe(false);
   });
 
   it('el Técnico Veterinario registra informes pero no los corrige', () => {

@@ -180,8 +180,7 @@ describe('PatientsPage', () => {
 
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Firulais' }));
-    const inactivate = await screen.findByRole('button', { name: 'Inactivar' });
+    const inactivate = await screen.findByRole('button', { name: /Inactivar a Firulais/i });
     await userEvent.click(inactivate);
     expect(screen.getByRole('dialog', { name: /inactivar paciente/i })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
@@ -197,7 +196,7 @@ describe('PatientsPage', () => {
     renderPage();
 
     await screen.findByText('Firulais');
-    expect(screen.queryByRole('button', { name: 'Inactivar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Inactivar/i })).not.toBeInTheDocument();
   });
 
   it('navega a la página siguiente conservando el término', async () => {
