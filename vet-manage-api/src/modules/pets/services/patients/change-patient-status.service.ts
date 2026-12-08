@@ -31,6 +31,7 @@ export class ChangePatientStatusService {
 
   async inactivate(patientId: string, actorId: string): Promise<InactivatedPatientResult> {
     await this.prisma.$transaction(async (tx) => {
+      await this.patientRepository.lockForUpdate(patientId, tx);
       const patient = await this.patientRepository.findForStatusChange(patientId, tx);
       if (!patient) throw ApiException.notFound(PATIENT_STATUS_MESSAGES.notFound);
 

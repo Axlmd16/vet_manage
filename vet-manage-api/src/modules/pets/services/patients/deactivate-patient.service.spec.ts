@@ -6,6 +6,7 @@ const ACTOR_ID = '22222222-2222-4222-8222-222222222222';
 
 describe('DeactivatePatientService', () => {
   const tx = {
+    $queryRaw: vi.fn(),
     patient: { findUnique: vi.fn(), update: vi.fn() },
     cita: { count: vi.fn() },
     user: { findUnique: vi.fn() },

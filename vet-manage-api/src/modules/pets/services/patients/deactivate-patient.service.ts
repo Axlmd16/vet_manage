@@ -50,6 +50,7 @@ export class DeactivatePatientService {
     const now = localNow();
 
     const result = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM patients WHERE id = ${patientId}::uuid FOR UPDATE`;
       const patient = await tx.patient.findUnique({
         where: { id: patientId },
         select: { id: true, name: true, code: true, status: true },
