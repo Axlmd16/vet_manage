@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   emptyPatientForm,
+  birthDateError,
   isValidBirthDate,
   maskBirthDate,
   parseMeasure,
@@ -71,14 +72,38 @@ describe('validatePatientDraft', () => {
   });
 
   it.each([
-    [{ weightKg: '0' }, ['weightKg']],
-    [{ heightCm: '-2' }, ['heightCm']],
-    [{ weightKg: 'abc', heightCm: '1.2.3' }, ['weightKg', 'heightCm']],
-  ])('rechaza medidas inválidas %j', (override, fields) => {
+    [{ weightKg: '0' }, { weightKg: PATIENT_FORM_MESSAGES.invalidWeight }],
+    [{ heightCm: '-2' }, { heightCm: PATIENT_FORM_MESSAGES.invalidHeight }],
+    [{ weightKg: 'abc', heightCm: '1.2.3' },
+      { weightKg: PATIENT_FORM_MESSAGES.invalidWeight, heightCm: PATIENT_FORM_MESSAGES.invalidHeight }],
+  ])('rechaza medidas inválidas %j con un mensaje propio por campo', (override, errors) => {
     const result = validatePatientDraft(validForm(override), today);
 
-    expect(result.message).toBe(PATIENT_FORM_MESSAGES.invalidMeasures);
-    expect(Object.keys(result.errors ?? {})).toEqual(fields);
+    expect(result.errors).toEqual(errors);
+    expect(result.message).toBe(Object.values(errors)[0]);
+  });
+
+  it('marca a la vez todos los campos con reglas incumplidas, cada uno con su mensaje', () => {
+    const result = validatePatientDraft(validForm({ birthDate: '01-01-1900', weightKg: '1501', name: 'Luna@@' }), today);
+
+    expect(result.errors).toEqual({
+      birthDate: 'La fecha de nacimiento supera la edad máxima permitida de 50 años (el paciente tendría 126 años)',
+      weightKg: PATIENT_FORM_MESSAGES.weightTooLarge,
+      name: PATIENT_FORM_MESSAGES.invalidNameCharacters,
+    });
+  });
+});
+
+describe('birthDateError', () => {
+  it.each([
+    ['formato incorrecto', '2024-05-10', PATIENT_FORM_MESSAGES.invalidBirthDate],
+    ['fecha inexistente', '31-02-2024', PATIENT_FORM_MESSAGES.invalidBirthDate],
+    ['fecha futura', '20-11-2026', PATIENT_FORM_MESSAGES.futureBirthDate],
+    ['50 años y un día', '18-11-1976', 'La fecha de nacimiento supera la edad máxima permitida de 50 años'],
+    ['01-01-1900', '01-01-1900', 'La fecha de nacimiento supera la edad máxima permitida de 50 años (el paciente tendría 126 años)'],
+    ['fecha válida', '10-05-2024', null],
+  ])('mensaje según el error: %s', (_, value, message) => {
+    expect(birthDateError(value, today)).toBe(message);
   });
 });
 
@@ -152,7 +177,8 @@ describe('defectos Sprint 3 (HU-08)', () => {
 
     expect(validatePatientChanges(initial, { ...initial, name: 'Luna@@' }, today).message).toBe(PATIENT_FORM_MESSAGES.invalidNameCharacters);
     expect(validatePatientChanges(initial, { ...initial, heightCm: '9999.99' }, today).message).toBe(PATIENT_FORM_MESSAGES.heightTooLarge);
-    expect(validatePatientChanges(initial, { ...initial, birthDate: '01-01-1900' }, today).message).toBe(PATIENT_FORM_MESSAGES.invalidBirthDate);
+    expect(validatePatientChanges(initial, { ...initial, birthDate: '01-01-1900' }, today).message)
+      .toBe('La fecha de nacimiento supera la edad máxima permitida de 50 años (el paciente tendría 126 años)');
   });
 
   // DEF-S3-26

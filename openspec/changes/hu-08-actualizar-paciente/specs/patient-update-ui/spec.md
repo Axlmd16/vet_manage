@@ -49,6 +49,12 @@ The patient record and the edit form SHALL NOT close when the user clicks outsid
 - **WHEN** the user types "abc" in «Peso (kg)» or "xyz" in «Talla (cm)»
 - **THEN** the fields stay empty
 
+#### Scenario: Each error shown once (QA retest, Sprint 3)
+- **WHEN** a value breaks the rule of a single field (e.g. birth date "01-01-1900" or weight "1500,01")
+- **THEN** the message that names the error is shown only under that field, and it is not repeated as a general message
+- **AND WHEN** an error is not tied to a single field (e.g. missing required fields)
+- **THEN** each field shows «Campo obligatorio» and the general message «Por favor, complete todos los campos obligatorios» is shown once
+
 #### Scenario: Client deactivated (DEF-S3-23)
 - **WHEN** the user opens the record of a patient whose client is «De baja»
 - **THEN** «Editar» is not shown and the record shows the client status

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { apiFieldErrors, generalMessage } from '../../../common/validation/form-errors';
 import { ApiError } from '../../../infrastructure/api/http-client';
 import {
   emptyVaccinationForm,
@@ -78,7 +79,8 @@ export function VaccinationEditForm({ patientId, patientName, birthDate, weightK
     const validation = validateVaccination(form, birthDate);
     if (!validation.valid) {
       setErrors(validation.errors);
-      setFormError(validation.message);
+      // Un error de un solo campo se muestra bajo ese campo, sin repetirlo como mensaje general.
+      setFormError(generalMessage(validation.errors, validation.message));
       return;
     }
     setErrors({});
@@ -90,11 +92,13 @@ export function VaccinationEditForm({ patientId, patientName, birthDate, weightK
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : 'No se pudo actualizar la vacunación';
       if (cause instanceof ApiError) {
-        const fieldErrors: VaccinationFieldErrors = {};
-        for (const field of cause.errors) if (FIELDS.has(field)) fieldErrors[field as VaccinationField] = message;
+        // Bajo el campo si el API señala uno solo; si señala varios (p. ej., un duplicado), solo como mensaje general.
+        const fieldErrors = apiFieldErrors<VaccinationField>(cause.errors, FIELDS, message);
         setErrors(fieldErrors);
+        setFormError(generalMessage(fieldErrors, message));
+      } else {
+        setFormError(message);
       }
-      setFormError(message);
     } finally {
       setSaving(false);
     }
