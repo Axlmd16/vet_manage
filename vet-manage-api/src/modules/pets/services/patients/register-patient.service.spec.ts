@@ -174,13 +174,12 @@ describe('RegisterPatientService', () => {
   });
 
   describe('Escenario 6: fecha de nacimiento', () => {
-    it.each(['2024-05-10', '31-02-2024', '20-11-2026'])('rechaza %s', async (birthDate) => {
-      await expectError(
-        ctx.service.execute({ ...validInput(), birthDate }, ACTOR_ID),
-        PATIENT_MESSAGES.invalidBirthDate,
-        400,
-        ['birthDate'],
-      );
+    it.each([
+      ['2024-05-10', PATIENT_MESSAGES.invalidBirthDate],
+      ['31-02-2024', PATIENT_MESSAGES.invalidBirthDate],
+      ['20-11-2026', PATIENT_MESSAGES.futureBirthDate],
+    ])('rechaza %s con un mensaje según el error', async (birthDate, message) => {
+      await expectError(ctx.service.execute({ ...validInput(), birthDate }, ACTOR_ID), message, 400, ['birthDate']);
     });
 
     it('acepta la fecha de hoy', async () => {
