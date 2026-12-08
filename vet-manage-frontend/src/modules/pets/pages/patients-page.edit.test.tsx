@@ -160,7 +160,11 @@ describe('PatientsPage – editar paciente (HU-08)', () => {
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Por favor, complete todos los campos obligatorios');
   });
 
-  it.each([['31-02-2024'], ['01-01-2999']])('no envía la fecha de nacimiento inválida %s (Esc. 5)', async (date) => {
+  it.each([
+    ['31-02-2024', 'Fecha de nacimiento inválida'],
+    ['01-01-2999', 'La fecha de nacimiento no puede ser posterior a la fecha actual'],
+    ['01-01-1900', 'La fecha de nacimiento supera la edad máxima permitida de 50 años (el paciente tendría'],
+  ])('no envía la fecha de nacimiento inválida %s y explica el error una sola vez (Esc. 5)', async (date, message) => {
     const dialog = await openEdit();
 
     await userEvent.clear(within(dialog).getByLabelText(/Fecha de nacimiento/));
@@ -168,7 +172,9 @@ describe('PatientsPage – editar paciente (HU-08)', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
     expect(patientApi.updatePatient).not.toHaveBeenCalled();
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Fecha de nacimiento inválida');
+    expect(within(dialog).getAllByText(message, { exact: false })).toHaveLength(1);
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
+    expect(within(dialog).getByLabelText(/Fecha de nacimiento/)).toHaveAttribute('aria-invalid', 'true');
   });
 
   it.each([['0'], ['0,00'], ['abc']])('no envía el peso %s e indica el campo (Esc. 6)', async (weight) => {
@@ -192,7 +198,8 @@ describe('PatientsPage – editar paciente (HU-08)', () => {
     await userEvent.selectOptions(within(dialog).getByLabelText(/Raza/), 'br-2');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
 
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('La raza seleccionada no está disponible');
+    expect(await within(dialog).findByText('La raza seleccionada no está disponible')).toBeInTheDocument();
+    expect(within(dialog).getAllByText('La raza seleccionada no está disponible')).toHaveLength(1);
     expect(screen.getByRole('dialog', { name: 'Editar paciente' })).toBeInTheDocument();
     expect(within(dialog).getByLabelText(/Raza/)).toHaveAttribute('aria-invalid', 'true');
   });
@@ -217,7 +224,8 @@ describe('PatientsPage – editar paciente (HU-08)', () => {
     await userEvent.clear(weight);
     await userEvent.type(weight, '1500,01');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('El peso no puede superar 1500 kg');
+    expect(within(dialog).getAllByText('El peso no puede superar 1500 kg')).toHaveLength(1);
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
 
     await userEvent.clear(weight);
     await userEvent.type(weight, '0,01');

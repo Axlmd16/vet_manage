@@ -33,14 +33,6 @@ function EditPatientIcon() {
   );
 }
 
-function InactivatePatientIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
-      <line x1="17" y1="8" x2="22" y2="13" /><line x1="22" y1="8" x2="17" y2="13" />
-    </svg>
-  );
-}
 
 function DeactivatePatientIcon() {
   return (
@@ -168,12 +160,13 @@ export function PatientsPage() {
     setDeactivationError(null);
     try {
       const deactivated = await patientApi.deactivatePatient(deactivatingPatient.id, reason);
+      const updated = { ...deactivatingPatient, ...deactivated };
+      replaceItem(updated);
+      setSelectedPatient((current) => (current?.id === deactivated.id ? { ...current, ...deactivated } : current));
+      setClinicalPatient((current) => (current?.id === deactivated.id ? { ...current, ...deactivated } : current));
       showToast('Paciente dado de baja exitosamente', 'success');
-      setSelectedPatient((current) => current?.id === deactivated.id ? { ...current, ...deactivated } : current);
-      setClinicalPatient((current) => current?.id === deactivated.id ? { ...current, ...deactivated } : current);
       setDeactivatingPatient(null);
       setDeactivationReason('');
-      runSearch();
     } catch (cause) {
       setDeactivationError(cause instanceof Error ? cause.message : 'No se pudo dar de baja el paciente');
     } finally {
@@ -278,9 +271,12 @@ export function PatientsPage() {
     setInactivating(true);
     try {
       await patientApi.inactivatePatient(inactivatingPatient.id);
+      const inactivated = { ...inactivatingPatient, status: 'INACTIVE' as const };
+      replaceItem(inactivated);
+      setSelectedPatient((current) => (current?.id === inactivated.id ? inactivated : current));
+      setClinicalPatient((current) => (current?.id === inactivated.id ? inactivated : current));
       showToast('Paciente inactivado exitosamente', 'success');
       setInactivatingPatient(null);
-      runSearch();
     } catch (cause) {
       showToast(cause instanceof Error ? cause.message : 'No se pudo inactivar el paciente', 'error');
     } finally {
@@ -409,7 +405,18 @@ export function PatientsPage() {
                             Activar
                           </button>
                         )}
-                        {!canReadClinicalHistory && !canActivate(patient) && (
+                        {patient.status === 'ACTIVE' && canInactivate && (
+                          <button
+                            type="button"
+                            className="button button--ghost patients-action-button"
+                            disabled={inactivating}
+                            aria-label={`Inactivar a ${patient.name}`}
+                            onClick={(e) => { e.stopPropagation(); setInactivatingPatient(patient); }}
+                          >
+                            Inactivar
+                          </button>
+                        )}
+                        {!canReadClinicalHistory && !canActivate(patient) && !(patient.status === 'ACTIVE' && canInactivate) && (
                           <span style={{ color: '#9ca3af' }}>—</span>
                         )}
                       </div>
@@ -523,7 +530,7 @@ export function PatientsPage() {
               {activationBlockedReason(selectedPatient) && (
                 <p className="inline-notice patient-detail__notice" role="note">{activationBlockedReason(selectedPatient)}</p>
               )}
-              {(canEdit(selectedPatient) || canActivate(selectedPatient) || (canDeactivate && selectedPatient.status !== 'DEACTIVATED') || (selectedPatient.status === 'ACTIVE' && canInactivate)) && (
+              {(canEdit(selectedPatient) || canActivate(selectedPatient) || (canDeactivate && selectedPatient.status !== 'DEACTIVATED')) && (
                 <div className="patient-detail__section-actions">
                   <span className="patient-detail__section-label">Acciones del paciente</span>
                   <div className="patient-detail__action-buttons">
@@ -545,16 +552,6 @@ export function PatientsPage() {
                         disabled={activating}
                       >
                         <ActivatePatientIcon /> Activar
-                      </button>
-                    )}
-                    {selectedPatient.status === 'ACTIVE' && canInactivate && (
-                      <button
-                        type="button"
-                        className="patient-action-btn patient-action-btn--inactivate"
-                        onClick={() => setInactivatingPatient(selectedPatient)}
-                        disabled={activating}
-                      >
-                        <InactivatePatientIcon /> Inactivar
                       </button>
                     )}
                     {canDeactivate && selectedPatient.status !== 'DEACTIVATED' && (

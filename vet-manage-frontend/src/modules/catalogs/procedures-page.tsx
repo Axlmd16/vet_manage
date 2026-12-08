@@ -257,7 +257,7 @@ export function ProceduresPage() {
   const [typeError, setTypeError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const { showToast } = useToast();
+  const { showToast, confirm } = useToast();
   const { hasPermission } = useAuth();
   const canCreate = hasPermission('procedures:create');
   const canDeactivate = hasPermission('procedures:deactivate');
@@ -310,14 +310,23 @@ export function ProceduresPage() {
   };
 
   const handleToggleStatus = async (procedure: ClinicalProcedure) => {
+    const activating = !procedure.isActive;
+    const action = activating ? 'activar' : 'inactivar';
+    const accepted = await confirm(
+      `¿Confirmas que deseas ${action} el procedimiento "${procedure.name}"?`,
+      `Sí, ${action}`,
+      activating ? 'success' : 'danger',
+    );
+    if (!accepted) return;
+
     try {
-      const updated = procedure.isActive
-        ? await proceduresApi.deactivate(procedure.id)
-        : await proceduresApi.activate(procedure.id);
+      const updated = activating
+        ? await proceduresApi.activate(procedure.id)
+        : await proceduresApi.deactivate(procedure.id);
       setItems((current) => current.map((item) => (item.id === procedure.id ? updated : item)));
       showToast(
-        procedure.isActive ? 'Procedimiento inactivado correctamente' : 'Procedimiento activado correctamente',
-        'success'
+        activating ? 'Procedimiento activado correctamente' : 'Procedimiento inactivado correctamente',
+        'success',
       );
     } catch (cause) {
       showToast(cause instanceof Error ? cause.message : 'Error al actualizar el estado del procedimiento', 'error');
