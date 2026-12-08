@@ -19,7 +19,7 @@ function build(
     isActive,
     createdAt: new Date('2026-12-01T00:00:00Z'),
     updatedAt: new Date('2026-12-01T00:00:00Z'),
-    procedureType: { id: 'pt-1', name: 'Cirugía' },
+    procedureType: { id: 'pt-1', name: 'Cirugía', isActive: true },
     supplies: [],
   };
   const tx = {
@@ -98,6 +98,24 @@ describe('ChangeProcedureStatusService (HU-40)', () => {
       expect(audit.record).not.toHaveBeenCalled();
     },
   );
+
+  it('impide activar un procedimiento cuyo tipo está inactivo', async () => {
+    const { service, proceduresRepository, audit, tx } = build(false);
+    tx.procedure.findUnique.mockResolvedValue({
+      id: 'proc-1',
+      name: 'Curación QA',
+      isActive: false,
+      procedureType: { id: 'pt-1', name: 'Tipo QA Inactivo', isActive: false },
+    });
+
+    await expect(service.execute('proc-1', true, 'u-admin')).rejects.toMatchObject({
+      statusCode: 409,
+      message: PROCEDURE_STATUS_MESSAGES.inactiveType,
+    });
+    expect(proceduresRepository.updateStatus).not.toHaveBeenCalled();
+    expect(tx.servicio.updateMany).not.toHaveBeenCalled();
+    expect(audit.record).not.toHaveBeenCalled();
+  });
 
   it('impide inactivar un procedimiento con citas futuras en un servicio huérfano de nombre canónico', async () => {
     const { service, proceduresRepository, audit, tx } = build(true, { futureAppointment: true });

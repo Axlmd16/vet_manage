@@ -11,6 +11,7 @@ export const PROCEDURE_STATUS_MESSAGES = {
   notFound: 'Procedimiento no encontrado',
   inactivated: 'Procedimiento inactivado correctamente',
   activated: 'Procedimiento activado correctamente',
+  inactiveType: 'No se puede activar el procedimiento porque su tipo está inactivo',
   hasFutureAppointments:
     'Existen citas programadas a futuro para este procedimiento. Cancélalas o reasígnalas antes de inactivarlo',
 } as const;
@@ -35,11 +36,14 @@ export class ChangeProcedureStatusService {
     const procedure = await this.prisma.$transaction(async (tx) => {
       const existing = await tx.procedure.findUnique({
         where: { id },
-        include: { procedureType: { select: { id: true, name: true } } },
+        include: { procedureType: { select: { id: true, name: true, isActive: true } } },
       });
       if (!existing) throw ApiException.notFound(PROCEDURE_STATUS_MESSAGES.notFound);
 
       if (existing.isActive === isActive) return existing;
+      if (isActive && !existing.procedureType.isActive) {
+        throw ApiException.conflict(PROCEDURE_STATUS_MESSAGES.inactiveType);
+      }
 
       // Un procedimiento se publica en la agenda como servicio; su estado y el
       // de las citas futuras deben validarse en la misma transacción.
