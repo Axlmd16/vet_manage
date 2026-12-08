@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma, Procedure } from '../../../generated/prisma/client.js';
+import type { Procedure } from '../../../generated/prisma/client.js';
 import { ApiException } from '../../../common/errors/api-exception.js';
 import { PrismaService } from '../../../infrastructure/database/prisma/prisma.service.js';
 import { AUDIT_ACTIONS, AUDIT_MODULES } from '../../audit/audit.catalog.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import { RegisterProcedureDto } from '../dtos/register-procedure.dto.js';
 import { ProceduresRepository } from '../repositories/procedures.repository.js';
+import { ProcedureAgendaPublisher } from './procedure-agenda-publisher.service.js';
 
 const isUniqueViolation = (error: unknown) =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
@@ -16,6 +17,7 @@ export class RegisterProcedureService {
     private readonly proceduresRepository: ProceduresRepository,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly procedureAgenda: ProcedureAgendaPublisher,
   ) {}
 
   async execute(dto: RegisterProcedureDto, actorId: string): Promise<Procedure> {
@@ -59,7 +61,7 @@ export class RegisterProcedureService {
           },
           tx,
         );
-        await this.publishInAgenda(tx, created);
+        await this.procedureAgenda.publish(tx, created);
         await this.audit.record(tx, {
           actorId,
           action: AUDIT_ACTIONS.register,
@@ -72,57 +74,5 @@ export class RegisterProcedureService {
       if (isUniqueViolation(error)) throw ApiException.conflict(duplicateMessage);
       throw error;
     }
-  }
-
-  // Publica el procedimiento como servicio de agenda para que aparezca en las
-  // citas mientras esté activo y desaparezca cuando se inactiva.
-  private async publishInAgenda(
-    tx: Prisma.TransactionClient,
-    procedure: {
-      id: string;
-      name: string;
-      basePrice: Prisma.Decimal;
-      requiresHospitalization: boolean;
-      procedureType: { name: string };
-    },
-  ) {
-    const nombre = await this.uniqueServiceName(
-      tx,
-      `${procedure.name} (${procedure.procedureType.name})`,
-    );
-    const service = await tx.servicio.create({
-      data: {
-        nombre,
-        duracionMaximaMin: procedure.requiresHospitalization ? 120 : 60,
-        estado: true,
-        procedureId: procedure.id,
-      },
-      select: { id: true },
-    });
-
-    const branches = await tx.sucursal.findMany({
-      where: { estado: true },
-      select: { id: true },
-    });
-    if (branches.length === 0) return;
-
-    await tx.tarifa.createMany({
-      data: branches.map((branch) => ({
-        servicioId: service.id,
-        sucursalId: branch.id,
-        importe: procedure.basePrice,
-        estado: true,
-      })),
-    });
-  }
-
-  private async uniqueServiceName(tx: Prisma.TransactionClient, base: string) {
-    let nombre = base;
-    let suffix = 2;
-    while (await tx.servicio.findUnique({ where: { nombre }, select: { id: true } })) {
-      nombre = `${base} #${suffix}`;
-      suffix += 1;
-    }
-    return nombre;
   }
 }
