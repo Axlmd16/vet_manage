@@ -173,8 +173,11 @@ describe('UpdateVaccinationService (HU-22)', () => {
     expect(error).toMatchObject({ statusCode: 404, message: 'Paciente no encontrado' });
   });
 
-  it('rechaza editar una vacunación de paciente inactivo/dado de baja (CP-509)', async () => {
-    const ctx = build({ patient: { ...activePatient, status: 'DEACTIVATED' } });
+  it.each([
+    ['INACTIVE'],
+    ['DEACTIVATED'],
+  ])('rechaza editar una vacunación de paciente %s (CP-509/CP-510)', async (status) => {
+    const ctx = build({ patient: { ...activePatient, status } });
 
     const error = await rejection(ctx.service.update(PATIENT_ID, VACCINATION_ID, valid, 'u-vet'));
 
