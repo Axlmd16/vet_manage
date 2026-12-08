@@ -145,8 +145,10 @@ export class PatientRepository {
     return (tx ?? this.prisma).cita.count({
       where: {
         pacienteId: patientId,
-        estado: { in: ['PROGRAMADA', 'CONFIRMADA'] },
-        fechaHora: { gt: now },
+        OR: [
+          { estado: { in: ['PROGRAMADA', 'CONFIRMADA'] }, fechaHora: { gt: now } },
+          { estado: 'EN_CURSO' },
+        ],
       },
     });
   }

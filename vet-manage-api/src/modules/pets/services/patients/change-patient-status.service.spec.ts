@@ -76,4 +76,12 @@ describe('ChangePatientStatusService.inactivate', () => {
     expect(ctx.patientRepository.updateStatus).not.toHaveBeenCalled();
     expect(ctx.audit.record).not.toHaveBeenCalled();
   });
+
+  it('responde 409 si tiene una cita en curso y no audita', async () => {
+    ctx.patientRepository.countFuturePendingAppointments.mockResolvedValueOnce(1);
+
+    await expectError(ctx.service.inactivate(PATIENT_ID, ACTOR_ID), 409, PATIENT_STATUS_MESSAGES.futureAppointments);
+    expect(ctx.patientRepository.updateStatus).not.toHaveBeenCalled();
+    expect(ctx.audit.record).not.toHaveBeenCalled();
+  });
 });
