@@ -413,7 +413,18 @@ export function PatientsPage() {
                             Activar
                           </button>
                         )}
-                        {!canReadClinicalHistory && !canActivate(patient) && (
+                        {patient.status === 'ACTIVE' && canInactivate && (
+                          <button
+                            type="button"
+                            className="button button--ghost patients-action-button"
+                            disabled={inactivating}
+                            aria-label={`Inactivar a ${patient.name}`}
+                            onClick={(e) => { e.stopPropagation(); setInactivatingPatient(patient); }}
+                          >
+                            Inactivar
+                          </button>
+                        )}
+                        {!canReadClinicalHistory && !canActivate(patient) && !(patient.status === 'ACTIVE' && canInactivate) && (
                           <span style={{ color: '#9ca3af' }}>—</span>
                         )}
                       </div>
@@ -527,7 +538,7 @@ export function PatientsPage() {
               {activationBlockedReason(selectedPatient) && (
                 <p className="inline-notice patient-detail__notice" role="note">{activationBlockedReason(selectedPatient)}</p>
               )}
-              {(canEdit(selectedPatient) || canActivate(selectedPatient) || (canDeactivate && selectedPatient.status !== 'DEACTIVATED') || (selectedPatient.status === 'ACTIVE' && canInactivate)) && (
+              {(canEdit(selectedPatient) || canActivate(selectedPatient) || (canDeactivate && selectedPatient.status !== 'DEACTIVATED')) && (
                 <div className="patient-detail__section-actions">
                   <span className="patient-detail__section-label">Acciones del paciente</span>
                   <div className="patient-detail__action-buttons">
@@ -549,16 +560,6 @@ export function PatientsPage() {
                         disabled={activating}
                       >
                         <ActivatePatientIcon /> Activar
-                      </button>
-                    )}
-                    {selectedPatient.status === 'ACTIVE' && canInactivate && (
-                      <button
-                        type="button"
-                        className="patient-action-btn patient-action-btn--inactivate"
-                        onClick={() => setInactivatingPatient(selectedPatient)}
-                        disabled={activating}
-                      >
-                        <InactivatePatientIcon /> Inactivar
                       </button>
                     )}
                     {canDeactivate && selectedPatient.status !== 'DEACTIVATED' && (
