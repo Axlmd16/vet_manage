@@ -108,8 +108,8 @@ export const ROLES: readonly RoleDefinition[] = [
       ...clinicalFiles,
       // Agenda: consulta su jornada y registra su disponibilidad diaria.
       'branches:read', 'work-schedules:read', 'saturday-shifts:read',
-      'daily-availabilities:read', 'daily-availabilities:create', 'daily-availabilities:update', 'daily-availabilities:delete',
-      'resources:read', 'appointments:read',
+      'daily-availability:manage-own',
+      'resources:read-availability', 'appointments:read',
     ],
   },
   {
