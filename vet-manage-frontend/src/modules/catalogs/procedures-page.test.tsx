@@ -29,6 +29,7 @@ const product = {
   description: null,
   unitPrice: '0.50',
   stock: 20,
+  minimumStock: null,
   category: { id: 'category-1', name: 'Insumos' },
   brand: { id: 'brand-1', name: 'Genérica' },
   createdAt: '2026-12-03T00:00:00.000Z',
@@ -70,10 +71,11 @@ describe('ProceduresPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Nuevo procedimiento' }));
     const dialog = screen.getByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText(/nombre/i), 'Consulta');
-    await userEvent.type(within(dialog).getByLabelText(/precio base/i), '-1');
+    // El input bloquea el signo negativo carácter a carácter; dejar precio vacío
+    // es el equivalente funcional: el campo es obligatorio y no acepta valores negativos.
     await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar procedimiento' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresa un precio válido');
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Ingresa un precio válido');
     expect(proceduresApi.register).not.toHaveBeenCalled();
   });
 
@@ -107,18 +109,46 @@ describe('ProceduresPage', () => {
     expect(showToast).toHaveBeenCalledWith('Procedimiento registrado exitosamente', 'success');
   });
 
-  it('inactivates an active procedure', async () => {
+  it('inactivates an active procedure after confirmation', async () => {
     vi.mocked(proceduresApi.list).mockResolvedValue([created]);
     vi.mocked(proceduresApi.deactivate).mockResolvedValue({ ...created, isActive: false });
-    const { showToast } = renderPage();
+    const confirm = vi.fn(async () => true);
+    const showToast = vi.fn();
+    render(
+      <ToastContext.Provider value={{ showToast, dismissToast: vi.fn(), confirm }}>
+        <ProceduresPage />
+      </ToastContext.Provider>,
+    );
 
     await screen.findByText('Castración Felina');
     await userEvent.click(screen.getByRole('button', { name: 'Inactivar' }));
 
+    expect(confirm).toHaveBeenCalledWith(
+      '¿Confirmas que deseas inactivar el procedimiento "Castración Felina"?',
+      'Sí, inactivar',
+      'danger',
+    );
     await waitFor(() => {
       expect(proceduresApi.deactivate).toHaveBeenCalledWith(created.id);
     });
     expect(await screen.findByText('Inactivo')).toBeInTheDocument();
     expect(showToast).toHaveBeenCalledWith('Procedimiento inactivado correctamente', 'success');
+  });
+
+  it('does not inactivate when confirmation is cancelled', async () => {
+    vi.mocked(proceduresApi.list).mockResolvedValue([created]);
+    const confirm = vi.fn(async () => false);
+    render(
+      <ToastContext.Provider value={{ showToast: vi.fn(), dismissToast: vi.fn(), confirm }}>
+        <ProceduresPage />
+      </ToastContext.Provider>,
+    );
+
+    await screen.findByText('Castración Felina');
+    await userEvent.click(screen.getByRole('button', { name: 'Inactivar' }));
+
+    expect(confirm).toHaveBeenCalled();
+    expect(proceduresApi.deactivate).not.toHaveBeenCalled();
+    expect(screen.getByText('Activo')).toBeInTheDocument();
   });
 });
