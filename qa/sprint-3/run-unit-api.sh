@@ -21,7 +21,7 @@ cd "$ROOT/vet-manage-api" || exit 1
 if compgen -G "test/qa/api/sprint-3*.qa-spec.ts" > /dev/null; then
   bash "$STAGING_DIR/scripts/restore-staging.sh"
   run "Integración API Sprint 3 (Vitest)" npx vitest run -c vitest.config.qa-api.ts
-  node "$ROOT/qa/sprint-3/tools/generate-api-report.mjs" "$ROOT/qa/sprint-3/reports/api" || true
+  GITHUB_STEP_SUMMARY="" node "$ROOT/qa/staging/tools/generate-qa-reports.mjs" "$ROOT/qa" || true
 else
   log "Sin casos de integración API en sprint-3: suite omitida."
 fi

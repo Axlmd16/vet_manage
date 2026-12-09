@@ -32,6 +32,7 @@ cd "$ROOT/vet-manage-api" || exit 1
 if compgen -G "test/qa/api/*.qa-spec.ts" > /dev/null; then
   bash "$STAGING_DIR/scripts/restore-staging.sh"
   run "Integración API (Supertest)" npx vitest run -c vitest.config.qa-api.ts
+  GITHUB_STEP_SUMMARY="" node "$ROOT/qa/staging/tools/generate-qa-reports.mjs" "$ROOT/qa" || true
 else
   log "Sin casos de integración Supertest en sprint-2: suite omitida."
 fi
