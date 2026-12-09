@@ -11,7 +11,10 @@ export const STAGING_DB = 'vet_manage_staging';
 
 const composeFile = '../qa/staging/docker-compose.staging.yml';
 const tokens = new Map<string, string>();
-const evidenceDataDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../qa/sprint-2/reports/api/evidencias/data');
+const evidenceDataDir = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  `../../../../qa/${process.env.QA_API_SPRINT ?? 'sprint-2'}/reports/api/evidencias/data`,
+);
 
 type ApiEvidenceCall = {
   method: string;

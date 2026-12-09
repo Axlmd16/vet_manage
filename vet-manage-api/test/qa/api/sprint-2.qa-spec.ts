@@ -572,9 +572,10 @@ describe('HU-19 · Gestión de Razas', () => {
       const catalog = await api('GET', `/pets/species/${felinoId}/breeds`, { token });
       expect(catalog.status).toBe(200);
       expect(catalog.body.data.map((breed: { name: string }) => breed.name)).toContain('Raza QA Inactiva');
+      // Desde S3-006 el nombre del paciente no admite símbolos: se usa el rol (p. ej. 'Paciente veterinario').
       const created = await api('POST', '/pets', {
         token,
-        body: patientPayload({ speciesId: felinoId, breedId: id, name: `Paciente ${email}` }),
+        body: patientPayload({ speciesId: felinoId, breedId: id, name: `Paciente ${email.split('@')[0].split('.')[1]}` }),
       });
       expect(created.status).toBe(201);
     }

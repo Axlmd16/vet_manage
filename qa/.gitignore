@@ -1,5 +1,6 @@
 node_modules/
 sprint-2/reports/
+sprint-3/reports/
 staging/reports/
 staging/backups/*.dump
 !staging/backups/.gitkeep
