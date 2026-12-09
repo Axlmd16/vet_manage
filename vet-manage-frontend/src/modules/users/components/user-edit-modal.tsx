@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { IdCardIcon, InfoIcon, MailIcon, PhoneIcon, UserIcon } from '../../../common/components/icons';
 import {
-  buildUserUpdateInput, describeApiError, MISSING_FIELDS, sanitizePhone, toEditForm, USER_FIELD_LIMITS, validateUserUpdate,
+  buildUserUpdateInput, describeApiError, MISSING_FIELDS, PHONE_PLACEHOLDER, sanitizePhone, toEditForm, USER_FIELD_LIMITS, validateUserUpdate,
 } from '../form-rules';
 import type { EditForm, FieldErrors } from '../form-rules';
 import type { UpdateUserInput, UserDetail } from '../types';
@@ -109,7 +109,7 @@ export function UserEditModal({ user, readOnly = false, onSubmit, onClose }: Use
                 <input value={user.identification} disabled readOnly />
               </Field>
               <Field label="Teléfono" hint={readOnly ? undefined : 'Opcional'} error={errors.phone} icon={<PhoneIcon size={16} />}>
-                <input type="tel" inputMode="tel" value={form.phone} maxLength={USER_FIELD_LIMITS.phone} placeholder={readOnly ? '' : '0991234567'}
+                <input type="tel" inputMode="tel" value={form.phone} maxLength={USER_FIELD_LIMITS.phone} placeholder={readOnly ? '' : PHONE_PLACEHOLDER}
                   autoComplete="off" disabled={locked} aria-invalid={Boolean(errors.phone)}
                   onChange={(event) => update('phone', sanitizePhone(event.target.value))} />
               </Field>

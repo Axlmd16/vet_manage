@@ -12,17 +12,36 @@ const REGISTERED = 'Usuario registrado correctamente';
 export const INVALID_FORMAT = 'Formato no válido';
 export const UPDATED = 'Datos actualizados correctamente';
 export const NOTICE_FAILED = 'No se pudo enviar el aviso al correo anterior';
+const NAME_MIN = 2;
 const NAME_MAX = 100;
-// Límites de los campos del formulario: los mismos que acepta la API.
-export const USER_FIELD_LIMITS = { name: NAME_MAX, email: 255, phone: 16 } as const;
+// Límites de los campos del formulario. El teléfono admite separadores y extensión mientras se escribe;
+// la API lo guarda normalizado en 20 caracteres como máximo.
+export const USER_FIELD_LIMITS = { name: NAME_MAX, email: 255, phone: 30 } as const;
+export const PHONE_PLACEHOLDER = '0991234567 o +593 99 123 4567 ext. 12';
 
-// Deja solo dígitos y un "+" inicial opcional en el teléfono, hasta 16 caracteres (+ y 15 dígitos).
+// Deja en el teléfono solo dígitos, un "+" inicial, separadores (espacio, guion, paréntesis, punto)
+// y las letras de la extensión ("ext" o "x"), hasta 30 caracteres.
 export function sanitizePhone(value: string): string {
   const plus = value.trimStart().startsWith('+') ? '+' : '';
-  return `${plus}${value.replace(/\D/g, '')}`.slice(0, USER_FIELD_LIMITS.phone);
+  const rest = value.replace(/[^\d\s\-().extEXT]/g, '').replace(/^\s+/, '');
+  return `${plus}${rest}`.slice(0, USER_FIELD_LIMITS.phone);
+}
+
+// Misma regla que la API (HU-51 y HU-53): nacional de 10 dígitos que empieza por 0, o internacional con "+",
+// código de país y número (8 a 15 dígitos), con extensión opcional ("ext. 123", "ext 123" o "x123").
+const NATIONAL_PHONE = /^0\d{9}$/;
+const INTERNATIONAL_PHONE = /^\+[1-9]\d{7,14}$/;
+const PHONE_EXTENSION = /\s*(?:ext\.?|x)\s*(\d{1,6})$/i;
+const PHONE_STORED_MAX = 20;
+
+export function isValidPhone(value: string): boolean {
+  const raw = value.trim();
+  const extension = PHONE_EXTENSION.exec(raw);
+  const number = (extension ? raw.slice(0, extension.index) : raw).replace(/[\s\-().]/g, '');
+  if (!NATIONAL_PHONE.test(number) && !INTERNATIONAL_PHONE.test(number)) return false;
+  return (extension ? `${number}x${extension[1]}` : number).length <= PHONE_STORED_MAX;
 }
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE_PATTERN = /^\+?\d{7,15}$/;
 
 export type FieldName = 'identification' | 'firstName' | 'lastName' | 'email' | 'phone' | 'roles';
 export type FieldErrors = Partial<Record<FieldName, string>>;
@@ -47,13 +66,14 @@ export function validateRegistration(form: Form): { errors: FieldErrors; missing
   }
   if (!errors.identification && !isValidIdentification(form.identification.trim())) errors.identification = INVALID_IDENTIFICATION;
   if (!errors.email && !EMAIL_PATTERN.test(form.email.trim())) errors.email = INVALID_EMAIL;
-  if (form.phone.trim() && !PHONE_PATTERN.test(form.phone.trim())) errors.phone = INVALID_PHONE;
+  if (form.phone.trim() && !isValidPhone(form.phone)) errors.phone = INVALID_PHONE;
   return { errors, missing };
 }
 
 export type EditForm = { firstName: string; lastName: string; email: string; phone: string };
 
-// Formulario de edición (HU-53): nombre, apellido y correo obligatorios; teléfono opcional con el formato del registro.
+// Formulario de edición (HU-53): nombre, apellido y correo obligatorios (nombre y apellido de 2 a 100 caracteres);
+// teléfono opcional con el formato del registro.
 export function validateUserUpdate(form: EditForm): { errors: FieldErrors; missing: boolean } {
   const errors: FieldErrors = {};
   let missing = false;
@@ -64,10 +84,11 @@ export function validateUserUpdate(form: EditForm): { errors: FieldErrors; missi
     }
   }
   for (const field of ['firstName', 'lastName'] as const) {
-    if (!errors[field] && form[field].trim().length > NAME_MAX) errors[field] = INVALID_FORMAT;
+    const length = form[field].trim().length;
+    if (!errors[field] && (length < NAME_MIN || length > NAME_MAX)) errors[field] = INVALID_FORMAT;
   }
   if (!errors.email && !EMAIL_PATTERN.test(form.email.trim())) errors.email = INVALID_FORMAT;
-  if (form.phone.trim() && !PHONE_PATTERN.test(form.phone.trim())) errors.phone = INVALID_FORMAT;
+  if (form.phone.trim() && !isValidPhone(form.phone)) errors.phone = INVALID_FORMAT;
   return { errors, missing };
 }
 

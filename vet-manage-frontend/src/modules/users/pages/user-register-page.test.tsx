@@ -31,13 +31,13 @@ describe('UserRegisterPage', () => {
     ]);
   });
 
-  it('solo deja escribir números en el teléfono y conserva el "+" inicial', async () => {
+  it('filtra las letras del teléfono, conserva el "+" inicial y la extensión', async () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.type(screen.getByLabelText(/Teléfono/), '+593 99a-222 2222');
+    await user.type(screen.getByLabelText(/Teléfono/), '+593 99a-222 2222 x12');
 
-    expect(screen.getByLabelText(/Teléfono/)).toHaveValue('+593992222222');
-    expect(screen.getByLabelText(/Teléfono/)).toHaveAttribute('maxLength', '16');
+    expect(screen.getByLabelText(/Teléfono/)).toHaveValue('+593 99-222 2222 x12');
+    expect(screen.getByLabelText(/Teléfono/)).toHaveAttribute('maxLength', '30');
   });
 });

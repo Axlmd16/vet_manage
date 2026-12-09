@@ -7,7 +7,7 @@ import {
 import { useToast } from '../../../common/components/toast-context';
 import { UserField as Field } from '../components/user-field';
 import {
-  describeApiError, MISSING_FIELDS, registrationOutcome, sanitizePhone, USER_FIELD_LIMITS, validateRegistration,
+  describeApiError, MISSING_FIELDS, PHONE_PLACEHOLDER, registrationOutcome, sanitizePhone, USER_FIELD_LIMITS, validateRegistration,
 } from '../form-rules';
 import type { FieldErrors, FieldName, Form } from '../form-rules';
 import { usersApi } from '../services/users-api';
@@ -116,7 +116,7 @@ export function UserRegisterPage() {
                   aria-invalid={Boolean(errors.identification)} onChange={(event) => update('identification', event.target.value.replace(/\D/g, ''))} />
               </Field>
               <Field label="Teléfono" hint="Opcional" error={errors.phone} icon={<PhoneIcon size={16} />}>
-                <input type="tel" inputMode="tel" value={form.phone} maxLength={USER_FIELD_LIMITS.phone} placeholder="0991234567" autoComplete="off"
+                <input type="tel" inputMode="tel" value={form.phone} maxLength={USER_FIELD_LIMITS.phone} placeholder={PHONE_PLACEHOLDER} autoComplete="off"
                   aria-invalid={Boolean(errors.phone)} onChange={(event) => update('phone', sanitizePhone(event.target.value))} />
               </Field>
               <Field label="Nombres" required error={errors.firstName} icon={<UserIcon size={16} />}>

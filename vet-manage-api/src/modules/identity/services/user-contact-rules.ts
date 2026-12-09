@@ -7,10 +7,30 @@ export const USER_CONTACT_MESSAGES = {
   invalidFormat: 'Formato no válido',
 } as const;
 
-// Mismo formato de teléfono que el registro de usuarios (HU-51).
-const PHONE_PATTERN = /^\+?\d{7,15}$/;
+const NAME_MIN = 2;
 const NAME_MAX = 100;
 const EMAIL_MAX = 255;
+
+// Teléfono del personal (HU-51 y HU-53): nacional de 10 dígitos que empieza por 0, o internacional con "+",
+// código de país y número (8 a 15 dígitos, E.164). Admite una extensión final ("ext. 123", "ext 123" o "x123").
+const NATIONAL_PHONE = /^0\d{9}$/;
+const INTERNATIONAL_PHONE = /^\+[1-9]\d{7,14}$/;
+const PHONE_EXTENSION = /\s*(?:ext\.?|x)\s*(\d{1,6})$/i;
+const PHONE_SEPARATORS = /[\s\-().]/g;
+// Largo de la columna persons.phone.
+export const PHONE_STORED_MAX = 20;
+
+// Devuelve el teléfono normalizado (sin separadores y con la extensión como "x123"), null si llega vacío,
+// o undefined si el formato no es válido.
+export function normalizeUserPhone(value: unknown): string | null | undefined {
+  const raw = text(value);
+  if (!raw) return null;
+  const extension = PHONE_EXTENSION.exec(raw);
+  const number = (extension ? raw.slice(0, extension.index) : raw).replace(PHONE_SEPARATORS, '');
+  if (!NATIONAL_PHONE.test(number) && !INTERNATIONAL_PHONE.test(number)) return undefined;
+  const normalized = extension ? `${number}x${extension[1]}` : number;
+  return normalized.length <= PHONE_STORED_MAX ? normalized : undefined;
+}
 
 export type UserContactInput = {
   firstName?: unknown;
@@ -33,7 +53,7 @@ export function validateUserContact(input: UserContactInput): UserContact {
   const firstName = text(input.firstName);
   const lastName = text(input.lastName);
   const email = text(input.email).toLowerCase();
-  const phone = text(input.phone) || null;
+  const phone = normalizeUserPhone(input.phone);
 
   const missing = [!firstName && 'firstName', !lastName && 'lastName', !email && 'email']
     .filter((field): field is string => Boolean(field));
@@ -44,13 +64,14 @@ export function validateUserContact(input: UserContactInput): UserContact {
   if (email.length > EMAIL_MAX || !isEmail(email)) {
     throw new ApiException(USER_CONTACT_MESSAGES.invalidFormat, 400, ['email'], 'USER_INVALID_EMAIL');
   }
-  if (phone && !PHONE_PATTERN.test(phone)) {
+  if (phone === undefined) {
     throw new ApiException(USER_CONTACT_MESSAGES.invalidFormat, 400, ['phone'], 'USER_INVALID_PHONE');
   }
-  const longNames = [firstName.length > NAME_MAX && 'firstName', lastName.length > NAME_MAX && 'lastName']
+  const outOfRange = (name: string) => name.length < NAME_MIN || name.length > NAME_MAX;
+  const invalidNames = [outOfRange(firstName) && 'firstName', outOfRange(lastName) && 'lastName']
     .filter((field): field is string => Boolean(field));
-  if (longNames.length > 0) {
-    throw new ApiException(USER_CONTACT_MESSAGES.invalidFormat, 400, longNames, 'USER_INVALID_NAME');
+  if (invalidNames.length > 0) {
+    throw new ApiException(USER_CONTACT_MESSAGES.invalidFormat, 400, invalidNames, 'USER_INVALID_NAME');
   }
 
   return { firstName, lastName, email, phone };

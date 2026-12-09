@@ -63,14 +63,14 @@ describe('UserEditModal', () => {
     },
   );
 
-  it('solo deja escribir números en el teléfono y limita la longitud de cada campo', async () => {
+  it('filtra las letras del teléfono salvo la extensión y limita la longitud de cada campo', async () => {
     setup();
 
     await userEvent.clear(screen.getByLabelText(/teléfono/i));
-    await userEvent.type(screen.getByLabelText(/teléfono/i), '09a9b2-22 2222xyz');
+    await userEvent.type(screen.getByLabelText(/teléfono/i), '+593 9a9b-222 2222 ext. 12');
 
-    expect(screen.getByLabelText(/teléfono/i)).toHaveValue('0992222222');
-    expect(screen.getByLabelText(/teléfono/i)).toHaveAttribute('maxLength', '16');
+    expect(screen.getByLabelText(/teléfono/i)).toHaveValue('+593 99-222 2222 ext. 12');
+    expect(screen.getByLabelText(/teléfono/i)).toHaveAttribute('maxLength', '30');
     expect(screen.getByLabelText(/nombres/i)).toHaveAttribute('maxLength', '100');
     expect(screen.getByLabelText(/apellidos/i)).toHaveAttribute('maxLength', '100');
     expect(screen.getByLabelText(/correo electrónico/i)).toHaveAttribute('maxLength', '255');
