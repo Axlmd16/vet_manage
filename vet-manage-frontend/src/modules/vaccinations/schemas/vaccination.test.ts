@@ -37,6 +37,24 @@ describe('validateVaccination (HU-21)', () => {
     expect(check(input)).toMatchObject({ valid: false, message });
   });
 
+  it('en edición usa el mensaje de HU-22 para fechas inválidas (Esc. 8)', () => {
+    expect(validateVaccination({ ...valid, applicationDate: '03-12-2026' }, BIRTH, TODAY, { context: 'edit' })).toMatchObject({
+      valid: false,
+      errors: { applicationDate: 'Las fechas ingresadas no son válidas' },
+      message: 'Las fechas ingresadas no son válidas',
+    });
+    expect(validateVaccination({ ...valid, nextDoseDate: '15-05-2026' }, BIRTH, TODAY, { context: 'edit' })).toMatchObject({
+      valid: false,
+      errors: { nextDoseDate: 'Las fechas ingresadas no son válidas' },
+      message: 'Las fechas ingresadas no son válidas',
+    });
+    expect(validateVaccination({ ...valid, nextDoseDate: '14-05-2026' }, BIRTH, TODAY, { context: 'edit' })).toMatchObject({
+      valid: false,
+      errors: { nextDoseDate: 'Las fechas ingresadas no son válidas' },
+      message: 'Las fechas ingresadas no son válidas',
+    });
+  });
+
   it.each([
     ['aplicación hoy', { applicationDate: '02-12-2026' }],
     ['aplicación el día del nacimiento', { applicationDate: '10-05-2024' }],

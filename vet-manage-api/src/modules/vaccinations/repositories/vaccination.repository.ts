@@ -100,8 +100,9 @@ export class VaccinationRepository {
     });
   }
 
-  findByIdAndPatient(vaccinationId: string, patientId: string): Promise<VaccinationRecord | null> {
-    return this.prisma.vaccination.findFirst({
+  findByIdAndPatient(vaccinationId: string, patientId: string, tx?: Prisma.TransactionClient): Promise<VaccinationRecord | null> {
+    const client = tx ?? this.prisma;
+    return client.vaccination.findFirst({
       where: { id: vaccinationId, patientId },
       select: vaccinationSelect,
     });
