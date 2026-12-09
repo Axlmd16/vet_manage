@@ -1,6 +1,6 @@
-# QA Sprint 3 · HU-08, HU-10, HU-11, HU-21, HU-22 y HU-40
+# QA Sprint 3 · Módulo 1 (HU-08 a HU-11, HU-21 a HU-23, HU-29, HU-37 a HU-40)
 
-Casos de prueba CP-359 a CP-518 (matriz "Matrices para QA", pestañas *Matriz de casos de prueba* y *Evidencia de Ejecución*).
+Casos de prueba CP-268 a CP-357 (Jostin Jimenez: HU-09, HU-29, HU-37, HU-38, HU-39 y HU-23) y CP-359 a CP-518 (Darwin Sarango: HU-08, HU-10, HU-11, HU-21, HU-22 y HU-40).
 
 ## Contenido
 
@@ -9,7 +9,8 @@ Casos de prueba CP-359 a CP-518 (matriz "Matrices para QA", pestañas *Matriz de
 | `evidencias/CP-xxx/` | Capturas de la ejecución de cada caso en Staging (interfaz y respuestas de la API). Los casos bloqueados (CP-446, CP-449, CP-451) no tienen capturas. |
 | `run-unit-api.sh` | Ejecuta la suite de integración API del sprint contra Staging. |
 | `tools/api-evidence.mjs` | Genera evidencias HTML/PNG a partir de los reportes de la suite API. |
-| `../../vet-manage-api/test/qa/api/sprint-3-pacientes-procedimientos-vacunaciones.qa-spec.ts` | Suite API (43 casos de integración API, RBAC, autenticación, idempotencia e interoperabilidad con agenda y vacunaciones). |
+| `../../vet-manage-api/test/qa/api/sprint-3-pacientes-procedimientos-vacunaciones.qa-spec.ts` | Suite API (43 casos de integración API, RBAC, autenticación, idempotencia e interoperabilidad con agenda y vacunaciones · CP-359 a CP-518). |
+| `../../vet-manage-api/test/qa/api/sprint-3-baja-historia-catalogo-vacunaciones.qa-spec.ts` | Suite API (42 casos de integración API, RBAC, autenticación, concurrencia, XSS y desempeño para HU-09, HU-29, HU-37, HU-38, HU-39 y HU-23 · CP-268 a CP-357). |
 | `../staging/seed/qa-seed-sprint3.sql` | Datos del sprint (citas, vacunaciones, procedimientos y pacientes Canela/Sombra), aplicados por `seed-staging.sh`. |
 
 ## Ejecutar la suite API
@@ -69,3 +70,12 @@ Cambios intencionales del equipo que modifican el resultado esperado de la matri
 - 'Activar' aparece en la columna 'Acciones' de los pacientes inactivos (S3-016): CP-399.
 - Los mensajes de fecha de nacimiento dependen del tipo de error (PR #73): CP-368 y CP-382.
 - Inactivar o activar un procedimiento pide confirmación (S3-020) y la agenda usa los procedimientos como servicios (S3-018).
+
+## Suite API de HU-09, HU-29, HU-37, HU-38, HU-39 y HU-23 (CP-268 a CP-357)
+
+Integrada en `vet-manage-api/test/qa/api/sprint-3-baja-historia-catalogo-vacunaciones.qa-spec.ts` (42 casos ejecutados automáticamente por `qa/sprint-3/run-unit-api.sh` y el pipeline `.github/workflows/qa.yml`).
+
+- **Re-prueba del 09-12-2026 (`development` en `11573eb`)**: 41 de 42 casos API aprobados; 1 defecto abierto detectado por la suite:
+  - `CP-324 (DEF-S3-14 · HU-38)`: dos `PATCH /procedure-types/:id/inactivate` concurrentes responden `[200, 200]` en lugar de `200` y `409 Conflict`.
+- **Defecto UI abierto (verificado con Playwright)**:
+  - `CP-347 (DEF-S3-20 · HU-23)`: la tabla de vacunaciones desborda horizontalmente (`764px` en contenedor de `672px`) y omitió la columna *Responsable* exigida por el Escenario 1 de HU-23.
