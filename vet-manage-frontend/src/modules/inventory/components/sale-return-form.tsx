@@ -120,7 +120,7 @@ export function SaleReturnForm({ saleId, onBusy }: { saleId: string; onBusy: (bu
     {error}<button className="button button--ghost" type="button" onClick={() => { setError(''); reload(); }}>Reintentar consulta</button>
   </div>;
   if (load === 'loading') return <p className="sale-return-placeholder" role="status">Consultando la venta…</p>;
-  if (!lines.length) return <p className="sale-return-placeholder" role="status">Esta venta no tiene accesorios para devolver.</p>;
+  if (!lines.length) return <p className="sale-return-placeholder" role="status">Solo se permiten devoluciones de productos de la categoría Accesorios.</p>;
 
   return <form noValidate onSubmit={submit} aria-label="Registrar devolución">
     <fieldset className="form-section sale-return-fields" disabled={busy || Boolean(pending)}>

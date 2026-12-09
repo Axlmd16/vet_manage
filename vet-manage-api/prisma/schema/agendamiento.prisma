@@ -284,6 +284,8 @@ model Cita {
   pagos          Pago[]
   ordenReembolso OrdenReembolso?
   ofertaTurno    OfertaTurno?
+  // HU-07 (Tienda): productos utilizados durante la consulta.
+  inventoryMovements InventoryMovement[]
 
   @@index([veterinarioId, fechaHora])
   @@index([salaId, fechaHora])
