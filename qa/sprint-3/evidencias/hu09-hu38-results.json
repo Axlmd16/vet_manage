@@ -1,0 +1,198 @@
+[
+  {
+    "cp": "CP-270",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Motivo vacío: Dar de baja paciente José (PAC-000009) · Activo → De baja × Esta acción es definitiva. El paciente no podrá usarse en nuevas transacciones n",
+    "evidence": "CP-270_HU-09_motivo_vacio.png"
+  },
+  {
+    "cp": "CP-271",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Solo espacios rechazado: true",
+    "evidence": "CP-271_HU-09_solo_espacios.png"
+  },
+  {
+    "cp": "CP-272",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Tras cancelar, status BD=ACTIVE",
+    "evidence": "CP-272_HU-09_cancelar.png"
+  },
+  {
+    "cp": "CP-268",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Baja activo en UI: De baja + motivo + responsable visibles=true",
+    "evidence": "CP-268_HU-09_baja_activo.png"
+  },
+  {
+    "cp": "CP-273",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Bloqueo cita PROGRAMADA: status=ACTIVE, msg=El paciente tiene citas futuras pendientes. Cancele o reprograme las citas antes de darlo de baja.",
+    "evidence": "CP-273_HU-09_cita_programada.png"
+  },
+  {
+    "cp": "CP-274",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Bloqueo cita CONFIRMADA: status=ACTIVE",
+    "evidence": "CP-274_HU-09_cita_confirmada.png"
+  },
+  {
+    "cp": "CP-275",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Baja con citas pasadas/canceladas: status=DEACTIVATED",
+    "evidence": "CP-275_HU-09_citas_pasadas.png"
+  },
+  {
+    "cp": "CP-276",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Botón oculto=true, API HTTP=409 (El paciente ya se encuentra dado de baja), motivo intacto=true",
+    "evidence": "API Staging + UI"
+  },
+  {
+    "cp": "CP-277",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "UUID inexistente=404, ID mal formado=400",
+    "evidence": "API Staging"
+  },
+  {
+    "cp": "CP-278",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "UI Editar=0, Activar=0 | API edit=409, activate=400, inactivate=409",
+    "evidence": "API Staging + UI"
+  },
+  {
+    "cp": "CP-280",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "BD=DEACTIVATED|Fallecimiento por causas naturales | audit_logs=Dar de baja|Pacientes|Firulais (PAC-000004)",
+    "evidence": "BD Staging (patients + audit_logs)"
+  },
+  {
+    "cp": "CP-269",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Baja de Inactivo por Veterinario: status=DEACTIVATED",
+    "evidence": "CP-269_HU-09_baja_inactivo.png"
+  },
+  {
+    "cp": "CP-279",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Historia visible=true, botones edición=0, Técnico GET vacunas=200",
+    "evidence": "CP-279_HU-09_historial_solo_lectura.png"
+  },
+  {
+    "cp": "CP-281",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "RBAC PATCH deactivate: {\"recep\":403,\"tecnico\":403,\"cajero\":403,\"admin\":403,\"bodeguero\":403}",
+    "evidence": "API Staging (RBAC)"
+  },
+  {
+    "cp": "CP-282",
+    "hu": "HU-09",
+    "status": "PASS",
+    "summary": "Sin token=401, token inválido=401",
+    "evidence": "API Staging"
+  },
+  {
+    "cp": "CP-315",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "Tras cancelar inactivación, is_active=t",
+    "evidence": "CP-315_HU-38_cancelar.png"
+  },
+  {
+    "cp": "CP-314",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "Cirugía inactivada: is_active=f",
+    "evidence": "CP-314_HU-38_inactivado.png"
+  },
+  {
+    "cp": "CP-317",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "UI botón Inactivar oculto=true, API re-inactivar=409 (El tipo de procedimiento ya está inactivo)",
+    "evidence": "API Staging + UI"
+  },
+  {
+    "cp": "CP-318",
+    "hu": "HU-38",
+    "status": "FAIL",
+    "summary": "UI botón Activar oculto=false, API re-activar=409 (El tipo de procedimiento ya está activo)",
+    "evidence": "API Staging + UI"
+  },
+  {
+    "cp": "CP-322",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "Procedimiento previo 'Castración Felina' conserva tipo 'Cirugía' intacto",
+    "evidence": "CP-322_HU-38_integridad_previos.png"
+  },
+  {
+    "cp": "CP-320",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "Opciones desplegable HU-39: [\"Selecciona un tipo\",\"Imagenología\"]",
+    "evidence": "CP-320_HU-38_excluido_desplegable.png"
+  },
+  {
+    "cp": "CP-316",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "Cirugía reactivada: is_active=t",
+    "evidence": "CP-316_HU-38_reactivado.png"
+  },
+  {
+    "cp": "CP-321",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "Opciones desplegable tras reactivar: [\"Selecciona un tipo\",\"Cirugía\",\"Imagenología\"]",
+    "evidence": "CP-321_HU-38_reactivado_desplegable.png"
+  },
+  {
+    "cp": "CP-319",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "UUID inexistente=404, mal formado=400",
+    "evidence": "API Staging"
+  },
+  {
+    "cp": "CP-323",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "audit_logs Cirugía: Registrar|Tipos de procedimiento|Cirugía ; Inactivar|Tipos de procedimiento|Cirugía ; Activar|Tipos de procedimiento|Cirugía",
+    "evidence": "BD Staging (audit_logs)"
+  },
+  {
+    "cp": "CP-324",
+    "hu": "HU-38",
+    "status": "FAIL",
+    "summary": "Concurrencia=[200,200], persistencia F5 is_active=f",
+    "evidence": "API Staging (concurrencia + F5)"
+  },
+  {
+    "cp": "CP-325",
+    "hu": "HU-38",
+    "status": "FAIL",
+    "summary": "RBAC PATCH inactivate: {\"recep\":403,\"tecnico\":200,\"cajero\":403,\"admin\":200,\"bodeguero\":403}",
+    "evidence": "API Staging (RBAC)"
+  },
+  {
+    "cp": "CP-326",
+    "hu": "HU-38",
+    "status": "PASS",
+    "summary": "Sin token=401, token inválido=401",
+    "evidence": "API Staging"
+  }
+]

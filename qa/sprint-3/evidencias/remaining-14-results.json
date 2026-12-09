@@ -1,0 +1,100 @@
+[
+  {
+    "cp": "CP-287",
+    "hu": "HU-29",
+    "pass": true,
+    "obs": "Aceptó exactamente 10 caracteres (\"Asma leve.\") y generó historia clínica.",
+    "ev": "CP-287_HU-29_10chars.png"
+  },
+  {
+    "cp": "CP-288",
+    "hu": "HU-29",
+    "pass": true,
+    "obs": "Aceptó exactamente 150 caracteres sin truncamiento.",
+    "ev": "CP-288_HU-29_150chars.png"
+  },
+  {
+    "cp": "CP-289",
+    "hu": "HU-29",
+    "pass": true,
+    "obs": "UI limita maxLength a 150 chars (0/150) y API rechaza 151 chars con HTTP 400.",
+    "ev": "CP-289_HU-29_151chars.png"
+  },
+  {
+    "cp": "CP-305",
+    "hu": "HU-37",
+    "pass": true,
+    "obs": "Duplicado exacto \"Eutanasia\" bloqueado: La categoría \"Eutanasia\" ya existe",
+    "ev": "CP-305_HU-37_duplicado_exacto.png"
+  },
+  {
+    "cp": "CP-309",
+    "hu": "HU-37",
+    "pass": true,
+    "obs": "Tras recargar con F5, los tipos registrados persisten en la tabla con estado Activo.",
+    "ev": "CP-309_HU-37_persistencia_F5.png"
+  },
+  {
+    "cp": "CP-327",
+    "hu": "HU-39",
+    "pass": true,
+    "obs": "Registrado \"Limpieza Profunda\" sin hospitalización (No) ni campos opcionales.",
+    "ev": "CP-327_HU-39_sin_opcionales.png"
+  },
+  {
+    "cp": "CP-328",
+    "hu": "HU-39",
+    "pass": true,
+    "obs": "Nombre vacío/espacios bloqueado: El nombre es obligatorio",
+    "ev": "CP-328_HU-39_nombre_vacio.png"
+  },
+  {
+    "cp": "CP-329",
+    "hu": "HU-39",
+    "pass": true,
+    "obs": "Sin tipo seleccionado bloqueado: Tipo de procedimiento *",
+    "ev": "CP-329_HU-39_sin_tipo.png"
+  },
+  {
+    "cp": "CP-330",
+    "hu": "HU-39",
+    "pass": true,
+    "obs": "Precio no numérico bloqueado: Precio base *",
+    "ev": "CP-330_HU-39_precio_invalido.png"
+  },
+  {
+    "cp": "CP-333",
+    "hu": "HU-39",
+    "pass": true,
+    "obs": "Bloqueó cantidad 0 en insumo manteniendo abierto el modal.",
+    "ev": "CP-333_HU-39_insumo_cantidad_cero.png"
+  },
+  {
+    "cp": "CP-332",
+    "hu": "HU-39",
+    "pass": true,
+    "obs": "Múltiples insumos (3) vinculados y visibles en tabla de procedimientos.",
+    "ev": "CP-332_HU-39_multiples_insumos.png"
+  },
+  {
+    "cp": "CP-335",
+    "hu": "HU-39",
+    "pass": true,
+    "obs": "Permitió registrar 'Limpieza Profunda' en Dermatología además de Odontología (2 registros).",
+    "ev": "CP-335_HU-39_mismo_nombre_otro_tipo.png"
+  },
+  {
+    "cp": "CP-343",
+    "hu": "HU-23",
+    "pass": true,
+    "obs": "Desempate misma fecha: 1ra fila='15-05-2026 Séxtuple canina Zoetis HORA-1430 2 ml — Valeria Veterinaria QA 15-05-' | 2da fila='15-05-2026 Rabia Zoetis HORA-0900 1 ml — Valeria Veterinaria QA 15-05-2026 04:00'",
+    "ev": "CP-343_HU-23_desempate_misma_fecha.png"
+  },
+  {
+    "cp": "CP-347",
+    "hu": "HU-23",
+    "pass": true,
+    "obs": "Detalle sin próxima vacuna ni observaciones renderiza limpio (sin null/undefined).",
+    "ev": "CP-347_HU-23_sin_opcionales.png"
+  }
+]

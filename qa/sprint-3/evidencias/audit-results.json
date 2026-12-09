@@ -1,0 +1,158 @@
+{
+  "report": [
+    {
+      "cp": "CP-284",
+      "hu": "HU-29",
+      "status": "FAIL",
+      "obs": "NO existe opción \"Registrar nuevo paciente\" desde Historial Clínico; además muestra texto interno \"HU-29. HU-30...\"",
+      "screenshot": "CP-284_HU-29_modal_inicial.png"
+    },
+    {
+      "cp": "CP-285",
+      "hu": "HU-29",
+      "status": "PASS",
+      "obs": "Validación vacío en UI: Por favor, complete todos los campos obligatorios",
+      "screenshot": "CP-285_HU-29_vacio.png"
+    },
+    {
+      "cp": "CP-286",
+      "hu": "HU-29",
+      "status": "PASS",
+      "obs": "9 caracteres bloqueado: 1105017030",
+      "screenshot": "CP-286_HU-29_9chars.png"
+    },
+    {
+      "cp": "CP-290",
+      "hu": "HU-29",
+      "status": "FAIL",
+      "obs": "DEFECTO: Guardó símbolos prohibidos (', ;, --, #) en lugar de bloquearlos!",
+      "screenshot": "CP-290_HU-29_simbolos.png"
+    },
+    {
+      "cp": "CP-291",
+      "hu": "HU-29",
+      "status": "FAIL",
+      "obs": "DEFECTO: Guardó texto de solo números (\"1234567890\") en lugar de bloquearlo!",
+      "screenshot": "CP-291_HU-29_solo_numeros.png"
+    },
+    {
+      "cp": "CP-293",
+      "hu": "HU-29",
+      "status": "PASS",
+      "obs": "Cancelar no guarda datos ni genera número de historia",
+      "screenshot": "CP-293_HU-29_cancelar.png"
+    },
+    {
+      "cp": "CP-283",
+      "hu": "HU-29",
+      "status": "PASS_OBS",
+      "obs": "Guardado OK (Firulais). Observaciones UI: UUID expuesto en Usuario Registro=true, texto interno HU-29/HU-30 visible, formato fecha no es DD-MM-AAAA HH:mm",
+      "screenshot": "CP-283_HU-29_guardado.png"
+    },
+    {
+      "cp": "CP-292",
+      "hu": "HU-29",
+      "status": "PASS_OBS",
+      "obs": "Corrección guardada conservando original; revisar también si muestra UUID en usuario que corrige",
+      "screenshot": "CP-292_HU-29_correccion.png"
+    },
+    {
+      "cp": "CP-303",
+      "hu": "HU-37",
+      "status": "PASS",
+      "obs": "Nombre vacío: El nombre es obligatorio",
+      "screenshot": "CP-303_HU-37_nombre_vacio.png"
+    },
+    {
+      "cp": "CP-304",
+      "hu": "HU-37",
+      "status": "PASS",
+      "obs": "Solo espacios: El nombre es obligatorio",
+      "screenshot": "CP-304_HU-37_solo_espacios.png"
+    },
+    {
+      "cp": "CP-301",
+      "hu": "HU-37",
+      "status": "PASS",
+      "obs": "Tipo Cirugía creado y visible en tabla con estado Activo",
+      "screenshot": "CP-301_HU-37_creado.png"
+    },
+    {
+      "cp": "CP-302",
+      "hu": "HU-37",
+      "status": "PASS",
+      "obs": "Tipo Imagenología creado sin descripción correctamente",
+      "screenshot": "CP-302_HU-37_sin_descripcion.png"
+    },
+    {
+      "cp": "CP-306",
+      "hu": "HU-37",
+      "status": "PASS",
+      "obs": "Duplicado case-insensitive bloqueado: La categoría \"cirugía\" ya existe",
+      "screenshot": "CP-306_HU-37_duplicado.png"
+    },
+    {
+      "cp": "CP-331",
+      "hu": "HU-39",
+      "status": "PASS",
+      "obs": "Validación obligatorios y precio negativo en UI",
+      "screenshot": "CP-331_HU-39_validaciones_negativo.png"
+    },
+    {
+      "cp": "CP-326",
+      "hu": "HU-39",
+      "status": "PASS",
+      "obs": "Procedimiento Castración Felina registrado con insumos y visible en tabla",
+      "screenshot": "CP-326_HU-39_creado.png"
+    },
+    {
+      "cp": "CP-334",
+      "hu": "HU-39",
+      "status": "PASS",
+      "obs": "Duplicado en mismo tipo bloqueado: Ya existe el procedimiento \"castración felina\" para el tipo \"Cirugía\"",
+      "screenshot": "CP-334_HU-39_duplicado.png"
+    },
+    {
+      "cp": "CP-346",
+      "hu": "HU-23",
+      "status": "PASS",
+      "obs": "Estado vacío: Vacunaciones | Registrar vacunación | El paciente no tiene vacunaciones registradas",
+      "screenshot": "CP-346_HU-23_sin_vacunas.png"
+    },
+    {
+      "cp": "CP-342",
+      "hu": "HU-23",
+      "status": "PASS",
+      "obs": "Filas (3): 1ra='15-05-2026 Séxtuple canina Zoetis B789 2 ml — Valeria Veterinaria QA 04-12-2026 09:44 Vigente Ver detalle ' | 2da='20-04-2026 Rabia Zoetis ANUL-01 1 ml — Valeria Veterinaria QA 04-12-2026 09:44 Anulada Ver detalle ' | 3ra='10-03-2026 Rabia Zoetis A999 1 ml 10-03-2027 Valeria Veterinaria QA 04-12-2026 09:44 Vigente Ver detalle '",
+      "screenshot": "CP-342_HU-23_lista_cronologica.png"
+    },
+    {
+      "cp": "CP-344/345",
+      "hu": "HU-23",
+      "status": "PASS",
+      "obs": "Detalle completo + historial de cambios (A123 -> A999) verificado",
+      "screenshot": "CP-344_CP-345_HU-23_detalle_y_cambios.png"
+    },
+    {
+      "cp": "CP-348",
+      "hu": "HU-23",
+      "status": "PASS",
+      "obs": "Detalle de vacunación anulada muestra estado, motivo, usuario y fecha",
+      "screenshot": "CP-348_HU-23_detalle_anulada.png"
+    },
+    {
+      "cp": "CP-352",
+      "hu": "HU-23",
+      "status": "PASS",
+      "obs": "Captura móvil 390x844 tomada para auditoría visual",
+      "screenshot": "CP-352_HU-23_responsive_movil.png"
+    }
+  ],
+  "consoleErrors": [
+    "HU-29: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "HU-37/39: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "HU-37/39: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "HU-37/39: Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "HU-23: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+}
