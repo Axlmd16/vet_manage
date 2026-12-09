@@ -16,6 +16,7 @@ export const VACCINATION_MESSAGES = {
   beforeBirth: 'La fecha de aplicación no puede ser anterior a la fecha de nacimiento del paciente',
   invalidNextDoseDate: 'Fecha de la próxima vacuna inválida',
   nextDoseNotAfter: 'La fecha de la próxima vacuna debe ser posterior a la fecha de aplicación',
+  invalidDates: 'Las fechas ingresadas no son válidas',
   invalidDose: 'La dosis debe ser una cantidad mayor a cero con su unidad (ml, mg, tableta o dosis)',
   invalidLot: 'El lote solo admite letras, números y guiones, hasta 20 caracteres',
   observationsTooLong: 'Las observaciones no pueden superar 500 caracteres',
@@ -23,8 +24,10 @@ export const VACCINATION_MESSAGES = {
   // DEF-S3-47 y DEF-S3-48.
   speciesMismatch: 'La vacuna seleccionada no corresponde a la especie del paciente',
   duplicate: 'Ya existe una vacunación con la misma vacuna, fecha de aplicación y lote para este paciente',
+  voided: 'No es posible editar una vacunación anulada',
   patientNotFound: 'Paciente no encontrado',
   patientNotActive: 'Solo se pueden registrar vacunaciones de pacientes activos',
+  patientNotActiveEdit: 'Solo se pueden editar vacunaciones de pacientes activos',
 } as const;
 
 export const OBSERVATIONS_MAX = 500;
@@ -116,16 +119,28 @@ export async function validateVaccinationFields(
   dto: VaccinationFieldsDto,
   patient: { birthDate: Date; speciesName: string },
   catalog: VaccineCatalog,
+  options: { context?: 'create' | 'edit' } = {},
 ): Promise<ValidatedVaccinationFields> {
+  const isEdit = options.context === 'edit';
   const missing = REQUIRED_FIELDS.filter((field) => isBlank(dto[field]));
   if (missing.length > 0) throw fail(VACCINATION_MESSAGES.missing, 400, [...missing], 'VACCINATION_MISSING_FIELDS');
 
   const applicationDate = parseDate(dto.applicationDate);
   if (!applicationDate) {
-    throw fail(VACCINATION_MESSAGES.invalidApplicationDate, 400, ['applicationDate'], 'VACCINATION_INVALID_APPLICATION_DATE');
+    throw fail(
+      isEdit ? VACCINATION_MESSAGES.invalidDates : VACCINATION_MESSAGES.invalidApplicationDate,
+      400,
+      ['applicationDate'],
+      'VACCINATION_INVALID_APPLICATION_DATE',
+    );
   }
   if (isAfterToday(applicationDate)) {
-    throw fail(VACCINATION_MESSAGES.futureApplicationDate, 400, ['applicationDate'], 'VACCINATION_FUTURE_APPLICATION_DATE');
+    throw fail(
+      isEdit ? VACCINATION_MESSAGES.invalidDates : VACCINATION_MESSAGES.futureApplicationDate,
+      400,
+      ['applicationDate'],
+      'VACCINATION_FUTURE_APPLICATION_DATE',
+    );
   }
   if (applicationDate.getTime() < patient.birthDate.getTime()) {
     throw fail(VACCINATION_MESSAGES.beforeBirth, 400, ['applicationDate'], 'VACCINATION_BEFORE_BIRTH');
@@ -134,9 +149,21 @@ export async function validateVaccinationFields(
   let nextDoseDate: Date | null = null;
   if (!isBlank(dto.nextDoseDate)) {
     nextDoseDate = parseDate(dto.nextDoseDate);
-    if (!nextDoseDate) throw fail(VACCINATION_MESSAGES.invalidNextDoseDate, 400, ['nextDoseDate'], 'VACCINATION_INVALID_NEXT_DOSE_DATE');
+    if (!nextDoseDate) {
+      throw fail(
+        isEdit ? VACCINATION_MESSAGES.invalidDates : VACCINATION_MESSAGES.invalidNextDoseDate,
+        400,
+        ['nextDoseDate'],
+        'VACCINATION_INVALID_NEXT_DOSE_DATE',
+      );
+    }
     if (nextDoseDate.getTime() <= applicationDate.getTime()) {
-      throw fail(VACCINATION_MESSAGES.nextDoseNotAfter, 400, ['nextDoseDate'], 'VACCINATION_NEXT_DOSE_NOT_AFTER');
+      throw fail(
+        isEdit ? VACCINATION_MESSAGES.invalidDates : VACCINATION_MESSAGES.nextDoseNotAfter,
+        400,
+        ['nextDoseDate'],
+        'VACCINATION_NEXT_DOSE_NOT_AFTER',
+      );
     }
   }
 

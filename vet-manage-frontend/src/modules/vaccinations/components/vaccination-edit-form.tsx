@@ -76,7 +76,7 @@ export function VaccinationEditForm({ patientId, patientName, birthDate, weightK
       setFormError(VACCINATION_MESSAGES.noChanges);
       return;
     }
-    const validation = validateVaccination(form, birthDate);
+    const validation = validateVaccination(form, birthDate, new Date(), { context: 'edit' });
     if (!validation.valid) {
       setErrors(validation.errors);
       // Un error de un solo campo se muestra bajo ese campo, sin repetirlo como mensaje general.
