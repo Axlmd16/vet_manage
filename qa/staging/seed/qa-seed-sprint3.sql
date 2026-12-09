@@ -16,19 +16,24 @@ WITH ref AS (
     (SELECT id FROM servicios WHERE nombre = 'Consulta general') AS servicio_id,
     (SELECT u.id FROM users u JOIN persons p ON p.id = u.person_id WHERE p.identification = '1105010746') AS vet_id,
     (SELECT u.id FROM users u JOIN persons p ON p.id = u.person_id WHERE p.identification = '1105011488') AS recep_id
-), qa_citas (paciente, cedula_cliente, inicio, estado, motivo) AS (
+), hoy AS (
+  -- Fechas relativas al día de carga (hora local sin zona, como guarda Agendamiento): «desfase» es días y hora
+  -- desde hoy, para que la cita futura siga siéndolo y se pueda cancelar con las 24 horas que exige la agenda.
+  SELECT date_trunc('day', NOW() AT TIME ZONE 'America/Guayaquil') AS d
+), qa_citas (paciente, cedula_cliente, desfase, estado, motivo) AS (
   VALUES
-    ('Firulais', '1105017030', TIMESTAMP '2026-12-10 10:00', 'PROGRAMADA', 'QA SP-03: cita futura programada (HU-10 Esc. 4)'),
-    ('Luna',     '1105017030', TIMESTAMP '2026-12-15 09:00', 'CONFIRMADA', 'QA SP-03: cita futura confirmada (HU-10 Esc. 4)'),
-    ('Michi',    '1105017402', TIMESTAMP '2026-11-20 11:00', 'FINALIZADA', 'QA SP-03: cita pasada finalizada (HU-10 Esc. 4)'),
-    ('Michi',    '1105017402', TIMESTAMP '2026-12-12 11:00', 'CANCELADA',  'QA SP-03: cita futura cancelada (HU-10 Esc. 4)')
+    ('Firulais', '1105017030', INTERVAL '7 days 10 hours', 'PROGRAMADA', 'QA SP-03: cita futura programada (HU-10 Esc. 4)'),
+    ('Luna',     '1105017030', INTERVAL '10 days 9 hours', 'CONFIRMADA', 'QA SP-03: cita futura confirmada (HU-10 Esc. 4)'),
+    ('Michi',    '1105017402', INTERVAL '-20 days 11 hours', 'FINALIZADA', 'QA SP-03: cita pasada finalizada (HU-10 Esc. 4)'),
+    ('Michi',    '1105017402', INTERVAL '5 days 11 hours', 'CANCELADA',  'QA SP-03: cita futura cancelada (HU-10 Esc. 4)')
 )
 INSERT INTO citas (id, tipo, fecha_hora, fecha_hora_fin, motivo, estado, importe_reserva,
                    paciente_id, sala_id, servicio_id, veterinario_id, registrada_por_id, creado_en, actualizado_en)
-SELECT gen_random_uuid(), 'CONSULTA', q.inicio, q.inicio + INTERVAL '30 minutes', q.motivo, q.estado::"EstadoCita", 0,
+SELECT gen_random_uuid(), 'CONSULTA', hoy.d + q.desfase, hoy.d + q.desfase + INTERVAL '30 minutes', q.motivo, q.estado::"EstadoCita", 0,
        pa.id, ref.sala_id, ref.servicio_id, ref.vet_id, ref.recep_id, NOW(), NOW()
 FROM qa_citas q
 CROSS JOIN ref
+CROSS JOIN hoy
 JOIN persons pe ON pe.identification = q.cedula_cliente
 JOIN clients c ON c.person_id = pe.id
 JOIN patients pa ON pa.client_id = c.id AND pa.name = q.paciente
