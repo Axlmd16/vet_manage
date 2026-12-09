@@ -86,7 +86,7 @@ describe('UpdateVaccinationService (HU-22)', () => {
 
     const result = await ctx.service.update(PATIENT_ID, VACCINATION_ID, valid, 'u-tec');
 
-    expect(ctx.vaccinations.findByIdAndPatient).toHaveBeenCalledWith(VACCINATION_ID, PATIENT_ID);
+    expect(ctx.vaccinations.findByIdAndPatient).toHaveBeenCalledWith(VACCINATION_ID, PATIENT_ID, ctx.tx);
     expect(ctx.vaccinations.update).toHaveBeenCalledWith(
       VACCINATION_ID,
       {
@@ -155,7 +155,7 @@ describe('UpdateVaccinationService (HU-22)', () => {
 
     expect(result.message).toBe('No se detectaron cambios para guardar');
     expect(result.vaccination).toMatchObject({ id: VACCINATION_ID, lot: 'A123' });
-    expect(ctx.prisma.$transaction).not.toHaveBeenCalled();
+    expect(ctx.vaccinations.lockPatient).toHaveBeenCalledWith(PATIENT_ID, ctx.tx);
     expect(ctx.vaccinations.update).not.toHaveBeenCalled();
     expect(ctx.vaccinations.createChanges).not.toHaveBeenCalled();
     expect(ctx.audit.record).not.toHaveBeenCalled();
@@ -270,7 +270,7 @@ describe('UpdateVaccinationService (HU-22)', () => {
     const error = await rejection(ctx.service.update(PATIENT_ID, VACCINATION_ID, valid, 'u-vet'));
 
     expect(error).toMatchObject({ statusCode: 409, message: 'No es posible editar una vacunación anulada', code: 'VACCINATION_VOIDED' });
-    expect(ctx.prisma.$transaction).not.toHaveBeenCalled();
+    expect(ctx.vaccinations.lockPatient).toHaveBeenCalledWith(PATIENT_ID, ctx.tx);
     expect(ctx.vaccinations.update).not.toHaveBeenCalled();
   });
 });
