@@ -120,7 +120,7 @@ describe('HU-18a · Devoluciones de accesorios', () => {
   it('una venta sin accesorios queda sin líneas para confirmar', async () => {
     vi.mocked(inventoryApi.getReturnableItems).mockResolvedValue({ saleId, items: [] });
     openPage();
-    expect(await screen.findByText('Esta venta no tiene accesorios para devolver.')).toBeInTheDocument();
+    expect(await screen.findByText('Solo se permiten devoluciones de productos de la categoría Accesorios.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Unidades a devolver')).not.toBeInTheDocument();
   });
 
