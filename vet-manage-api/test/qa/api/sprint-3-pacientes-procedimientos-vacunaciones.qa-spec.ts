@@ -49,8 +49,9 @@ const MSG = {
   updated: 'Datos del paciente actualizados exitosamente',
   inactivated: 'Paciente inactivado exitosamente',
   activated: 'Paciente activado exitosamente',
+  // Desde la corrección de S3-010 (CP-409) también bloquean las citas En curso.
   futureAppointments:
-    'El paciente tiene citas futuras programadas o confirmadas. Cancélelas o reprográmelas antes de inactivarlo.',
+    'El paciente tiene citas programadas, confirmadas o en curso. Cancélelas o reprográmelas antes de inactivarlo.',
   onlyActiveVaccination: 'Solo se pueden registrar vacunaciones de pacientes activos',
   vaccinationRegistered: 'Vacunación registrada exitosamente',
   vaccinationUpdated: 'Vacunación actualizada correctamente',
@@ -58,7 +59,10 @@ const MSG = {
 };
 
 const UUID0 = '00000000-0000-4000-8000-000000000000';
-const UNAUTHORIZED_ROLES_PATIENT_STATUS = [EMAIL.veterinarian, EMAIL.technician, EMAIL.admin, EMAIL.cashier, EMAIL.warehouse];
+// Matriz de roles (docs/modulo-1-historial-clinico/matriz-roles-permisos.md, actualizada el 08-12):
+// el Veterinario puede inactivar pacientes (HU-10) pero no activarlos (HU-11).
+const UNAUTHORIZED_ROLES_PATIENT_INACTIVATION = [EMAIL.technician, EMAIL.admin, EMAIL.cashier, EMAIL.warehouse];
+const UNAUTHORIZED_ROLES_PATIENT_ACTIVATION = [EMAIL.veterinarian, EMAIL.technician, EMAIL.admin, EMAIL.cashier, EMAIL.warehouse];
 
 // ─── Datos y utilidades ───
 const pet = (code: string) =>
@@ -339,7 +343,7 @@ describe('HU-10 · Inactivar paciente', () => {
   });
 
   it('CP-418 deniega la inactivación a roles sin permiso', async () => {
-    await expectForbidden(UNAUTHORIZED_ROLES_PATIENT_STATUS, 'PATCH', `/pets/${petId(PAC.luna)}/inactivate`);
+    await expectForbidden(UNAUTHORIZED_ROLES_PATIENT_INACTIVATION, 'PATCH', `/pets/${petId(PAC.luna)}/inactivate`);
     expect(petStatus(PAC.luna)).toBe('ACTIVE');
   });
 
@@ -400,7 +404,7 @@ describe('HU-11 · Activar paciente', () => {
 
   it('CP-439 deniega la activación a roles sin permiso', async () => {
     setPetStatus(PAC.firulais, 'INACTIVE');
-    await expectForbidden(UNAUTHORIZED_ROLES_PATIENT_STATUS, 'PATCH', `/pets/${petId(PAC.firulais)}/activate`);
+    await expectForbidden(UNAUTHORIZED_ROLES_PATIENT_ACTIVATION, 'PATCH', `/pets/${petId(PAC.firulais)}/activate`);
     expect(petStatus(PAC.firulais)).toBe('INACTIVE');
   });
 
@@ -443,15 +447,24 @@ describe('HU-40 · Dar de baja procedimiento del catálogo', () => {
     await api('PATCH', `/procedures/${castracion.id}/deactivate`, { token: await token(EMAIL.manager) });
     const base = appointmentBase();
     const t = await token(EMAIL.receptionist);
+    // Cada procedimiento del catálogo se publica en la agenda como un servicio vinculado por procedure_id.
+    const agendaService = (procedureId: string) => psql(`SELECT id FROM servicios WHERE procedure_id = ${literal(procedureId)}`);
+    const nubeAppointments = () => psql(`SELECT count(*) FROM citas WHERE paciente_id = ${literal(petId(PAC.nube))}`);
     const body = { ...base, clienteId: clientIdByIdentification('1105016669'), pacienteId: petId(PAC.nube) };
-    const inactive = await api('POST', '/scheduling/appointments', { token: t, body: { ...body, servicioId: castracion.id, horaInicio: '12:00' } });
+    const before = nubeAppointments();
+    const inactive = await api('POST', '/scheduling/appointments', {
+      token: t,
+      body: { ...body, servicioId: agendaService(castracion.id), horaInicio: '12:00' },
+    });
+    addApiEvidenceCheck('No se crea la cita con el procedimiento dado de baja', nubeAppointments() === before, nubeAppointments());
     const active = await api('POST', '/scheduling/appointments', {
       token: t,
-      body: { ...body, servicioId: procedure('Ecografía Abdominal QA').id, horaInicio: '13:00' },
+      body: { ...body, servicioId: agendaService(procedure('Ecografía Abdominal QA').id), horaInicio: '13:00' },
     });
-    expect(inactive.status).toBeGreaterThanOrEqual(400);
-    expect(inactive.status).toBeLessThan(500);
+    expect(inactive.status).toBe(400);
+    expect(String(inactive.body.message)).toMatch(/no está (activo|disponible)/);
     expect(active.status).toBeLessThan(300);
+    expect(Number(nubeAppointments())).toBe(Number(before) + 1);
   });
 
   it('CP-459 doble baja concurrente deja un solo registro de auditoría', async () => {
