@@ -25,6 +25,34 @@ import {
 } from '../types';
 import './patients.css';
 
+function EditPatientIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  );
+}
+
+
+function DeactivatePatientIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" /><line x1="8" y1="12" x2="16" y2="12" />
+    </svg>
+  );
+}
+
+function ActivatePatientIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+      <polyline points="16 11 18 13 22 9" />
+    </svg>
+  );
+}
+
+const DEACTIVATION_REASON_MAX = 500;
+
 const statusLabels: Record<PatientStatus, string> = {
   ACTIVE: 'Activo',
   INACTIVE: 'Inactivo',
@@ -41,10 +69,10 @@ export function PatientsPage() {
   const { hasPermission } = useAuth();
   const { showToast, confirm } = useToast();
   const canCreate = hasPermission('pets:create');
+  const canDeactivate = hasPermission('pets:deactivate');
   const canInactivate = hasPermission('pets:inactivate');
   const canCreateClinicalHistory = hasPermission('medical-history:create');
   const canReadClinicalHistory = hasPermission('medical-history:read');
-  void canCreate;
   const {
     search,
     setSearch,
@@ -61,6 +89,10 @@ export function PatientsPage() {
   } = usePatientQuery();
   const [selectedPatient, setSelectedPatient] = useState<PatientSearchItem | null>(null);
   const [clinicalPatient, setClinicalPatient] = useState<PatientSearchItem | null>(null);
+  const [deactivatingPatient, setDeactivatingPatient] = useState<PatientSearchItem | null>(null);
+  const [deactivationReason, setDeactivationReason] = useState('');
+  const [deactivationError, setDeactivationError] = useState<string | null>(null);
+  const [deactivating, setDeactivating] = useState(false);
   const [isModalOpen, setModalOpen] = useState(false);
   // Paciente en edición (HU-08); mientras se edita, la ficha se cierra.
   const [editingPatient, setEditingPatient] = useState<PatientSearchItem | null>(null);
@@ -106,6 +138,42 @@ export function PatientsPage() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isModalOpen, closeModal]);
 
+  const closeDeactivation = useCallback(() => {
+    if (deactivating) return;
+    setDeactivatingPatient(null);
+    setDeactivationReason('');
+    setDeactivationError(null);
+  }, [deactivating]);
+
+  useEffect(() => {
+    if (!deactivatingPatient) return;
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') closeDeactivation(); };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [deactivatingPatient, closeDeactivation]);
+
+  const confirmDeactivation = async () => {
+    if (!deactivatingPatient) return;
+    const reason = deactivationReason.trim();
+    if (!reason) { setDeactivationError('Ingrese el motivo de la baja'); return; }
+    setDeactivating(true);
+    setDeactivationError(null);
+    try {
+      const deactivated = await patientApi.deactivatePatient(deactivatingPatient.id, reason);
+      const updated = { ...deactivatingPatient, ...deactivated };
+      replaceItem(updated);
+      setSelectedPatient((current) => (current?.id === deactivated.id ? { ...current, ...deactivated } : current));
+      setClinicalPatient((current) => (current?.id === deactivated.id ? { ...current, ...deactivated } : current));
+      showToast('Paciente dado de baja exitosamente', 'success');
+      setDeactivatingPatient(null);
+      setDeactivationReason('');
+    } catch (cause) {
+      setDeactivationError(cause instanceof Error ? cause.message : 'No se pudo dar de baja el paciente');
+    } finally {
+      setDeactivating(false);
+    }
+  };
+
   const handleRegister = async (draft: RegisterPatientDraft) => {
     setSaving(true);
     try {
@@ -120,9 +188,19 @@ export function PatientsPage() {
     }
   };
 
-  const canActivate = (patient: PatientSearchItem) => hasPermission('pets:activate') && patient.status === 'INACTIVE';
+  // DEF-S3-35 y DEF-S3-36: solo se activa si el cliente está activo.
+  const canActivate = (patient: PatientSearchItem) =>
+    hasPermission('pets:activate') && patient.status === 'INACTIVE' && patient.client.status === 'ACTIVE';
+  // Aviso en la ficha cuando el paciente no se puede activar por el estado de su cliente.
+  const activationBlockedReason = (patient: PatientSearchItem) => {
+    if (!hasPermission('pets:activate') || patient.status !== 'INACTIVE') return null;
+    if (patient.client.status === 'DEACTIVATED') return 'El cliente está dado de baja: este paciente no se puede activar.';
+    if (patient.client.status === 'INACTIVE') return 'Active primero al cliente para poder activar a este paciente.';
+    return null;
+  };
 
-  // HU-11: confirma la transición Inactivo → Activo y actualiza la ficha y la fila sin recargar.
+  // HU-11: confirma la transición Inactivo → Activo y actualiza la fila (y la ficha, si está abierta) sin recargar.
+  // Se usa desde la ficha y desde la columna «Acciones» de la lista (DEF-S3-38).
   const handleActivate = async (patient: PatientSearchItem) => {
     const accepted = await confirm(
       `¿Confirmas que deseas activar al paciente "${patient.name}"? Su estado pasará de Inactivo a Activo.`,
@@ -136,7 +214,7 @@ export function PatientsPage() {
       await patientApi.activatePatient(patient.id);
       const activated = { ...patient, status: 'ACTIVE' as const };
       replaceItem(activated);
-      setSelectedPatient(activated);
+      setSelectedPatient((current) => (current?.id === patient.id ? activated : current));
       showToast('Paciente activado exitosamente', 'success');
     } catch (cause) {
       showToast(cause instanceof Error ? cause.message : 'No se pudo activar el paciente', 'error');
@@ -145,7 +223,9 @@ export function PatientsPage() {
     }
   };
 
-  const canEdit = (patient: PatientSearchItem) => hasPermission('pets:update') && patient.status !== 'DEACTIVATED';
+  // DEF-S3-23: un paciente de un cliente dado de baja queda en solo lectura.
+  const canEdit = (patient: PatientSearchItem) =>
+    hasPermission('pets:update') && patient.status !== 'DEACTIVATED' && patient.client.status !== 'DEACTIVATED';
 
   const openEdit = (patient: PatientSearchItem) => {
     setSelectedPatient(null);
@@ -191,9 +271,12 @@ export function PatientsPage() {
     setInactivating(true);
     try {
       await patientApi.inactivatePatient(inactivatingPatient.id);
+      const inactivated = { ...inactivatingPatient, status: 'INACTIVE' as const };
+      replaceItem(inactivated);
+      setSelectedPatient((current) => (current?.id === inactivated.id ? inactivated : current));
+      setClinicalPatient((current) => (current?.id === inactivated.id ? inactivated : current));
       showToast('Paciente inactivado exitosamente', 'success');
       setInactivatingPatient(null);
-      runSearch();
     } catch (cause) {
       showToast(cause instanceof Error ? cause.message : 'No se pudo inactivar el paciente', 'error');
     } finally {
@@ -214,7 +297,7 @@ export function PatientsPage() {
           <h2>Pacientes</h2>
           <p>Consulte los pacientes registrados y seleccione uno para ver su ficha.</p>
         </div>
-        {hasPermission('pets:create') && (
+        {canCreate && (
           <button type="button" className="button button--primary" onClick={openModal}>
             <PlusIcon size={16} />
             Nuevo paciente
@@ -300,26 +383,40 @@ export function PatientsPage() {
                     </td>
                     <td>
                       <div className="patients-actions">
-                        {patient.status === 'ACTIVE' && canReadClinicalHistory && (
+                        {canReadClinicalHistory && (
                           <button
                             type="button"
                             className="button button--ghost patients-action-button"
                             onClick={(e) => { e.stopPropagation(); setClinicalPatient(patient); }}
-                            title="Ver historial clínico"
+                            title="Consultar historia clínica"
                           >
                             Historial Clínico
+                          </button>
+                        )}
+                        {/* DEF-S3-38: «Activar» también en la lista para los pacientes inactivos que se pueden activar. */}
+                        {canActivate(patient) && (
+                          <button
+                            type="button"
+                            className="button button--ghost patients-action-button"
+                            disabled={activating}
+                            aria-label={`Activar a ${patient.name}`}
+                            onClick={(e) => { e.stopPropagation(); void handleActivate(patient); }}
+                          >
+                            Activar
                           </button>
                         )}
                         {patient.status === 'ACTIVE' && canInactivate && (
                           <button
                             type="button"
                             className="button button--ghost patients-action-button"
+                            disabled={inactivating}
+                            aria-label={`Inactivar a ${patient.name}`}
                             onClick={(e) => { e.stopPropagation(); setInactivatingPatient(patient); }}
                           >
                             Inactivar
                           </button>
                         )}
-                        {!(patient.status === 'ACTIVE' && (canReadClinicalHistory || canInactivate)) && (
+                        {!canReadClinicalHistory && !canActivate(patient) && !(patient.status === 'ACTIVE' && canInactivate) && (
                           <span style={{ color: '#9ca3af' }}>—</span>
                         )}
                       </div>
@@ -364,13 +461,8 @@ export function PatientsPage() {
       )}
 
       {selectedPatient && (
-        <div
-          className="modal-overlay"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedPatient(null);
-          }}
-        >
+        // DEF-S3-25: la ficha se cierra con «×» (Cerrar ficha), no al hacer clic fuera.
+        <div className="modal-overlay" role="presentation">
           <div className="modal-card patient-detail" role="dialog" aria-modal="true" aria-labelledby="patient-detail-title">
             <div className="modal-card__heading">
               <div className="patient-modal__title">
@@ -402,6 +494,14 @@ export function PatientsPage() {
                 </div>
                 <div><dt>Cédula del cliente</dt><dd>{selectedPatient.client.identification}</dd></div>
                 <div>
+                  <dt>Estado del cliente</dt>
+                  <dd>
+                    <span className={`status-badge status-badge--${statusClasses[selectedPatient.client.status]}`}>
+                      {statusLabels[selectedPatient.client.status]}
+                    </span>
+                  </dd>
+                </div>
+                <div>
                   <dt>Estado</dt>
                   <dd>
                     <span className={`status-badge status-badge--${statusClasses[selectedPatient.status]}`}>
@@ -418,27 +518,92 @@ export function PatientsPage() {
                   <dd>{REPRODUCTIVE_STATUS_LABELS[selectedPatient.reproductiveStatus]}</dd>
                 </div>
                 <div><dt>Color</dt><dd>{selectedPatient.color ?? 'No registrado'}</dd></div>
+                {selectedPatient.status === 'DEACTIVATED' && (
+                  <>
+                    <div><dt>Fecha de baja</dt><dd>{selectedPatient.deactivatedAt ? new Date(selectedPatient.deactivatedAt).toLocaleString() : '—'}</dd></div>
+                    <div><dt>Responsable de baja</dt><dd>{selectedPatient.deactivatedBy ?? '—'}</dd></div>
+                    <div className="patient-detail__full"><dt>Motivo de baja</dt><dd>{selectedPatient.deactivationReason ?? '—'}</dd></div>
+                  </>
+                )}
               </dl>
               <PatientVaccinationsSection key={selectedPatient.id} patient={selectedPatient} />
+              {activationBlockedReason(selectedPatient) && (
+                <p className="inline-notice patient-detail__notice" role="note">{activationBlockedReason(selectedPatient)}</p>
+              )}
+              {(canEdit(selectedPatient) || canActivate(selectedPatient) || (canDeactivate && selectedPatient.status !== 'DEACTIVATED')) && (
+                <div className="patient-detail__section-actions">
+                  <span className="patient-detail__section-label">Acciones del paciente</span>
+                  <div className="patient-detail__action-buttons">
+                    {canEdit(selectedPatient) && (
+                      <button
+                        type="button"
+                        className="patient-action-btn patient-action-btn--edit"
+                        onClick={() => openEdit(selectedPatient)}
+                        disabled={activating}
+                      >
+                        <EditPatientIcon /> Editar
+                      </button>
+                    )}
+                    {canActivate(selectedPatient) && (
+                      <button
+                        type="button"
+                        className="patient-action-btn patient-action-btn--activate"
+                        onClick={() => void handleActivate(selectedPatient)}
+                        disabled={activating}
+                      >
+                        <ActivatePatientIcon /> Activar
+                      </button>
+                    )}
+                    {canDeactivate && selectedPatient.status !== 'DEACTIVATED' && (
+                      <button
+                        type="button"
+                        className="patient-action-btn patient-action-btn--deactivate"
+                        onClick={() => { setDeactivatingPatient(selectedPatient); setDeactivationReason(''); setDeactivationError(null); }}
+                        disabled={activating}
+                      >
+                        <DeactivatePatientIcon /> Dar de baja
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deactivatingPatient && (
+        <div className="modal-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) closeDeactivation(); }}>
+          <div className="modal-card patient-modal" role="dialog" aria-modal="true" aria-labelledby="deactivate-patient-title">
+            <div className="modal-card__heading">
+              <div className="patient-modal__title">
+                <span className="patient-modal__icon"><PawIcon size={20} /></span>
+                <div>
+                  <h3 id="deactivate-patient-title">Dar de baja paciente</h3>
+                  <p>{deactivatingPatient.name} ({deactivatingPatient.code}) · {statusLabels[deactivatingPatient.status]} → De baja</p>
+                </div>
+              </div>
+              <button type="button" className="modal-card__close" aria-label="Cerrar" onClick={closeDeactivation} disabled={deactivating}>×</button>
+            </div>
+            <div className="modal-card__body">
+              <p className="inline-notice inline-notice--warning" role="status" style={{ marginBottom: 16 }}>Esta acción es definitiva. El paciente no podrá usarse en nuevas transacciones ni reactivarse, pero su historial clínico se conservará en modo solo lectura.</p>
+              <div className="field">
+                <textarea
+                  id="deactivation-reason"
+                  aria-label="Motivo de la baja"
+                  className="patient-deactivate-reason"
+                  placeholder="Motivo de la baja *"
+                  value={deactivationReason}
+                  maxLength={DEACTIVATION_REASON_MAX}
+                  onChange={(e) => setDeactivationReason(e.target.value)}
+                  disabled={deactivating}
+                  rows={4}
+                />
+                <div className="field__meta"><span>{deactivationError ? <span className="field__error">{deactivationError}</span> : ' '}</span><span>{deactivationReason.length}/{DEACTIVATION_REASON_MAX}</span></div>
+              </div>
               <div className="patient-detail__actions">
-                {canEdit(selectedPatient) && (
-                  <button type="button" className="button button--primary" disabled={activating} onClick={() => openEdit(selectedPatient)}>
-                    Editar
-                  </button>
-                )}
-                {canActivate(selectedPatient) && (
-                  <button
-                    type="button"
-                    className="button button--primary"
-                    disabled={activating}
-                    onClick={() => void handleActivate(selectedPatient)}
-                  >
-                    {activating ? 'Activando…' : 'Activar'}
-                  </button>
-                )}
-                <button type="button" className="button button--secondary" disabled={activating} onClick={() => setSelectedPatient(null)}>
-                  Cerrar
-                </button>
+                <button type="button" className="button button--ghost" onClick={closeDeactivation} disabled={deactivating}>Cancelar</button>
+                <button type="button" className="button button--danger" onClick={() => void confirmDeactivation()} disabled={deactivating}>{deactivating ? 'Guardando…' : 'Confirmar baja'}</button>
               </div>
             </div>
           </div>
@@ -449,7 +614,6 @@ export function PatientsPage() {
         <div
           className="modal-overlay"
           role="presentation"
-          onMouseDown={(event) => { if (event.target === event.currentTarget) closeEdit(); }}
         >
           <div className="modal-card patient-modal" role="dialog" aria-modal="true" aria-labelledby="patient-edit-title">
             <div className="modal-card__heading">

@@ -12,6 +12,10 @@ const record = {
   applicationDate: new Date(Date.UTC(2026, 4, 15)),
   nextDoseDate: new Date(Date.UTC(2027, 4, 15)),
   observations: null,
+  status: 'ACTIVE',
+  voidReason: null,
+  voidedAt: null,
+  voidedBy: null,
   createdAt: new Date('2026-05-15T16:30:00.000Z'),
   appliedBy: { id: 'u-vet', person: { firstName: 'Valeria', lastName: 'Veterinaria QA' } },
 };
@@ -37,6 +41,10 @@ describe('ListPatientVaccinationsService (HU-21)', () => {
       applicationDate: '15-05-2026',
       nextDoseDate: '15-05-2027',
       observations: null,
+      status: 'ACTIVE',
+      voidReason: null,
+      voidedAt: null,
+      voidedBy: null,
       appliedBy: { id: 'u-vet', fullName: 'Valeria Veterinaria QA' },
       registeredAt: '2026-05-15T16:30:00.000Z',
     }]);
@@ -46,5 +54,27 @@ describe('ListPatientVaccinationsService (HU-21)', () => {
     const service = new ListPatientVaccinationsService({ listByPatient: vi.fn() } as never, { findById: vi.fn(async () => null) } as never);
 
     await expect(service.list('p1')).rejects.toMatchObject({ statusCode: 404, message: 'Paciente no encontrado' });
+  });
+
+  it('incluye estado y datos de anulación en la consulta', async () => {
+    const voidedAt = new Date('2026-06-01T16:30:00.000Z');
+    const voidedRecord = {
+      ...record,
+      status: 'VOIDED',
+      voidReason: 'Lote contaminado',
+      voidedAt,
+      voidedBy: { id: 'u-admin', person: { firstName: 'Mateo', lastName: 'Técnico' } },
+    };
+    const service = new ListPatientVaccinationsService(
+      { listByPatient: vi.fn(async () => [voidedRecord]) } as never,
+      { findById: vi.fn(async () => ({ id: 'p1' })) } as never,
+    );
+
+    await expect(service.list('p1')).resolves.toMatchObject([{
+      status: 'VOIDED',
+      voidReason: 'Lote contaminado',
+      voidedAt: voidedAt.toISOString(),
+      voidedBy: { id: 'u-admin', fullName: 'Mateo Técnico' },
+    }]);
   });
 });

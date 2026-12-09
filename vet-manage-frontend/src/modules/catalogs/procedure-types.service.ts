@@ -1,4 +1,4 @@
-import { getJson, postJson } from '../../infrastructure/api/http-client';
+import { getJson, patchJson, postJson } from '../../infrastructure/api/http-client';
 
 export interface ProcedureType {
   id: string;
@@ -23,5 +23,14 @@ export const procedureTypesApi = {
   },
   register(draft: RegisterProcedureTypeDraft) {
     return postJson<ProcedureType, RegisterProcedureTypeDraft>('/procedure-types', draft);
+  },
+  changeStatus(id: string, isActive: boolean) {
+    return patchJson<ProcedureType, { isActive: boolean }>(`/procedure-types/${id}/status`, { isActive });
+  },
+  inactivate(id: string) {
+    return patchJson<ProcedureType, Record<string, never>>(`/procedure-types/${id}/inactivate`, {});
+  },
+  activate(id: string) {
+    return patchJson<ProcedureType, Record<string, never>>(`/procedure-types/${id}/activate`, {});
   },
 };

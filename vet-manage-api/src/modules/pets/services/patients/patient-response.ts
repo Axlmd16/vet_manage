@@ -15,10 +15,16 @@ export function toPatientItem(patient: PatientSearchRecord): PatientSearchItem {
     reproductiveStatus: patient.reproductiveStatus,
     color: patient.color,
     status: patient.status,
+    deactivatedAt: patient.deactivatedAt?.toISOString() ?? null,
+    deactivationReason: patient.deactivationReason ?? null,
+    deactivatedBy: patient.deactivatedBy?.person
+      ? `${patient.deactivatedBy.person.firstName} ${patient.deactivatedBy.person.lastName}`
+      : null,
     client: {
       firstName: patient.client.person.firstName,
       lastName: patient.client.person.lastName,
       identification: patient.client.person.identification,
+      status: patient.client.status,
     },
     species: { id: patient.species.id, name: patient.species.name },
     breed: { id: patient.breed.id, name: patient.breed.name },
