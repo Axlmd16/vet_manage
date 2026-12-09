@@ -448,6 +448,10 @@ describe('HU-40 · Dar de baja procedimiento del catálogo', () => {
     const base = appointmentBase();
     const t = await token(EMAIL.receptionist);
     // Cada procedimiento del catálogo se publica en la agenda como un servicio vinculado por procedure_id.
+    // Los procedimientos de la semilla se insertan por SQL: la API los publica al consultar los servicios de agenda,
+    // igual que al abrir el formulario 'Registrar cita presencial'.
+    const services = await api('GET', '/scheduling/services', { token: t });
+    expect(services.status).toBe(200);
     const agendaService = (procedureId: string) => psql(`SELECT id FROM servicios WHERE procedure_id = ${literal(procedureId)}`);
     const nubeAppointments = () => psql(`SELECT count(*) FROM citas WHERE paciente_id = ${literal(petId(PAC.nube))}`);
     const body = { ...base, clienteId: clientIdByIdentification('1105016669'), pacienteId: petId(PAC.nube) };
