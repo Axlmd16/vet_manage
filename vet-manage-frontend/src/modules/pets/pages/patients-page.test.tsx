@@ -136,6 +136,16 @@ describe('PatientsPage', () => {
     expect(screen.getByText('Canino · Labrador')).toBeInTheDocument();
     expect(screen.getByText('Ana Pérez')).toBeInTheDocument();
     expect(screen.getByText('Activo')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Consultar historia clínica' })).toBeInTheDocument();
+  });
+
+  it('oculta la acción de historia clínica sin medical-history:read', async () => {
+    canReadClinical = false;
+    vi.mocked(patientApi.searchPatients).mockResolvedValue(patientPage());
+    renderPage();
+
+    await screen.findByRole('table', { name: /pacientes/i });
+    expect(screen.queryByRole('button', { name: 'Consultar historia clínica' })).not.toBeInTheDocument();
   });
 
   it('busca con el término ingresado y reinicia la página', async () => {
