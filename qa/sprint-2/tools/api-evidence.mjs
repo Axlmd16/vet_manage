@@ -166,7 +166,7 @@ if (existsSync(resultsPath)) {
   const run = readJson(resultsPath);
   for (const suite of run.testResults ?? []) {
     for (const assertion of suite.assertionResults ?? []) {
-      const cp = /(CP-\d{3})/.exec(assertion.fullName ?? assertion.title ?? '')?.[1];
+      const cp = /(CP-\d{3}(?:\.\d+)?)/.exec(assertion.fullName ?? assertion.title ?? '')?.[1];
       if (cp) {
         resultMap.set(cp, {
           status: assertion.status,
@@ -179,7 +179,7 @@ if (existsSync(resultsPath)) {
 }
 
 const items = readdirSync(dataDir)
-  .filter((name) => /^CP-\d{3}\.json$/.test(name))
+  .filter((name) => /^CP-\d{3}(?:\.\d+)?\.json$/.test(name))
   .map((name) => {
     const data = readJson(join(dataDir, name));
     const result = resultMap.get(data.cp) ?? {};

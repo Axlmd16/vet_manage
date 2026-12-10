@@ -35,6 +35,12 @@ if ((${#RESULTS[@]})); then
 else
   log "Ninguna suite ejecutada; el entorno está listo para agregar pruebas."
 fi
+
+# Genera reporte de matriz documental (no bloqueante) para contabilizar CP del sprint.
+if [[ -f "$ROOT/qa/sprint-2/tools/case-matrix-report.mjs" ]]; then
+  run "Matriz documental de casos (reporte)" node "$ROOT/qa/sprint-2/tools/case-matrix-report.mjs" || true
+fi
+
 if ((${#RESULTS[@]})) && printf '%s\n' "${RESULTS[@]}" | grep -q "con fallas"; then
   exit 1
 fi
