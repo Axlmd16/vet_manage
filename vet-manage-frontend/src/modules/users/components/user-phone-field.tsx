@@ -14,7 +14,7 @@ type UserPhoneFieldProps = {
   onNumberChange: (value: string) => void;
 };
 
-// Teléfono del usuario (HU-51 y HU-53): código de país editable (por defecto +593, Ecuador) y número.
+// Teléfono del usuario (HU-52 y HU-54): código de país editable (por defecto +593, Ecuador) y número.
 export function UserPhoneField({
   code, number, required = false, hint, error, disabled = false, placeholder = PHONE_PLACEHOLDER, onCodeChange, onNumberChange,
 }: UserPhoneFieldProps) {

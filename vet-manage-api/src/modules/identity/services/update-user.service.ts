@@ -39,7 +39,7 @@ export class UpdateUserService {
     private readonly mail: MailService,
   ) {}
 
-  // Actualiza nombre, apellido, correo y teléfono de un usuario (HU-53). La cédula nunca se modifica.
+  // Actualiza nombre, apellido, correo y teléfono de un usuario (HU-54). La cédula nunca se modifica.
   async update(id: string, input: UpdateUserDto, actorId: string): Promise<UpdateUserResult> {
     const data = validateUserContact(input);
 

@@ -17,7 +17,7 @@ export default () => ({
     jwtSecret: process.env.JWT_SECRET,
     jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '15m',
     sessionExpiresIn: process.env.SESSION_EXPIRES_IN ?? '12h',
-    // Vigencia en minutos del enlace de recuperación de contraseña (HU-58).
+    // Vigencia en minutos del enlace de recuperación de contraseña (HU-59).
     passwordResetTtlMinutes: Number(process.env.PASSWORD_RESET_TTL_MINUTES ?? 30),
   },
   rbac: {

@@ -13,7 +13,7 @@ export type PasswordResetTokenRow = {
   };
 };
 
-// Acceso a la tabla password_reset_tokens (HU-58); siempre con el cliente de la transacción.
+// Acceso a la tabla password_reset_tokens (HU-59); siempre con el cliente de la transacción.
 @Injectable()
 export class PasswordResetTokenRepository {
   // Marca como reemplazados los enlaces sin usar de la cuenta, para que solo sirva el más reciente.

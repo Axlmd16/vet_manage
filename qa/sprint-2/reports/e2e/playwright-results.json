@@ -1,0 +1,224 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/leoma/octavo/calidad/vet_manage/qa/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "sprint-2/e2e/playwright.config.ts",
+      "--grep",
+      "CP-200|CP-201"
+    ],
+    "configFile": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/e2e/playwright.config.ts",
+    "rootDir": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/e2e/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/e2e/global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/reports/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/reports/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/e2e/tests",
+        "snapshotDir": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/e2e/tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 45000,
+        "use": {
+          "baseURL": "http://localhost:5184",
+          "locale": "es-EC",
+          "timezoneId": "America/Guayaquil",
+          "screenshot": "on",
+          "trace": "retain-on-failure",
+          "video": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "../reports/playwright-html",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../reports/e2e/playwright-results.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "../reports/e2e/playwright-junit.xml"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "sprint2-ui.qa.spec.ts",
+      "file": "sprint2-ui.qa.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CP-200 La búsqueda de especies controla caracteres y longitud",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1306,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T19:27:14.175Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/reports/test-results/sprint2-ui.qa-CP-200-La-bú-0600f-trola-caracteres-y-longitud-chromium/test-finished-1.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db5874d3d669ad4e71c4-7541403da52ed5f05300",
+          "file": "sprint2-ui.qa.spec.ts",
+          "line": 332,
+          "column": 1
+        },
+        {
+          "title": "CP-201 La búsqueda de especies sin coincidencias muestra el mensaje vacío",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1043,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T19:27:15.603Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/leoma/octavo/calidad/vet_manage/qa/sprint-2/reports/test-results/sprint2-ui.qa-CP-201-La-bú-e61e4-as-muestra-el-mensaje-vacío-chromium/test-finished-1.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db5874d3d669ad4e71c4-5d349bb18105a0c22e3b",
+          "file": "sprint2-ui.qa.spec.ts",
+          "line": 351,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-09T19:27:11.017Z",
+    "duration": 5709.61,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

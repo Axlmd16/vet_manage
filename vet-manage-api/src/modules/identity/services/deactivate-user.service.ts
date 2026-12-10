@@ -81,7 +81,7 @@ export class DeactivateUserService {
       const hasClientRole = activeAssignments.some((assignment) => assignment.role.category === 'CLIENT');
       const staffAssignments = current.userRoles.filter((assignment) => assignment.role.category === 'STAFF');
 
-      // Si la persona también es Cliente, conserva su acceso como Cliente y se retiran solo los roles de personal (HU-61, escenario 11).
+      // Si la persona también es Cliente, conserva su acceso como Cliente y se retiran solo los roles de personal (HU-62, escenario 11).
       if (hasClientRole) {
         if (staffAssignments.length === 0) {
           throw new ApiException(DEACTIVATE_USER_MESSAGES.clientOnly, 400, [], 'USER_CLIENT_ONLY');

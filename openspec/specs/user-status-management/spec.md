@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Activación e inactivación temporal de cuentas de usuario del personal (`PATCH /api/v1/users/:id/status`), protegiendo la integridad operativa y el control de acceso (HU-55, RF-59, R-12).
+Activación e inactivación temporal de cuentas de usuario del personal (`PATCH /api/v1/users/:id/status`), protegiendo la integridad operativa y el control de acceso (HU-56, RF-59, R-12).
 
 ## Requirements
 

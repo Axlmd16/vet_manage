@@ -1,22 +1,22 @@
 # Autenticación, usuarios y auditoría
 
-Historias de usuario del Módulo 1 – Historial Clínico (HU-51 a HU-61).
+Historias de usuario del Módulo 1 – Historial Clínico (HU-52 a HU-62).
 
 | HU | Nombre | Actor |
 | --- | --- | --- |
-| HU-51 | Registrar usuario | Administrador |
-| HU-52 | Consultar usuarios | Administrador |
-| HU-53 | Actualizar datos de usuario | Administrador |
-| HU-54 | Asignar y quitar roles al usuario | Administrador |
-| HU-55 | Activar e inactivar cuenta de usuario | Administrador |
-| HU-56 | Gestionar permisos por rol | Administrador |
-| HU-57 | Iniciar sesión | Todos los roles del sistema |
-| HU-58 | Recuperar contraseña | Todos los roles del sistema |
-| HU-59 | Cambiar contraseña | Todos los roles del sistema |
-| HU-60 | Consultar y exportar auditoría del sistema | Administrador |
-| HU-61 | Dar de baja usuario | Administrador |
+| HU-52 | Registrar usuario | Administrador |
+| HU-53 | Consultar usuarios | Administrador |
+| HU-54 | Actualizar datos de usuario | Administrador |
+| HU-55 | Asignar y quitar roles al usuario | Administrador |
+| HU-56 | Activar e inactivar cuenta de usuario | Administrador |
+| HU-57 | Gestionar permisos por rol | Administrador |
+| HU-58 | Iniciar sesión | Todos los roles del sistema |
+| HU-59 | Recuperar contraseña | Todos los roles del sistema |
+| HU-60 | Cambiar contraseña | Todos los roles del sistema |
+| HU-61 | Consultar y exportar auditoría del sistema | Administrador |
+| HU-62 | Dar de baja usuario | Administrador |
 
-## HU-51 · Registrar usuario
+## HU-52 · Registrar usuario
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -111,7 +111,7 @@ Y debe mostrar el mensaje "No tiene permisos para realizar esta acción".
 
 ---
 
-## HU-52 · Consultar usuarios
+## HU-53 · Consultar usuarios
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -192,7 +192,7 @@ Y debe mostrar el mensaje "No tiene permisos para realizar esta acción".
 
 ---
 
-## HU-53 · Actualizar datos de usuario
+## HU-54 · Actualizar datos de usuario
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -284,7 +284,7 @@ Y debe mostrar el mensaje "No tiene permisos para realizar esta acción". .
 
 ---
 
-## HU-54 · Asignar y quitar roles al usuario
+## HU-55 · Asignar y quitar roles al usuario
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -369,7 +369,7 @@ Y debe mostrar el mensaje "No tiene permisos para realizar esta acción".
 
 ---
 
-## HU-55 · Activar e inactivar cuenta de usuario
+## HU-56 · Activar e inactivar cuenta de usuario
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -453,7 +453,7 @@ Y debe mostrar el mensaje "No tiene permisos para realizar esta acción".
 
 ---
 
-## HU-56 · Gestionar permisos por rol
+## HU-57 · Gestionar permisos por rol
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -529,7 +529,7 @@ Y debe mostrar el mensaje "No tiene permisos para realizar esta acción".
 
 ---
 
-## HU-57 · Iniciar sesión
+## HU-58 · Iniciar sesión
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -616,12 +616,12 @@ Y debe mostrar el mensaje "Su cuenta se encuentra desactivada. Contacte al admin
 ```gherkin
 Dado que el usuario tiene una contraseña temporal.
 Cuando inicia sesión por primera vez.
-Entonces el sistema debe llevarlo al cambio obligatorio de contraseña (HU-48).
+Entonces el sistema debe llevarlo al cambio obligatorio de contraseña (HU-49).
 ```
 
 ---
 
-## HU-58 · Recuperar contraseña
+## HU-59 · Recuperar contraseña
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -708,7 +708,7 @@ Y podrá solicitar un nuevo enlace cuando hayan pasado 15 minutos desde la prime
 
 ---
 
-## HU-59 · Cambiar contraseña
+## HU-60 · Cambiar contraseña
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -783,7 +783,7 @@ Entonces el sistema debe regresarlo al formulario de cambio de contraseña.
 
 ---
 
-## HU-60 · Consultar y exportar auditoría del sistema
+## HU-61 · Consultar y exportar auditoría del sistema
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -900,7 +900,7 @@ Entonces debe aparecer un registro con la acción "Exportar", su usuario y la fe
 
 ---
 
-## HU-61 · Dar de baja usuario
+## HU-62 · Dar de baja usuario
 
 | Actor | Requisitos vinculados |
 | --- | --- |

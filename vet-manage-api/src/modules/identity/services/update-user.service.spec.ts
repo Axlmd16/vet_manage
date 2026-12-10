@@ -200,7 +200,7 @@ describe('UpdateUserService', () => {
   });
 });
 
-describe('UsersController (HU-53)', () => {
+describe('UsersController (HU-54)', () => {
   it('exige users:read para consultar y users:update para actualizar', () => {
     expect(Reflect.getMetadata(PERMISSIONS_METADATA, UsersController.prototype.get)).toEqual(['users:read']);
     expect(Reflect.getMetadata(PERMISSIONS_METADATA, UsersController.prototype.update)).toEqual(['users:update']);
