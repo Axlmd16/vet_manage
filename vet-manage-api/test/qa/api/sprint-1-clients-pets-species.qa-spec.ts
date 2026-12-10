@@ -157,7 +157,7 @@ describe('HU-07 Registrar datos del paciente (API)', () => {
   it.each([
     ['inexistente', '31-02-2024', 'Fecha de nacimiento inválida'],
     // En Sprint 3 (PR #73) las fechas futuras devuelven su motivo específico.
-    ['futura', '01-01-2099', 'La fecha de nacimiento no puede ser posterior a hoy'],
+    ['futura', '01-01-2099', 'La fecha de nacimiento no puede ser posterior a la fecha actual'],
   ])('CP-07-07/08 rechaza una fecha %s', async (_, birthDate, expectedMessage) => {
     const response = await api().post('/pets').set(bearer(recep)).send(body({ birthDate }));
     expect(response.status).toBe(400);
