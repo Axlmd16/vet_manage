@@ -388,9 +388,10 @@ export function PatientsPage() {
                             type="button"
                             className="button button--ghost patients-action-button"
                             onClick={(e) => { e.stopPropagation(); setClinicalPatient(patient); }}
+                            aria-label="Consultar historia clínica"
                             title="Consultar historia clínica"
                           >
-                            Historial Clínico
+                            Consultar historia clínica
                           </button>
                         )}
                         {/* DEF-S3-38: «Activar» también en la lista para los pacientes inactivos que se pueden activar. */}
