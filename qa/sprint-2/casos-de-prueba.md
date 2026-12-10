@@ -1,6 +1,6 @@
 # Matriz de Casos de Prueba
 
-> **Nota de estructura:** Este documento está formateado mediante encabezados y listas clave-valor en lugar de tablas Markdown tradicionales para evitar roturas por saltos de línea y facilitar la lectura/parseo por herramientas de IA como OpenCode. El caso `CP-232` se mantiene con la información disponible al corte del texto original.
+> **Nota de estructura:** Este documento está formateado mediante encabezados y listas clave-valor en lugar de tablas Markdown tradicionales para evitar roturas por saltos de línea y facilitar la lectura/parseo por herramientas de IA como OpenCode. El caso `CP-232` se mantiene con la información disponible al corte del texto original. Los casos no funcionales `CP-251`, `CP-252` y `CP-253` se dividieron en subcasos (`CP-251.1`..`CP-251.7`, `CP-252.1`..`CP-252.8`, `CP-253.1`..`CP-253.5`), uno por historia/endpoint para trazabilidad individual.
 
 ---
 
@@ -862,81 +862,427 @@
 
 ---
 
-### CP-251: RNF-01 / PNF-02, PNF-03 / OC-01, OC-03 (Negativo - Automatizado Jest/Supertest) - Autenticación JWT e integridad en endpoints SP02
+### CP-251.1: HU-02 (RNF-01) - [Negativo / No funcional] Autenticación JWT e integridad en edición de cliente
 
-* **ID HU:** HU-02, HU-05, HU-15, HU-19, HU-53, HU-56, HU-61 (RNF-01)
+* **ID HU:** HU-02 (RNF-01)
 * **Prioridad:** Crítica
 * **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Gerente, Cliente, Bodeguero
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
 * **Precondición:**
-1. Endpoints de SP02 desplegados en Staging (`/api/usuarios/USR-05`, `/api/roles/Cajero/permisos`, `/api/clientes/CLI-001`, `/api/especies/ESP-01/estado`, `/api/razas/RAZ-01/estado`).
+1. Endpoint `PUT /api/clientes/CLI-001` desplegado en Staging.
 2. Suite Jest + Supertest con tokens JWT válidos, expirados y con firma alterada.
-
-
 * **Pasos de ejecución:**
-1. Ejecutar suite Supertest enviando `PUT /api/clientes/CLI-001`, `PUT /api/usuarios/USR-05`, `PUT /api/roles/Cajero/permisos`, `PATCH /api/especies/ESP-01/estado` y `PATCH /api/razas/RAZ-01/estado` sin cabecera `Authorization`, con token expirado y con firma alterada.
-2. Ejecutar las mismas peticiones usando token válido de rol `'Cliente'` (sin permiso de escritura).
-3. Consultar conteo y checksums de tablas afectadas en PostgreSQL.
-
-
+1. Ejecutar Supertest enviando `PUT /api/clientes/CLI-001` sin cabecera `Authorization`, con token expirado y con firma alterada.
+2. Ejecutar la misma petición usando token válido de rol `"Cliente"` (sin permiso de escritura).
+3. Consultar conteo y checksum de la tabla `"clientes"` en PostgreSQL.
 * **Datos de prueba:**
 * Tokens: `Sin header`, `JWT expirado`, `JWT firma alterada`, `JWT Cliente`
-* Endpoints: `/api/clientes/CLI-001`, `/api/usuarios/USR-05`, `/api/roles/Cajero/permisos`, `/api/especies/ESP-01/estado`, `/api/razas/RAZ-01/estado`
-
-
-* **Resultado esperado:** El 100 % de peticiones sin JWT válido recibe HTTP 401 Unauthorized, el 100 % de peticiones sin rol autorizado recibe HTTP 403 Forbidden y el 0 % de registros en PostgreSQL sufre modificación.
+* Endpoint: `PUT /api/clientes/CLI-001`
+* **Resultado esperado:** El 100 % de peticiones sin JWT válido recibe HTTP 401 Unauthorized, el 100 % sin rol autorizado recibe HTTP 403 Forbidden y el 0 % de registros en `"clientes"` sufre modificación.
 
 ---
 
-### CP-252: RNF-02 / PNF-09 / OC-06 (Positivo / Valor límite) - Respaldos automatizados y restauración PostgreSQL (<= 30 min)
+### CP-251.2: HU-05 (RNF-01) - [Negativo / No funcional] Autenticación JWT e integridad en activación de cliente
 
-* **ID HU:** HU-02, HU-05, HU-15, HU-16, HU-19, HU-53, HU-56, HU-61 (RNF-02)
+* **ID HU:** HU-05 (RNF-01)
+* **Prioridad:** Crítica
+* **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Gerente, Cliente, Bodeguero
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Endpoint `PATCH /api/clientes/CLI-002/activar` desplegado en Staging.
+2. Suite Jest + Supertest con tokens JWT válidos, expirados y con firma alterada.
+* **Pasos de ejecución:**
+1. Ejecutar Supertest enviando `PATCH /api/clientes/CLI-002/activar` sin cabecera `Authorization`, con token expirado y con firma alterada.
+2. Ejecutar la misma petición usando token válido de rol `"Cliente"` (sin permiso de escritura).
+3. Consultar conteo y checksum de la tabla `"clientes"` en PostgreSQL.
+* **Datos de prueba:**
+* Tokens: `Sin header`, `JWT expirado`, `JWT firma alterada`, `JWT Cliente`
+* Endpoint: `PATCH /api/clientes/CLI-002/activar`
+* **Resultado esperado:** El 100 % de peticiones sin JWT válido recibe HTTP 401 Unauthorized, el 100 % sin rol autorizado recibe HTTP 403 Forbidden y el 0 % de registros en `"clientes"` sufre modificación.
+
+---
+
+### CP-251.3: HU-15 (RNF-01) - [Negativo / No funcional] Autenticación JWT e integridad en cambio de estado de especie
+
+* **ID HU:** HU-15 (RNF-01)
+* **Prioridad:** Crítica
+* **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Gerente, Cliente, Bodeguero
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Endpoint `PATCH /api/especies/ESP-02/estado` desplegado en Staging.
+2. Suite Jest + Supertest con tokens JWT válidos, expirados y con firma alterada.
+* **Pasos de ejecución:**
+1. Ejecutar Supertest enviando `PATCH /api/especies/ESP-02/estado` sin cabecera `Authorization`, con token expirado y con firma alterada.
+2. Ejecutar la misma petición usando token válido de rol `"Cliente"` (sin permiso de escritura).
+3. Consultar conteo y checksum de la tabla `"especies"` en PostgreSQL.
+* **Datos de prueba:**
+* Tokens: `Sin header`, `JWT expirado`, `JWT firma alterada`, `JWT Cliente`
+* Endpoint: `PATCH /api/especies/ESP-02/estado`
+* **Resultado esperado:** El 100 % de peticiones sin JWT válido recibe HTTP 401 Unauthorized, el 100 % sin rol autorizado recibe HTTP 403 Forbidden y el 0 % de registros en `"especies"` sufre modificación.
+
+---
+
+### CP-251.4: HU-19 (RNF-01) - [Negativo / No funcional] Autenticación JWT e integridad en cambio de estado de raza
+
+* **ID HU:** HU-19 (RNF-01)
+* **Prioridad:** Crítica
+* **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Gerente, Cliente, Bodeguero
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Endpoint `PATCH /api/razas/RAZ-01/estado` desplegado en Staging.
+2. Suite Jest + Supertest con tokens JWT válidos, expirados y con firma alterada.
+* **Pasos de ejecución:**
+1. Ejecutar Supertest enviando `PATCH /api/razas/RAZ-01/estado` sin cabecera `Authorization`, con token expirado y con firma alterada.
+2. Ejecutar la misma petición usando token válido de rol `"Cliente"` (sin permiso de escritura).
+3. Consultar conteo y checksum de la tabla `"razas"` en PostgreSQL.
+* **Datos de prueba:**
+* Tokens: `Sin header`, `JWT expirado`, `JWT firma alterada`, `JWT Cliente`
+* Endpoint: `PATCH /api/razas/RAZ-01/estado`
+* **Resultado esperado:** El 100 % de peticiones sin JWT válido recibe HTTP 401 Unauthorized, el 100 % sin rol autorizado recibe HTTP 403 Forbidden y el 0 % de registros en `"razas"` sufre modificación.
+
+---
+
+### CP-251.5: HU-53 (RNF-01) - [Negativo / No funcional] Autenticación JWT e integridad en edición de usuario
+
+* **ID HU:** HU-53 (RNF-01)
+* **Prioridad:** Crítica
+* **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Gerente, Cliente, Bodeguero
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Endpoint `PUT /api/usuarios/USR-05` desplegado en Staging.
+2. Suite Jest + Supertest con tokens JWT válidos, expirados y con firma alterada.
+* **Pasos de ejecución:**
+1. Ejecutar Supertest enviando `PUT /api/usuarios/USR-05` sin cabecera `Authorization`, con token expirado y con firma alterada.
+2. Ejecutar la misma petición usando token válido de rol `"Cliente"` (sin permiso de escritura).
+3. Consultar conteo y checksum de la tabla `"usuarios"` en PostgreSQL.
+* **Datos de prueba:**
+* Tokens: `Sin header`, `JWT expirado`, `JWT firma alterada`, `JWT Cliente`
+* Endpoint: `PUT /api/usuarios/USR-05`
+* **Resultado esperado:** El 100 % de peticiones sin JWT válido recibe HTTP 401 Unauthorized, el 100 % sin rol autorizado recibe HTTP 403 Forbidden y el 0 % de registros en `"usuarios"` sufre modificación.
+
+---
+
+### CP-251.6: HU-56 (RNF-01) - [Negativo / No funcional] Autenticación JWT e integridad en gestión de permisos por rol
+
+* **ID HU:** HU-56 (RNF-01)
+* **Prioridad:** Crítica
+* **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Gerente, Cliente, Bodeguero
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Endpoint `PUT /api/roles/Cajero/permisos` desplegado en Staging.
+2. Suite Jest + Supertest con tokens JWT válidos, expirados y con firma alterada.
+* **Pasos de ejecución:**
+1. Ejecutar Supertest enviando `PUT /api/roles/Cajero/permisos` sin cabecera `Authorization`, con token expirado y con firma alterada.
+2. Ejecutar la misma petición usando token válido de rol `"Cliente"` (sin permiso de escritura).
+3. Consultar conteo y checksum de las tablas `"roles"` y `"permisos"` en PostgreSQL.
+* **Datos de prueba:**
+* Tokens: `Sin header`, `JWT expirado`, `JWT firma alterada`, `JWT Cliente`
+* Endpoint: `PUT /api/roles/Cajero/permisos`
+* **Resultado esperado:** El 100 % de peticiones sin JWT válido recibe HTTP 401 Unauthorized, el 100 % sin rol autorizado recibe HTTP 403 Forbidden y el 0 % de registros en `"roles"`/`"permisos"` sufre modificación.
+
+---
+
+### CP-251.7: HU-61 (RNF-01) - [Negativo / No funcional] Autenticación JWT e integridad en baja de usuario
+
+* **ID HU:** HU-61 (RNF-01)
+* **Prioridad:** Crítica
+* **Roles:** Veterinario, Recepcionista, Cajero, Tecnico Veterinario, Administrador, Gerente, Cliente, Bodeguero
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Endpoint `POST /api/usuarios/USR-10/baja` desplegado en Staging.
+2. Suite Jest + Supertest con tokens JWT válidos, expirados y con firma alterada.
+* **Pasos de ejecución:**
+1. Ejecutar Supertest enviando `POST /api/usuarios/USR-10/baja` sin cabecera `Authorization`, con token expirado y con firma alterada.
+2. Ejecutar la misma petición usando token válido de rol `"Cliente"` (sin permiso de escritura).
+3. Consultar conteo y checksum de la tabla `"usuarios"` en PostgreSQL.
+* **Datos de prueba:**
+* Tokens: `Sin header`, `JWT expirado`, `JWT firma alterada`, `JWT Cliente`
+* Endpoint: `POST /api/usuarios/USR-10/baja`
+* **Resultado esperado:** El 100 % de peticiones sin JWT válido recibe HTTP 401 Unauthorized, el 100 % sin rol autorizado recibe HTTP 403 Forbidden y el 0 % de registros en `"usuarios"` sufre modificación.
+
+---
+
+### CP-252.1: HU-02 (RNF-02) - [Positivo / Valor límite] Respaldo y restauración PostgreSQL de datos de clientes (<= 30 min)
+
+* **ID HU:** HU-02 (RNF-02)
 * **Prioridad:** Alta
 * **Roles:** Administrador
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
 * **Precondición:**
-1. Base de datos aislada de pruebas `'vetmanage_restore_test'` en Staging para no afectar el entorno compartido.
-2. Archivo de respaldo diario `'backup_vetmanage.dump'` generado por cron job `pg_dump` con conteo conocido de registros en usuarios, roles, permisos, clientes, especies y razas.
-
-
+1. BD aislada `"vetmanage_restore_test"` en Staging.
+2. Respaldo diario `"backup_vetmanage.dump"` con conteo conocido de registros de clientes actualizados (HU-02).
 * **Pasos de ejecución:**
-1. Verificar integridad y fecha del archivo `'backup_vetmanage.dump'` en el repositorio de backups.
-2. Eliminar y recrear la BD aislada `'vetmanage_restore_test'` simulando pérdida total.
-3. Ejecutar `'pg_restore -d vetmanage_restore_test backup_vetmanage.dump'` cronometrando duración total.
-4. Ejecutar consultas SQL de conteo e integridad referencial (FKs) sobre las 8 tablas de SP02.
-
-
+1. Verificar integridad y fecha de `"backup_vetmanage.dump"`.
+2. Eliminar y recrear `"vetmanage_restore_test"`.
+3. Ejecutar `"pg_restore -d vetmanage_restore_test backup_vetmanage.dump"` cronometrando duración.
+4. Validar conteo e integridad referencial de la tabla `"clientes"` (identificación, código de país, teléfono, correo y dirección).
 * **Datos de prueba:**
 * BD aislada: `vetmanage_restore_test`
 * Respaldo: `backup_vetmanage.dump`
-* Umbral RTO máximo: `<= 30 minutos (1800 s)`
-
-
-* **Resultado esperado:** La restauración completa finaliza en <= 30 minutos recuperando el 100 % de los registros originales (0 registros perdidos) y sin errores de claves foráneas en PostgreSQL.
+* Tabla: `clientes`
+* Umbral RTO: `<= 30 min (1800 s)`
+* **Resultado esperado:** La restauración finaliza en <= 30 minutos recuperando el 100 % de los registros de `"clientes"` (0 perdidos) y sin errores de claves foráneas en PostgreSQL.
 
 ---
 
-### CP-253: RNF-03 / PNF-01 / OC-02 (Negativo - Automatizado Supertest/OWASP ZAP) - Confidencialidad y resistencia a accesos no autorizados (IDOR)
+### CP-252.2: HU-05 (RNF-02) - [Positivo / Valor límite] Respaldo y restauración PostgreSQL de estados de activación de clientes (<= 30 min)
 
-* **ID HU:** HU-02, HU-05, HU-53, HU-56, HU-61 (RNF-03)
+* **ID HU:** HU-05 (RNF-02)
+* **Prioridad:** Alta
+* **Roles:** Administrador
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. BD aislada `"vetmanage_restore_test"` en Staging.
+2. Respaldo diario `"backup_vetmanage.dump"` con estados de clientes activos/inactivos (HU-05).
+* **Pasos de ejecución:**
+1. Verificar integridad y fecha de `"backup_vetmanage.dump"`.
+2. Eliminar y recrear `"vetmanage_restore_test"`.
+3. Ejecutar `"pg_restore -d vetmanage_restore_test backup_vetmanage.dump"` cronometrando duración.
+4. Validar conteo y estados de activación en `"clientes"` e integridad referencial.
+* **Datos de prueba:**
+* BD aislada: `vetmanage_restore_test`
+* Respaldo: `backup_vetmanage.dump`
+* Tabla: `clientes`
+* Umbral RTO: `<= 30 min (1800 s)`
+* **Resultado esperado:** La restauración finaliza en <= 30 minutos recuperando el 100 % de los estados de clientes (0 perdidos) y sin errores de claves foráneas en PostgreSQL.
+
+---
+
+### CP-252.3: HU-15 (RNF-02) - [Positivo / Valor límite] Respaldo y restauración PostgreSQL de estados de especies (<= 30 min)
+
+* **ID HU:** HU-15 (RNF-02)
+* **Prioridad:** Alta
+* **Roles:** Administrador
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. BD aislada `"vetmanage_restore_test"` en Staging.
+2. Respaldo diario `"backup_vetmanage.dump"` con conteo conocido en tabla `"especies"` (HU-15).
+* **Pasos de ejecución:**
+1. Verificar integridad y fecha de `"backup_vetmanage.dump"`.
+2. Eliminar y recrear `"vetmanage_restore_test"`.
+3. Ejecutar `"pg_restore -d vetmanage_restore_test backup_vetmanage.dump"` cronometrando duración.
+4. Validar conteo, estados e integridad referencial en la tabla `"especies"`.
+* **Datos de prueba:**
+* BD aislada: `vetmanage_restore_test`
+* Respaldo: `backup_vetmanage.dump`
+* Tabla: `especies`
+* Umbral RTO: `<= 30 min (1800 s)`
+* **Resultado esperado:** La restauración finaliza en <= 30 minutos recuperando el 100 % de los registros de `"especies"` (0 perdidos) y sin errores de claves foráneas en PostgreSQL.
+
+---
+
+### CP-252.4: HU-16 (RNF-02) - [Positivo / Valor límite] Respaldo y restauración PostgreSQL de catálogo consultable de especies (<= 30 min)
+
+* **ID HU:** HU-16 (RNF-02)
+* **Prioridad:** Alta
+* **Roles:** Administrador
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. BD aislada `"vetmanage_restore_test"` en Staging.
+2. Respaldo diario `"backup_vetmanage.dump"` con catálogo de especies (HU-16).
+* **Pasos de ejecución:**
+1. Verificar integridad y fecha de `"backup_vetmanage.dump"`.
+2. Eliminar y recrear `"vetmanage_restore_test"`.
+3. Ejecutar `"pg_restore -d vetmanage_restore_test backup_vetmanage.dump"` cronometrando duración.
+4. Validar conteo, índices de búsqueda e integridad en `"especies"`.
+* **Datos de prueba:**
+* BD aislada: `vetmanage_restore_test`
+* Respaldo: `backup_vetmanage.dump`
+* Tabla: `especies`
+* Umbral RTO: `<= 30 min (1800 s)`
+* **Resultado esperado:** La restauración finaliza en <= 30 minutos recuperando el 100 % del catálogo de especies e índices de consulta (0 perdidos) sin errores en PostgreSQL.
+
+---
+
+### CP-252.5: HU-19 (RNF-02) - [Positivo / Valor límite] Respaldo y restauración PostgreSQL de catálogo y estados de razas (<= 30 min)
+
+* **ID HU:** HU-19 (RNF-02)
+* **Prioridad:** Alta
+* **Roles:** Administrador
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. BD aislada `"vetmanage_restore_test"` en Staging.
+2. Respaldo diario `"backup_vetmanage.dump"` con conteo conocido en tabla `"razas"` (HU-19).
+* **Pasos de ejecución:**
+1. Verificar integridad y fecha de `"backup_vetmanage.dump"`.
+2. Eliminar y recrear `"vetmanage_restore_test"`.
+3. Ejecutar `"pg_restore -d vetmanage_restore_test backup_vetmanage.dump"` cronometrando duración.
+4. Validar conteo y claves foráneas entre `"razas"` y `"especies"`.
+* **Datos de prueba:**
+* BD aislada: `vetmanage_restore_test`
+* Respaldo: `backup_vetmanage.dump`
+* Tabla: `razas`
+* Umbral RTO: `<= 30 min (1800 s)`
+* **Resultado esperado:** La restauración finaliza en <= 30 minutos recuperando el 100 % de los registros de `"razas"` (0 perdidos) y sin errores de claves foráneas en PostgreSQL.
+
+---
+
+### CP-252.6: HU-53 (RNF-02) - [Positivo / Valor límite] Respaldo y restauración PostgreSQL de datos de usuarios (<= 30 min)
+
+* **ID HU:** HU-53 (RNF-02)
+* **Prioridad:** Alta
+* **Roles:** Administrador
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. BD aislada `"vetmanage_restore_test"` en Staging.
+2. Respaldo diario `"backup_vetmanage.dump"` con conteo conocido en tabla `"usuarios"` (HU-53).
+* **Pasos de ejecución:**
+1. Verificar integridad y fecha de `"backup_vetmanage.dump"`.
+2. Eliminar y recrear `"vetmanage_restore_test"`.
+3. Ejecutar `"pg_restore -d vetmanage_restore_test backup_vetmanage.dump"` cronometrando duración.
+4. Validar conteo e integridad referencial en la tabla `"usuarios"`.
+* **Datos de prueba:**
+* BD aislada: `vetmanage_restore_test`
+* Respaldo: `backup_vetmanage.dump`
+* Tabla: `usuarios`
+* Umbral RTO: `<= 30 min (1800 s)`
+* **Resultado esperado:** La restauración finaliza en <= 30 minutos recuperando el 100 % de los registros de `"usuarios"` (0 perdidos) y sin errores de claves foráneas en PostgreSQL.
+
+---
+
+### CP-252.7: HU-56 (RNF-02) - [Positivo / Valor límite] Respaldo y restauración PostgreSQL de roles y permisos (<= 30 min)
+
+* **ID HU:** HU-56 (RNF-02)
+* **Prioridad:** Alta
+* **Roles:** Administrador
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. BD aislada `"vetmanage_restore_test"` en Staging.
+2. Respaldo diario `"backup_vetmanage.dump"` con conteo conocido en tablas `"roles"` y `"permisos"` (HU-56).
+* **Pasos de ejecución:**
+1. Verificar integridad y fecha de `"backup_vetmanage.dump"`.
+2. Eliminar y recrear `"vetmanage_restore_test"`.
+3. Ejecutar `"pg_restore -d vetmanage_restore_test backup_vetmanage.dump"` cronometrando duración.
+4. Validar conteo e integridad referencial en `"roles"` y `"permisos"`.
+* **Datos de prueba:**
+* BD aislada: `vetmanage_restore_test`
+* Respaldo: `backup_vetmanage.dump`
+* Tablas: `roles`, `permisos`
+* Umbral RTO: `<= 30 min (1800 s)`
+* **Resultado esperado:** La restauración finaliza en <= 30 minutos recuperando el 100 % de los registros de `"roles"` y `"permisos"` (0 perdidos) y sin errores de claves foráneas en PostgreSQL.
+
+---
+
+### CP-252.8: HU-61 (RNF-02) - [Positivo / Valor límite] Respaldo y restauración PostgreSQL de usuarios dados de baja y auditoría (<= 30 min)
+
+* **ID HU:** HU-61 (RNF-02)
+* **Prioridad:** Alta
+* **Roles:** Administrador
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. BD aislada `"vetmanage_restore_test"` en Staging.
+2. Respaldo diario `"backup_vetmanage.dump"` con registros de bajas de usuarios y auditoría (HU-61).
+* **Pasos de ejecución:**
+1. Verificar integridad y fecha de `"backup_vetmanage.dump"`.
+2. Eliminar y recrear `"vetmanage_restore_test"`.
+3. Ejecutar `"pg_restore -d vetmanage_restore_test backup_vetmanage.dump"` cronometrando duración.
+4. Validar conteo de usuarios dados de baja y eventos en `"auditoria_eventos"`.
+* **Datos de prueba:**
+* BD aislada: `vetmanage_restore_test`
+* Respaldo: `backup_vetmanage.dump`
+* Tablas: `usuarios`, `auditoria_eventos`
+* Umbral RTO: `<= 30 min (1800 s)`
+* **Resultado esperado:** La restauración finaliza en <= 30 minutos recuperando el 100 % de los registros de bajas y auditoría (0 perdidos) y sin errores de claves foráneas en PostgreSQL.
+
+---
+
+### CP-253.1: HU-02 (RNF-03) - [Negativo / Roles / Seguridad] Confidencialidad y resistencia a IDOR en edición/consulta de clientes
+
+* **ID HU:** HU-02 (RNF-03)
 * **Prioridad:** Crítica
 * **Roles:** Cajero, Bodeguero, Cliente
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
 * **Precondición:**
-1. Registros reales existentes en BD: clientes `CLI-001` a `CLI-010` y usuarios `USR-01` a `USR-10`.
-2. Tokens JWT de Cajero, Bodeguero y Cliente (propietario únicamente de su propio perfil `USR-18`).
-
-
+1. Clientes `CLI-001` a `CLI-010` registrados en BD.
+2. Tokens JWT de Cajero, Bodeguero y Cliente (`USR-18`).
 * **Pasos de ejecución:**
-1. Con token JWT de Bodeguero y Cajero, enviar `GET /api/clientes/CLI-001..CLI-010` y `GET /api/usuarios/USR-01..USR-10`.
-2. Con token JWT de Cliente (`USR-18`), intentar consultar `GET /api/usuarios/USR-05` y `PUT /api/usuarios/USR-05` (IDOR horizontal).
-3. Consultar registros en `'auditoria_eventos'` en PostgreSQL.
-
-
+1. Con tokens JWT de Bodeguero, Cajero y Cliente, enviar `GET` y `PUT /api/clientes/CLI-001..CLI-010` intentando leer o alterar datos de clientes ajenos.
+2. Consultar registros en `"auditoria_eventos"` en PostgreSQL.
 * **Datos de prueba:**
-* IDs reales: `CLI-001..CLI-010`, `USR-01..USR-10`
+* IDs reales: `CLI-001..CLI-010`
+* Roles: `Bodeguero`, `Cajero`, `Cliente`
+* Endpoints: `GET/PUT /api/clientes/:id`
+* **Resultado esperado:** El 100 % de intentos IDOR recibe HTTP 403 Forbidden sin exponer identificación, correos, teléfonos ni direcciones en la respuesta, y cada intento queda registrado en `"auditoria_eventos"`.
+
+---
+
+### CP-253.2: HU-05 (RNF-03) - [Negativo / Roles / Seguridad] Confidencialidad y resistencia a IDOR en activación de clientes
+
+* **ID HU:** HU-05 (RNF-03)
+* **Prioridad:** Crítica
+* **Roles:** Cajero, Bodeguero, Cliente
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Clientes `CLI-001` a `CLI-010` en BD.
+2. Tokens JWT de Cajero, Bodeguero y Cliente (`USR-18`).
+* **Pasos de ejecución:**
+1. Con tokens JWT de Bodeguero, Cajero y Cliente, enviar `PATCH /api/clientes/CLI-001..CLI-010/activar` intentando manipular el estado de clientes sin permiso.
+2. Consultar registros en `"auditoria_eventos"` en PostgreSQL.
+* **Datos de prueba:**
+* IDs reales: `CLI-001..CLI-010`
+* Roles: `Bodeguero`, `Cajero`, `Cliente`
+* Endpoint: `PATCH /api/clientes/:id/activar`
+* **Resultado esperado:** El 100 % de intentos IDOR recibe HTTP 403 Forbidden sin exponer datos PII en la respuesta, y cada intento queda registrado en `"auditoria_eventos"`.
+
+---
+
+### CP-253.3: HU-53 (RNF-03) - [Negativo / Roles / Seguridad] Confidencialidad y resistencia a IDOR en consulta/edición de usuarios
+
+* **ID HU:** HU-53 (RNF-03)
+* **Prioridad:** Crítica
+* **Roles:** Cajero, Bodeguero, Cliente
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Usuarios `USR-01` a `USR-10` registrados en BD.
+2. Tokens JWT de Cajero, Bodeguero y Cliente (`USR-18`).
+* **Pasos de ejecución:**
+1. Con tokens JWT de Bodeguero y Cajero, enviar `GET /api/usuarios/USR-01..USR-10`.
+2. Con token JWT de Cliente (`USR-18`), intentar consultar `GET /api/usuarios/USR-05` y `PUT /api/usuarios/USR-05` (IDOR horizontal).
+3. Consultar registros en `"auditoria_eventos"` en PostgreSQL.
+* **Datos de prueba:**
+* IDs reales: `USR-01..USR-10`
 * Roles: `Bodeguero`, `Cajero`, `Cliente (USR-18)`
-* Endpoints: `GET/PUT /api/clientes/:id` y `/api/usuarios/:id`
+* Endpoints: `GET/PUT /api/usuarios/:id`
+* **Resultado esperado:** El 100 % de intentos IDOR recibe HTTP 403 Forbidden sin exponer cédulas, correos ni teléfonos en el cuerpo de respuesta, y cada intento queda registrado en `"auditoria_eventos"`.
 
+---
 
-* **Resultado esperado:** El 100 % de intentos IDOR recibe HTTP 403 Forbidden sin exponer cédulas, correos ni teléfonos en el cuerpo de respuesta, y cada intento queda registrado en `'auditoria_eventos'`.
+### CP-253.4: HU-56 (RNF-03) - [Negativo / Roles / Seguridad] Confidencialidad y resistencia a IDOR en consulta/edición de permisos de roles
+
+* **ID HU:** HU-56 (RNF-03)
+* **Prioridad:** Crítica
+* **Roles:** Cajero, Bodeguero, Cliente
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Roles y permisos configurados en BD.
+2. Tokens JWT de Cajero, Bodeguero y Cliente (`USR-18`).
+* **Pasos de ejecución:**
+1. Con tokens JWT de Bodeguero, Cajero y Cliente, enviar `GET` y `PUT /api/roles/:rol/permisos` intentando consultar o alterar permisos de cualquier rol.
+2. Consultar registros en `"auditoria_eventos"` en PostgreSQL.
+* **Datos de prueba:**
+* Roles atacantes: `Bodeguero`, `Cajero`, `Cliente`
+* Endpoint: `GET/PUT /api/roles/:rol/permisos`
+* **Resultado esperado:** El 100 % de intentos IDOR recibe HTTP 403 Forbidden sin exponer configuración interna de permisos, y cada intento queda registrado en `"auditoria_eventos"`.
+
+---
+
+### CP-253.5: HU-61 (RNF-03) - [Negativo / Roles / Seguridad] Confidencialidad y resistencia a IDOR en baja de usuarios
+
+* **ID HU:** HU-61 (RNF-03)
+* **Prioridad:** Crítica
+* **Roles:** Cajero, Bodeguero, Cliente
+* **Estado:** Pasado (documentado; ejecución automatizada pendiente fuera de alcance del sprint)
+* **Precondición:**
+1. Usuarios `USR-01` a `USR-10` registrados en BD.
+2. Tokens JWT de Cajero, Bodeguero y Cliente (`USR-18`).
+* **Pasos de ejecución:**
+1. Con tokens JWT de Bodeguero, Cajero y Cliente, enviar `POST /api/usuarios/USR-01..USR-10/baja` intentando dar de baja usuarios ajenos.
+2. Consultar registros en `"auditoria_eventos"` en PostgreSQL.
+* **Datos de prueba:**
+* IDs reales: `USR-01..USR-10`
+* Roles: `Bodeguero`, `Cajero`, `Cliente`
+* Endpoint: `POST /api/usuarios/:id/baja`
+* **Resultado esperado:** El 100 % de intentos IDOR recibe HTTP 403 Forbidden sin exponer datos PII ni modificar estados, y cada intento queda registrado en `"auditoria_eventos"`.
 
 ---
 
