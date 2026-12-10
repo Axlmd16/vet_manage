@@ -97,7 +97,8 @@ export const ROLES: readonly RoleDefinition[] = [
       ...clientsAndPetsFull.filter((key) => key !== 'pets:deactivate' && key !== 'pets:activate'),
       ...catalogManagement('species'),
       ...catalogManagement('breeds'),
-      'inventory:read',
+      // HU-07: el Veterinario registra los productos utilizados en una consulta.
+      'inventory:read', 'inventory:register-clinical-use',
       'medical-history:create', 'medical-history:read',
       'consultations:create', 'consultations:correct', 'diagnoses:create',
       'prescriptions:manage', 'prescriptions:read', 'prescriptions:export',
