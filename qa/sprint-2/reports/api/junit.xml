@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="75" failures="0" errors="0" time="6.98255998">
+    <testsuite name="test/qa/api/sprint-2.qa-spec.ts" timestamp="2026-12-10T02:59:09.972Z" hostname="LaPoderosa" tests="75" failures="0" errors="0" skipped="74" time="6.98255998">
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-173 actualización exitosa con los tres roles autorizados" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-174 rechaza correos con formato inválido" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-175 rechaza teléfono de contacto con 6 dígitos" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-176 acepta límites válidos de código de país y teléfono" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-177 rechaza teléfono de contacto con 13 dígitos" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-178 rechaza nombre y apellido de cliente con 2 caracteres" time="4.267313077">
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-181 rechaza código de país inválido y teléfono con letras o símbolos" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-182 preserva tipo y número de identificación aunque se envíen alterados en la API" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-183 rechaza campos obligatorios vacíos o con solo espacios" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-02 · Gestión y edición de clientes &gt; CP-184 bloquea la edición a Cajero y Bodeguero" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-05 · Activación y estado de clientes &gt; CP-185 activa clientes inactivos y registra auditoría" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-05 · Activación y estado de clientes &gt; CP-186 rechaza activar un cliente ya activo sin duplicar auditoría" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-05 · Activación y estado de clientes &gt; CP-187 bloquea operaciones de un cliente inactivo (parcial: sin facturación/tienda)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-05 · Activación y estado de clientes &gt; CP-188 restablece operaciones tras activar al cliente (parcial: sin tienda)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-05 · Activación y estado de clientes &gt; CP-189 conserva datos y registros con 0 y más de 10 historiales (parcial: sin historia clínica)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-05 · Activación y estado de clientes &gt; CP-190 impide activar un cliente dado de baja" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-05 · Activación y estado de clientes &gt; CP-192 bloquea la activación a Cajero y Bodeguero" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-15 · Gestión de estados de especies &gt; CP-193 inactiva una especie activa" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-15 · Gestión de estados de especies &gt; CP-194 activa una especie inactiva" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-15 · Gestión de estados de especies &gt; CP-195 rechaza transiciones de estado redundantes por API" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-15 · Gestión de estados de especies &gt; CP-196 bloquea el cambio de estado a roles sin permiso" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-15 · Gestión de estados de especies &gt; CP-197 controla catálogo activo, especie inactiva y catálogo vacío" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-16 · Consulta y búsqueda de especies &gt; CP-203 bloquea la consulta a Cajero y Bodeguero" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-16 · Consulta y búsqueda de especies &gt; CP-204 carga concurrente de 10 búsquedas en menos de 2 segundos (parcial: sin k6/JMeter)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-19 · Gestión de Razas &gt; CP-205 inactiva una raza activa" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-19 · Gestión de Razas &gt; CP-206 activa una raza inactiva" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-19 · Gestión de Razas &gt; CP-207 rechaza transiciones redundantes y roles sin permiso" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-19 · Gestión de Razas &gt; CP-208 impide razas inactivas, especies sin razas activas y razas de especie inactiva" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-19 · Gestión de Razas &gt; CP-209 permite seleccionar la raza reactivada para tres roles" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-19 · Gestión de Razas &gt; CP-211 conserva nombre, descripción y especie tras inactivar y reactivar" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-212 actualiza datos de contacto y registra auditoría" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-213 aplica límites exactos de teléfono, nombre y apellido" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-214 cambia el correo y permite el login con el nuevo (parcial: sin bandeja de correo)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-215 rechaza el correo anterior tras el cambio" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-216 acepta correo de 254 caracteres y rechaza 255" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-217 rechaza correo duplicado en todas sus variantes" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-218 guarda cambios conservando el correo propio" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-219 impide reutilizar correo de baja y resuelve concurrencia con UNIQUE" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-220 rechaza formatos inválidos de correo y teléfono" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-221 rechaza campos obligatorios vacíos o con solo espacios" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-222 ignora la cédula alterada enviada por API" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-224 rechaza la edición de un usuario dado de baja" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-225 deniega la edición a Gerente, Recepcionista y Veterinario" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-53 · Edición de datos de usuarios &gt; CP-226 conserva el cambio de correo aunque falla el aviso (parcial: sin cola de reintentos SMTP)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-56 · Matriz de roles y permisos &gt; CP-227 asigna clients:create al Recepcionista y verifica el acceso" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-56 · Matriz de roles y permisos &gt; CP-228 retira medical-history:read del Cajero" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-56 · Matriz de roles y permisos &gt; CP-229 revoca permisos con la sesión abierta (parcial: sin /historias/:id)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-56 · Matriz de roles y permisos &gt; CP-230 guarda 0 y el 100 % de permisos del Bodeguero" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-56 · Matriz de roles y permisos &gt; CP-231 aplica la unión de permisos del usuario multi-rol" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-56 · Matriz de roles y permisos &gt; CP-232 niega una acción sin permiso en ningún rol (parcial: matriz incompleta)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-56 · Matriz de roles y permisos &gt; CP-233 niega acceso directo sin permiso (parcial: sin /historias/:id)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-56 · Matriz de roles y permisos &gt; CP-234 protege los permisos obligatorios del rol Administrador" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-56 · Matriz de roles y permisos &gt; CP-236 deniega la gestión de permisos al Gerente" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-237 da de baja al usuario con motivo y registra auditoría" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-238 conserva lo registrado por el usuario (parcial: sin 120 atenciones clínicas)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-239 niega el login con la cuenta dada de baja" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-240 cierra la sesión abierta en la siguiente acción" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-241 da de baja una cuenta inactiva" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-242 impide activar, editar y asignar roles a una cuenta dada de baja" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-243 exige el motivo de la baja" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-245 impide dar de baja al último Administrador activo" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-246 impide dar de baja la propia cuenta" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-247 quita solo el rol de personal cuando la persona también es Cliente" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="HU-61 · Dar de baja usuario &gt; CP-248 deniega la baja al Gerente" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-249 da de baja a una persona con rol dual y conserva únicamente el acceso Cliente" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-250 niega la baja de personal a los 7 roles sin permiso (USR-19 mapeado a luisTorresActive)" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-251 rechaza JWT ausente, expirado, alterado y tokens Cliente sin modificar PostgreSQL" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-252 respalda y restaura una base aislada conservando filas y checksums" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-253 bloquea IDOR de Bodeguero, Cajero y Cliente y audita los intentos" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-254 valida TLS/HSTS y cifrado de PII en reposo" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-255 ejecuta la matriz 7x9 y aplica revocación en caliente" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-256 comprueba el límite de inactividad de 30 minutos" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-257 registra auditoría completa e inmutable de operaciones críticas" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-262 verifica pipeline CI, Quality Gate y cobertura &gt;= 70%" time="0">
+            <skipped/>
+        </testcase>
+        <testcase classname="test/qa/api/sprint-2.qa-spec.ts" name="SP02 · Seguridad, RNF y resiliencia &gt; CP-267 exige idempotencia ante dos peticiones concurrentes idénticas" time="0">
+            <skipped/>
+        </testcase>
+    </testsuite>
+</testsuites>

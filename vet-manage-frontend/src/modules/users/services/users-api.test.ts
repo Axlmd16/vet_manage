@@ -85,7 +85,7 @@ describe('usersApi.changeStatus', () => {
   });
 });
 
-describe('usersApi.get y update (HU-53)', () => {
+describe('usersApi.get y update (HU-54)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

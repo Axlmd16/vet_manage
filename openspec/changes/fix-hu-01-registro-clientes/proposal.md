@@ -27,4 +27,4 @@ _Ninguna. Se corrige una capacidad existente._
 - Frontend: `clients/form-rules.ts`, `client-register-page.tsx`, `clients/types.ts` y sus pruebas.
 - Pruebas: unitarias de API/frontend y nuevo archivo e2e `test/clients/client-registration.e2e-spec.ts`.
 - Datos: sin migración; `identification @unique`, `role_category` y `Person.address` ya existen. Se conservan la contraseña del personal y las asociaciones Cliente → Paciente.
-- Documentación funcional de origen: `docs/specifications/client-registration-spec.md`, `docs/modulo-1-historial-clinico/diagramas/clases.md`, `matriz-roles-permisos.md` e historias HU-01, HU-07, HU-12 y HU-51.
+- Documentación funcional de origen: `docs/specifications/client-registration-spec.md`, `docs/modulo-1-historial-clinico/diagramas/clases.md`, `matriz-roles-permisos.md` e historias HU-01, HU-07, HU-12 y HU-52.

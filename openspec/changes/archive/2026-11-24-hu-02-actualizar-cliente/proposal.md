@@ -26,4 +26,4 @@ Hoy un cliente solo se puede registrar (HU-01), consultar (HU-06) e inactivar (H
 - **Permisos**: no cambian. La matriz (sección 2.2) da «Actualizar cliente» a Gerente, Veterinario y Recepcionista, que ya tienen `clients:update` en `roles.catalog.ts`.
 - **Base de datos**: sin migraciones; los datos de contacto ya viven en `Person` y el estado en `Client`, como en el diagrama de clases (`Cliente` «esUna» `Persona`; una persona se guarda una sola vez aunque sea cliente y empleado).
 - **Frontend** (`vet-manage-frontend/src/modules/clients/`): nuevo modal de edición, cliente de API `update`, reglas de validación en `form-rules.ts` y pruebas.
-- **Relación con HU-53**: HU-53 (Actualizar datos de usuario) también edita `Person`; las reglas de correo y teléfono de este cambio deben servirle.
+- **Relación con HU-54**: HU-54 (Actualizar datos de usuario) también edita `Person`; las reglas de correo y teléfono de este cambio deben servirle.

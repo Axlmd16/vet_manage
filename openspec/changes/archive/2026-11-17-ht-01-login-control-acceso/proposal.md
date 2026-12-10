@@ -13,7 +13,7 @@ La base de identidad ya tiene los modelos de usuarios, roles y permisos, pero no
 - Agregar un guard de autenticación que verifica en cada petición que el usuario exista y esté activo, y un guard de permisos con el decorador `@RequirePermissions` que consulta los permisos vigentes en la base de datos.
 - **BREAKING**: la API exige las variables `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_IDENTIFICATION`, `ADMIN_FIRST_NAME` y `ADMIN_LAST_NAME`; sin ellas no arranca. Docker Compose las provee con valores de desarrollo.
 
-Fuera de alcance: el endpoint de inicio de sesión, el bloqueo por intentos fallidos y los mensajes al usuario (HU-57).
+Fuera de alcance: el endpoint de inicio de sesión, el bloqueo por intentos fallidos y los mensajes al usuario (HU-58).
 
 ## Capabilities
 

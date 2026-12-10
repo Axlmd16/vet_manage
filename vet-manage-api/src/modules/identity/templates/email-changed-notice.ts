@@ -7,7 +7,7 @@ export type EmailChangedNoticeInput = {
   newEmail: string;
 };
 
-// Aviso al correo anterior de que el correo de acceso cambió (HU-53).
+// Aviso al correo anterior de que el correo de acceso cambió (HU-54).
 export function renderEmailChangedNotice(input: EmailChangedNoticeInput): RenderedEmail {
   const subject = 'Su correo de acceso a VetManage cambió';
 

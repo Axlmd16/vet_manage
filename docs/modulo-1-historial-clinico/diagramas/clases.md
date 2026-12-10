@@ -1,7 +1,7 @@
 # Diagrama de clases – Módulo 1: Historial Médico
 
 **Proyecto:** VetManage · **Grupo:** 1 · **Versión:** 2.0 (17-11-2026)
-**Base:** historias de usuario HU-01 a HU-61 del Módulo 1 (incluye Autenticación y Autorización).
+**Base:** historias de usuario HU-01 a HU-62 del Módulo 1 (incluye Autenticación y Autorización).
 
 Este es el diagrama de clases lógico del Módulo 1. VetManage es un monolito, así que es un solo modelo de dominio: los Módulos 2 (Agendamiento de citas) y 3 (Inventario y ventas) parten de estas mismas clases y agregan las suyas.
 
@@ -364,7 +364,7 @@ Son tres acciones distintas:
 
 - **Cliente, Paciente y Usuario** usan los tres estados (`EstadoRegistro`). Al dar de baja se guardan la fecha y el motivo; quién lo hizo queda en la auditoría.
 - **Especie, Raza, TipoProcedimiento y Procedimiento** son catálogos y solo se activan o inactivan (`EstadoCatalogo`), como dicen las HU-15, HU-19, HU-38 y HU-40. Un valor inactivo deja de aparecer en los selectores, pero los registros que ya lo usan no cambian.
-- Los registros clínicos no se dan de baja: las vacunas y desparasitaciones se **anulan** (HU-24, HU-28), los archivos se **retiran** (HU-50) y las atenciones, los procedimientos y los antecedentes se **corrigen** con una nota (HU-29, HU-32, HU-42).
+- Los registros clínicos no se dan de baja: las vacunas y desparasitaciones se **anulan** (HU-24, HU-28), los archivos se **retiran** (HU-51) y las atenciones, los procedimientos y los antecedentes se **corrigen** con una nota (HU-29, HU-32, HU-42).
 
 ## 5. Clases
 
@@ -372,12 +372,12 @@ Son tres acciones distintas:
 
 | Clase | Qué representa | HU |
 |---|---|---|
-| `Persona` | Datos de identificación de una persona: cédula (única), nombres, apellidos, teléfono y correo. Una persona se registra una sola vez aunque sea cliente y empleado a la vez. | HU-01, HU-51 |
+| `Persona` | Datos de identificación de una persona: cédula (única), nombres, apellidos, teléfono y correo. Una persona se registra una sola vez aunque sea cliente y empleado a la vez. | HU-01, HU-52 |
 | `Cliente` | Rol de *cliente* de una persona: dueño de las mascotas. Tiene dirección y estado propios. | HU-01 a HU-06 |
-| `Usuario` | Cuenta de acceso de una persona, con su clave, estado y roles. El personal siempre tiene cuenta; el cliente solo si se le permite ingresar. | HU-51 a HU-59, HU-61 |
-| `Rol` | Administrador, Gerente, Veterinario, Técnico Veterinario, Recepcionista, Cajero, Bodeguero o Cliente. Una cuenta puede tener varios. | HU-54, HU-56 |
-| `Permiso` | Lo que un rol puede hacer (por ejemplo «Registrar cliente»). Lo administra el Administrador. | HU-56 |
-| `Auditoria` | Registro de solo lectura de cada acción: fecha y hora, usuario, rol, acción, módulo y registro afectado. | HU-60 |
+| `Usuario` | Cuenta de acceso de una persona, con su clave, estado y roles. El personal siempre tiene cuenta; el cliente solo si se le permite ingresar. | HU-52 a HU-60, HU-62 |
+| `Rol` | Administrador, Gerente, Veterinario, Técnico Veterinario, Recepcionista, Cajero, Bodeguero o Cliente. Una cuenta puede tener varios. | HU-55, HU-57 |
+| `Permiso` | Lo que un rol puede hacer (por ejemplo «Registrar cliente»). Lo administra el Administrador. | HU-57 |
+| `Auditoria` | Registro de solo lectura de cada acción: fecha y hora, usuario, rol, acción, módulo y registro afectado. | HU-61 |
 
 ### 5.2 Pacientes y catálogos
 
@@ -392,13 +392,13 @@ Son tres acciones distintas:
 
 | Clase | Qué representa | HU |
 |---|---|---|
-| `ActoClinico` | Abstracta. Lo común a la atención y al procedimiento: fecha y hora, observaciones, estado, responsable, receta, insumos, archivos y correcciones. | HU-30 a HU-32, HU-43 a HU-50 |
+| `ActoClinico` | Abstracta. Lo común a la atención y al procedimiento: fecha y hora, observaciones, estado, responsable, receta, insumos, archivos y correcciones. | HU-30 a HU-32, HU-43 a HU-51 |
 | `AtencionClinica` | La consulta. Siempre nace de una cita en estado «En Curso», y una cita tiene como máximo una atención. Guarda la razón de la cita y el diagnóstico. | HU-30, HU-31 |
 | `ProcedimientoClinico` | Un procedimiento ejecutado en un paciente, con hora de inicio y fin. Puede salir de una atención o hacerse sin consulta (por ejemplo una cirugía programada con su propia cita). | HU-41 |
 | `NotaCorreccion` | Corrección de una atención, de un procedimiento o de los antecedentes. El registro original no se modifica. | HU-29, HU-32, HU-42 |
 | `Receta` / `DetalleReceta` | Receta del acto clínico y sus medicamentos (nombre, presentación, concentración, dosis con unidad, vía, frecuencia y duración). Se edita mientras la atención está en curso. | HU-34 a HU-36 |
 | `InsumoUtilizado` | Cantidad de un insumo de la farmacia que se usó en un acto clínico. | HU-43, HU-44 |
-| `ArchivoClinico` | Archivo PDF, JPG, PNG o DICOM de hasta 50 MB. Retirarlo no lo borra: guarda motivo, fecha y responsable. | HU-45 a HU-50 |
+| `ArchivoClinico` | Archivo PDF, JPG, PNG o DICOM de hasta 50 MB. Retirarlo no lo borra: guarda motivo, fecha y responsable. | HU-45 a HU-51 |
 | `TipoProcedimiento` | Clasificación del catálogo (Cirugía, Imagenología…). | HU-37, HU-38 |
 | `Procedimiento` | Procedimiento del catálogo, con precio base, requisitos y si requiere hospitalización. | HU-39, HU-40 |
 | `InsumoRequerido` | Lista predefinida de insumos y cantidades que exige un procedimiento del catálogo. | HU-39 |
@@ -425,7 +425,7 @@ Son tres acciones distintas:
 | Relación | Tipo | Lectura |
 |---|---|---|
 | Usuario `0..1` → `1` Persona «perteneceA» | Asociación | Una persona tiene como máximo una cuenta, y cada cuenta es de una persona. |
-| Cliente `0..1` → `1` Persona «esUna» | Asociación | Una persona puede ser cliente o no. Si una clienta luego entra a trabajar, se le agrega un rol a su cuenta y no se duplica la persona (HU-51, escenario 3). |
+| Cliente `0..1` → `1` Persona «esUna» | Asociación | Una persona puede ser cliente o no. Si una clienta luego entra a trabajar, se le agrega un rol a su cuenta y no se duplica la persona (HU-52, escenario 3). |
 | Usuario `0..*` → `1..*` Rol «tiene» | Asociación | Una cuenta tiene al menos un rol y puede tener varios (por ejemplo Gerente y Administrador). |
 | Rol `0..*` — `1..*` Permiso «otorga» | Asociación | Los permisos de un usuario son la suma de los permisos de sus roles. |
 | Cliente `1` ◇ `0..*` Paciente «esDueñoDe» | Agregación | Dar de baja al cliente no borra a sus mascotas. |
@@ -444,8 +444,8 @@ Son tres acciones distintas:
 
 | Patrón | Dónde | Por qué |
 |---|---|---|
-| Party y Role (Fowler) | `Persona` con los roles `Cliente` y `Usuario` | Una misma persona puede ser cliente y empleado; sus datos se guardan una sola vez (HU-51 y HU-61, escenarios con «Ana Ruiz»). |
-| Control de acceso basado en roles | `Usuario → Rol → Permiso` | Los accesos se cambian asignando permisos o roles, sin tocar el modelo (HU-54, HU-56). |
+| Party y Role (Fowler) | `Persona` con los roles `Cliente` y `Usuario` | Una misma persona puede ser cliente y empleado; sus datos se guardan una sola vez (HU-52 y HU-62, escenarios con «Ana Ruiz»). |
+| Control de acceso basado en roles | `Usuario → Rol → Permiso` | Los accesos se cambian asignando permisos o roles, sin tocar el modelo (HU-55, HU-57). |
 | Item–Description (Coad) | `Especie/Raza ← Paciente`, `TipoProcedimiento/Procedimiento ← ProcedimientoClinico` | Separa el catálogo de lo que se le hizo a un paciente; inactivar un valor del catálogo no altera lo registrado. |
 | Transaction–Line Item (Coad) | `Receta ◆ DetalleReceta`, `ActoClinico ◆ InsumoUtilizado`, `Procedimiento ◆ InsumoRequerido` | Un encabezado con varias líneas, cada una con su cantidad o indicación. |
 | Quantity (Fowler) | `Cantidad` (valor + unidad) | La dosis siempre lleva una cantidad mayor a cero y su unidad. |

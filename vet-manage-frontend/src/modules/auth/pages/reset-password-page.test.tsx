@@ -40,7 +40,7 @@ async function openForm() {
   };
 }
 
-describe('ResetPasswordPage (HU-58)', () => {
+describe('ResetPasswordPage (HU-59)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(authApi.validatePasswordReset).mockResolvedValue({ valid: true });

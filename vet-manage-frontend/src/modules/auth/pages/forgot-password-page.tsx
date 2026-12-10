@@ -5,7 +5,7 @@ import { EMAIL_PATTERN, RECOVERY_MESSAGES } from '../password-recovery-rules';
 import { authApi } from '../services/auth-api';
 import { PasswordRecoveryLayout, RecoveryAlert, RecoveryField } from './password-recovery-layout';
 
-// Solicitud del enlace de recuperación (HU-58): la respuesta es la misma exista o no la cuenta.
+// Solicitud del enlace de recuperación (HU-59): la respuesta es la misma exista o no la cuenta.
 export function ForgotPasswordPage() {
   const location = useLocation();
   const [email, setEmail] = useState(() => (location.state as { email?: string } | null)?.email ?? '');

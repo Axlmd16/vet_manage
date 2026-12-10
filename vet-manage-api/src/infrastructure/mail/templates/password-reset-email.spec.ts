@@ -7,7 +7,7 @@ const input = {
   ttlMinutes: 30,
 };
 
-describe('renderPasswordResetEmail (HU-58)', () => {
+describe('renderPasswordResetEmail (HU-59)', () => {
   it('incluye el enlace y la vigencia de 30 minutos en el texto y en el HTML', () => {
     const { subject, text, html } = renderPasswordResetEmail(input);
 

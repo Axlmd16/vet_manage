@@ -47,7 +47,7 @@ export type UserListItem = {
   status: UserStatus;
 };
 
-// Datos de un usuario para su ficha y su formulario de edición (HU-53).
+// Datos de un usuario para su ficha y su formulario de edición (HU-54).
 export type UserDetail = {
   id: string;
   identification: string;

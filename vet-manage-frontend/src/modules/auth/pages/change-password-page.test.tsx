@@ -54,7 +54,7 @@ function renderWithAuth(initialPath = '/change-password', mustChangePassword = f
   return { clearMustChangePassword };
 }
 
-describe('ChangePasswordPage & mandatory redirect (HU-59)', () => {
+describe('ChangePasswordPage & mandatory redirect (HU-60)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
