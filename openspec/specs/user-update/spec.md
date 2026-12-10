@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Actualización de los datos de contacto de un usuario del personal en la API (`GET` y `PATCH /api/v1/users/:id`, HU-53): validación con los mensajes de los criterios de aceptación, cédula inmutable, correo único sin distinguir mayúsculas, aviso al correo anterior, rechazo de usuarios dados de baja, auditoría y permisos `users:read` y `users:update`.
+Actualización de los datos de contacto de un usuario del personal en la API (`GET` y `PATCH /api/v1/users/:id`, HU-54): validación con los mensajes de los criterios de aceptación, cédula inmutable, correo único sin distinguir mayúsculas, aviso al correo anterior, rechazo de usuarios dados de baja, auditoría y permisos `users:read` y `users:update`.
 
 ## Requirements
 ### Requirement: Consultar los datos de un usuario
@@ -49,7 +49,7 @@ El sistema SHALL conservar sin cambios la cédula del usuario al actualizarlo; l
 - **THEN** el sistema ignora ese campo, actualiza los demás datos y la cédula no cambia
 
 ### Requirement: Validar los datos del usuario al actualizar
-El sistema SHALL usar los mensajes de los criterios de aceptación de HU-53. El sistema SHALL exigir primer nombre, primer apellido, correo y teléfono. El correo MUST tener formato válido y hasta 255 caracteres. El teléfono MUST ser nacional de 10 dígitos que empiece por `0`, o internacional con `+`, código de país y número (8 a 15 dígitos, E.164), sin extensión; igual que en el registro de usuarios (HU-51). Se guarda sin separadores (espacios, guiones, paréntesis o puntos). El primer nombre y el primer apellido MUST tener de 2 a 100 caracteres. Todo error de formato o de longitud MUST responder con `"Formato no válido"`. Las respuestas de error MUST indicar los campos rechazados.
+El sistema SHALL usar los mensajes de los criterios de aceptación de HU-54. El sistema SHALL exigir primer nombre, primer apellido, correo y teléfono. El correo MUST tener formato válido y hasta 255 caracteres. El teléfono MUST ser nacional de 10 dígitos que empiece por `0`, o internacional con `+`, código de país y número (8 a 15 dígitos, E.164), sin extensión; igual que en el registro de usuarios (HU-52). Se guarda sin separadores (espacios, guiones, paréntesis o puntos). El primer nombre y el primer apellido MUST tener de 2 a 100 caracteres. Todo error de formato o de longitud MUST responder con `"Formato no válido"`. Las respuestas de error MUST indicar los campos rechazados.
 
 #### Scenario: Campo obligatorio vacío
 - **WHEN** el Administrador borra el nombre y envía la actualización

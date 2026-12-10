@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Edición de los datos de un usuario desde la pantalla de usuarios (HU-53): modal de edición y ficha de solo lectura para los dados de baja, teléfono obligatorio con código de país (+593 por defecto), límites de longitud, validación antes de llamar a la API y mensajes en toasts.
+Edición de los datos de un usuario desde la pantalla de usuarios (HU-54): modal de edición y ficha de solo lectura para los dados de baja, teléfono obligatorio con código de país (+593 por defecto), límites de longitud, validación antes de llamar a la API y mensajes en toasts.
 
 ## Requirements
 ### Requirement: Acciones «Editar» y «Ver datos» en el listado de usuarios

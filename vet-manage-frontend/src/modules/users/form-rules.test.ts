@@ -96,7 +96,7 @@ describe('registrationOutcome', () => {
   });
 });
 
-describe('validateUserUpdate (HU-53)', () => {
+describe('validateUserUpdate (HU-54)', () => {
   const edit = { firstName: 'Carlos', lastName: 'Pérez', email: 'cperez@correo.com', phoneCode: '+593', phone: '0991111111' };
 
   it('no reporta errores con datos válidos', () => {
@@ -137,7 +137,7 @@ describe('validateUserUpdate (HU-53)', () => {
   );
 });
 
-describe('buildUserUpdateInput y toEditForm (HU-53)', () => {
+describe('buildUserUpdateInput y toEditForm (HU-54)', () => {
   it('recorta los datos', () => {
     expect(buildUserUpdateInput({ firstName: ' Carlos ', lastName: 'Pérez ', email: ' c@x.com', phoneCode: '+593', phone: ' ' }))
       .toEqual({ firstName: 'Carlos', lastName: 'Pérez', email: 'c@x.com', phone: '' });
@@ -154,7 +154,7 @@ describe('buildUserUpdateInput y toEditForm (HU-53)', () => {
   });
 });
 
-describe('describeApiError en la edición (HU-53)', () => {
+describe('describeApiError en la edición (HU-54)', () => {
   it('resalta los campos que rechaza la API', () => {
     const invalid = new ApiError('Formato no válido', 400, { code: 'USER_INVALID_PHONE', errors: ['phone'] });
     const taken = new ApiError('El correo ya se encuentra registrado', 409, { code: 'USER_EMAIL_TAKEN', errors: ['email'] });
@@ -170,7 +170,7 @@ describe('describeApiError en la edición (HU-53)', () => {
   });
 });
 
-describe('sanitizePhone (HU-53)', () => {
+describe('sanitizePhone (HU-54)', () => {
   it.each([
     ['09a9b1c', '0991'],
     ['099 222-2222', '099 222-2222'],
@@ -186,7 +186,7 @@ describe('sanitizePhone (HU-53)', () => {
   });
 });
 
-describe('isValidPhone (HU-51 y HU-53)', () => {
+describe('isValidPhone (HU-52 y HU-54)', () => {
   it.each([
     '0992222222',
     '099 222-2222',
@@ -215,7 +215,7 @@ describe('isValidPhone (HU-51 y HU-53)', () => {
   });
 });
 
-describe('código de país del teléfono (HU-51 y HU-53)', () => {
+describe('código de país del teléfono (HU-52 y HU-54)', () => {
   it.each([
     ['+593', '0992222222', '0992222222'],
     ['+593', '992222222', '+593 992222222'],

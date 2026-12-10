@@ -1,6 +1,6 @@
 # Insumos utilizados y archivos clínicos
 
-Historias de usuario del Módulo 1 – Historial Clínico (HU-43 a HU-50).
+Historias de usuario del Módulo 1 – Historial Clínico (HU-43 a HU-51).
 
 | HU | Nombre | Actor |
 | --- | --- | --- |
@@ -9,10 +9,10 @@ Historias de usuario del Módulo 1 – Historial Clínico (HU-43 a HU-50).
 | HU-45 | Adjuntar archivo clínico | Veterinario / Técnico Veterinario |
 | HU-46 | Consultar listado de archivos clínicos | Veterinario / Técnico Veterinario |
 | HU-35 | Visualizar archivo PDF o imagen | Veterinario / Técnico Veterinario |
-| HU-47 | Visualizar imágenes DICOM | Veterinario / Técnico Veterinario |
-| HU-48 | Descargar archivo clínico | Veterinario / Técnico Veterinario |
-| HU-49 | Actualizar información del archivo | Veterinario / Técnico Veterinario |
-| HU-50 | Retirar archivo clínico | Veterinario / Técnico Veterinario |
+| HU-48 | Visualizar imágenes DICOM | Veterinario / Técnico Veterinario |
+| HU-49 | Descargar archivo clínico | Veterinario / Técnico Veterinario |
+| HU-50 | Actualizar información del archivo | Veterinario / Técnico Veterinario |
+| HU-51 | Retirar archivo clínico | Veterinario / Técnico Veterinario |
 
 ## HU-43 · Registrar insumos utilizados
 
@@ -309,7 +309,7 @@ Y debe mostrar el mensaje "Este archivo es un estudio DICOM. Ábralo con el viso
 
 ---
 
-## HU-47 · Visualizar imágenes DICOM
+## HU-48 · Visualizar imágenes DICOM
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -349,7 +349,7 @@ Entonces el sistema debe mostrar el mensaje "No se pudo abrir el estudio DICOM. 
 
 ---
 
-## HU-48 · Descargar archivo clínico
+## HU-49 · Descargar archivo clínico
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -397,7 +397,7 @@ Entonces el archivo debe conservar su nombre, descripción, fecha de carga y ate
 
 ---
 
-## HU-49 · Actualizar información del archivo
+## HU-50 · Actualizar información del archivo
 
 | Actor | Requisitos vinculados |
 | --- | --- |
@@ -441,7 +441,7 @@ Y el archivo debe conservar el nombre "Hemograma completo"
 
 ---
 
-## HU-50 · Retirar archivo clínico
+## HU-51 · Retirar archivo clínico
 
 | Actor | Requisitos vinculados |
 | --- | --- |

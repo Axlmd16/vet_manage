@@ -8,7 +8,7 @@ export const INVALID_EMAIL = 'Ingrese un correo electrónico válido';
 export const INVALID_PHONE = 'Ingrese un teléfono válido';
 export const MAIL_FAILED = 'Usuario registrado, pero no se pudo enviar el correo. Verifique la dirección y reenvíe las credenciales';
 const REGISTERED = 'Usuario registrado correctamente';
-// Mensajes de los criterios de aceptación de HU-53.
+// Mensajes de los criterios de aceptación de HU-54.
 export const INVALID_FORMAT = 'Formato no válido';
 export const UPDATED = 'Datos actualizados correctamente';
 export const NOTICE_FAILED = 'No se pudo enviar el aviso al correo anterior';
@@ -60,7 +60,7 @@ export function sanitizePhone(value: string): string {
   return `${plus}${rest}`.slice(0, USER_FIELD_LIMITS.phone);
 }
 
-// Misma regla que la API (HU-51 y HU-53): nacional de 10 dígitos que empieza por 0, o internacional con "+",
+// Misma regla que la API (HU-52 y HU-54): nacional de 10 dígitos que empieza por 0, o internacional con "+",
 // código de país y número (8 a 15 dígitos).
 const NATIONAL_PHONE = /^0\d{9}$/;
 const INTERNATIONAL_PHONE = /^\+[1-9]\d{7,14}$/;
@@ -103,7 +103,7 @@ export function validateRegistration(form: Form): { errors: FieldErrors; missing
 
 export type EditForm = { firstName: string; lastName: string; email: string; phoneCode: string; phone: string };
 
-// Formulario de edición (HU-53): nombre, apellido, correo y teléfono obligatorios (nombre y apellido de 2 a 100
+// Formulario de edición (HU-54): nombre, apellido, correo y teléfono obligatorios (nombre y apellido de 2 a 100
 // caracteres; teléfono con el formato del registro).
 export function validateUserUpdate(form: EditForm): { errors: FieldErrors; missing: boolean } {
   const errors: FieldErrors = {};

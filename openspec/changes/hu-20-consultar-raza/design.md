@@ -35,7 +35,7 @@
 
 4. **Sin auditoría**
    - *Decisión:* no se llama a `AuditService` en ninguna consulta; las pruebas verifican que no se escribe en `audit_logs`.
-   - *Justificación:* requisito vigente «Read operations are not audited» de `audit-log`; HU-60 audita escrituras.
+   - *Justificación:* requisito vigente «Read operations are not audited» de `audit-log`; HU-61 audita escrituras.
 
 5. **Frontend**
    - Barra de herramientas sobre la tabla: búsqueda con espera de 300 ms y filtro de especies (de `GET /pets/species`, incluye inactivas, marcadas como «(inactiva)»).

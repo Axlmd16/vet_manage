@@ -34,7 +34,7 @@
 
 4. **Auditoría con la nueva acción "Dar de baja"**
    - *Decisión:* agregar `deactivate: 'Dar de baja'` a `AUDIT_ACTIONS` y registrar `{ action: deactivate, module: clients, affectedRecord: describePerson(person), previousValue: { status: 'Activo' | 'Inactivo' }, newValue: { status: 'De baja', reason } }`.
-   - *Alternativa descartada:* reutilizar "Inactivar"; la baja es definitiva y debe poder filtrarse aparte en la consulta de auditoría (HU-60).
+   - *Alternativa descartada:* reutilizar "Inactivar"; la baja es definitiva y debe poder filtrarse aparte en la consulta de auditoría (HU-61).
 
 5. **Frontend**
    - Botón de icono «Dar de baja» en la fila (como «Inactivar» y «Activar»), modal propio con `textarea`, contador hasta 500 y aviso de acción definitiva. Los clientes `DEACTIVATED` ocultan todas las acciones de cambio y muestran en su detalle los datos de la baja.

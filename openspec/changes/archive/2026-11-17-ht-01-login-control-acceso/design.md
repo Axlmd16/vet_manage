@@ -1,6 +1,6 @@
 ## Context
 
-`IdentityModule` solo contiene `RbacCatalogSynchronizer`. Este corre en cada arranque, con los catálogos de `src/config`, y sobrescribe roles, revoca asignaciones y reactiva roles. Eso anula cualquier cambio que el Administrador haga desde el sistema (HU-56). El catálogo actual tiene 18 permisos y 4 roles, y no coincide con la matriz de roles y permisos del Módulo I.
+`IdentityModule` solo contiene `RbacCatalogSynchronizer`. Este corre en cada arranque, con los catálogos de `src/config`, y sobrescribe roles, revoca asignaciones y reactiva roles. Eso anula cualquier cambio que el Administrador haga desde el sistema (HU-57). El catálogo actual tiene 18 permisos y 4 roles, y no coincide con la matriz de roles y permisos del Módulo I.
 
 `Person` y `User` ya están separados. `UserRole` tiene `expiresAt` y `Role` y `Permission` tienen `isActive`. `ApiException` y `GlobalExceptionFilter` ya definen el contrato de errores.
 
@@ -12,9 +12,9 @@
 - Administrador inicial, hash de contraseñas, JWT y guards reutilizables.
 
 **Non-Goals:**
-- Endpoint de inicio de sesión, bloqueo por intentos y mensajes (HU-57).
+- Endpoint de inicio de sesión, bloqueo por intentos y mensajes (HU-58).
 - Refresh tokens y uso de la tabla `user_sessions`.
-- Registro de usuarios, asignación de roles y pantalla de permisos (HU-51, HU-54, HU-56).
+- Registro de usuarios, asignación de roles y pantalla de permisos (HU-52, HU-55, HU-57).
 
 ## Decisions
 
@@ -80,9 +80,9 @@ Las variables `ADMIN_*` se validan en `env.validation.ts` con la misma política
 ## Risks / Trade-offs
 
 - [Las especificaciones del cambio `add-rbac-identity-models` aún describen la sincronización que revoca y sobrescribe] → Se reemplazan al archivar este cambio; se indica en el pull request.
-- [Un permiso nuevo del catálogo no llega a un rol que el Administrador ya modificó, si el rol ya existía] → Es intencional: solo se concede al crear el permiso, y el Administrador lo ajusta desde HU-56.
+- [Un permiso nuevo del catálogo no llega a un rol que el Administrador ya modificó, si el rol ya existía] → Es intencional: solo se concede al crear el permiso, y el Administrador lo ajusta desde HU-57.
 - [Una consulta de permisos por petición] → Es una consulta indexada por usuario; se mide antes de agregar caché.
-- [Contraseña del Administrador en variables de entorno] → Aceptable en desarrollo. En producción se cambia desde el sistema en el primer ingreso (HU-59).
+- [Contraseña del Administrador en variables de entorno] → Aceptable en desarrollo. En producción se cambia desde el sistema en el primer ingreso (HU-60).
 - [Reiniciar con un `ADMIN_*` distinto no crea otro Administrador] → Es lo esperado; solo se crea si no existe ninguno.
 
 ## Migration Plan

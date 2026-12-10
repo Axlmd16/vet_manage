@@ -31,7 +31,7 @@ function renderLogin(state?: unknown) {
   );
 }
 
-describe('LoginPage – recuperación de contraseña (HU-58)', () => {
+describe('LoginPage – recuperación de contraseña (HU-59)', () => {
   it('muestra el enlace «¿Olvidó su contraseña?» en lugar del aviso de contactar al administrador', () => {
     renderLogin();
 

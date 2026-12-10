@@ -17,7 +17,7 @@ El esquema de Prisma está dividido por archivos (`identity.prisma`, `pets.prism
 - Auditar las seis acciones de escritura ya entregadas.
 
 **Non-Goals:**
-- Endpoint de consulta, filtros, paginación y exportación (HU-60).
+- Endpoint de consulta, filtros, paginación y exportación (HU-61).
 - Auditar inicio o cierre de sesión, lecturas o acciones fallidas.
 - Guardar el detalle del cambio (valores anteriores y nuevos): el diagrama no lo modela.
 
@@ -35,7 +35,7 @@ El esquema de Prisma está dividido por archivos (`identity.prisma`, `pets.prism
 | `module` | `module` | `VarChar(50)` |
 | `affectedRecord` | `affected_record` | `VarChar(255)` |
 
-- La tabla es `audit_logs` y tiene índices en `occurredAt`, `userId` y `(module, action)`, pensando en los filtros de la HU-60.
+- La tabla es `audit_logs` y tiene índices en `occurredAt`, `userId` y `(module, action)`, pensando en los filtros de la HU-61.
 - En `identity.prisma` solo se agrega la relación inversa `auditLogs AuditLog[]` en `User`.
 - Los nombres en inglés siguen la convención del esquema (`Person`, `User`); los campos son exactamente los del diagrama.
 - `Restrict` cumple que los registros sobrevivan a la baja: la baja de un usuario es un cambio de estado, y el borrado físico queda bloqueado si tiene auditoría.
@@ -62,7 +62,7 @@ record(tx: Prisma.TransactionClient, entry: { actorId: string; action: AuditActi
 ```
 
 - El primer parámetro obliga a quien llama a pasar el cliente de su transacción, así el registro siempre comparte la transacción con la acción (spec "Atomic with the action").
-- Es un módulo aparte, no parte de `identity`, para que la HU-60 agregue ahí su controlador y para que los módulos de otros equipos dependan solo de la auditoría.
+- Es un módulo aparte, no parte de `identity`, para que la HU-61 agregue ahí su controlador y para que los módulos de otros equipos dependan solo de la auditoría.
 - `AuditModule` solo importa `PrismaModule`, así que no hay dependencias circulares.
 - *Alternativa descartada:* un interceptor de Nest que audite por endpoint. Corre fuera de la transacción del servicio, no conoce el registro afectado y registraría también peticiones que fallan después.
 
@@ -80,7 +80,7 @@ AUDIT_ACTIONS = { register: 'Registrar', assignRoles: 'Asignar roles' }
 AUDIT_MODULES = { users: 'Usuarios', clients: 'Clientes', patients: 'Pacientes', species: 'Especies', breeds: 'Razas' }
 ```
 
-- Se guardan los textos en español porque son lo que verá y filtrará el Administrador en la HU-60.
+- Se guardan los textos en español porque son lo que verá y filtrará el Administrador en la HU-61.
 - Los tipos `AuditAction` y `AuditModule` se derivan de los valores, así que un texto fuera del catálogo no compila.
 - Cada HU futura agrega lo que necesite, por ejemplo "Inactivar", "Activar" o "Dar de baja".
 - *Alternativa descartada:* un `enum` de Prisma. Cada acción nueva exigiría una migración.
