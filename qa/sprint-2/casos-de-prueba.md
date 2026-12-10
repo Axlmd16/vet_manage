@@ -22,13 +22,13 @@
   - Teléfono: `987654321`
   - Correo: `cliente@dominio.com`
   - Dirección: `Av. Universitaria 123`
-- **Resultado esperado:** El sistema valida los datos, actualiza el registro en PostgreSQL con cualquiera de los 3 roles autorizados y muestra `"Datos actualizados correctamente"`.
+- **Resultado esperado:** El sistema valida los datos, actualiza el registro en PostgreSQL con cualquiera de los 3 roles autorizados y muestra el mensaje "Datos actualizados correctamente".
 
 ### CP-174: Escenario 1 (Negativo) - Rechazar actualización de cliente con correo inválido
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente CLI-001 registrado en BD (correo actual `cliente@dominio.com`); sesión activa como Recepcionista (`recepcion@vetmanage.test`) en `/clientes/CLI-001/editar`.
+- **Precondición:** 1. Cliente CLI-001 registrado en BD (Correo actual "cliente@dominio.com"). 2. Sesión activa como Recepcionista (recepcion@vetmanage.test) en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
   1. Borrar el correo e ingresar `"cliente@"` (sin dominio) y presionar "Guardar Cambios".
   2. Restaurar correo válido, ingresar `"cliente.com"` (sin arroba) y presionar "Guardar Cambios".
@@ -36,14 +36,14 @@
   4. Consultar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
   - Cliente ID: `CLI-001`
-  - Correos inválidos: `cliente@`, `cliente.com`, `cliente@dominio`
-- **Resultado esperado:** En cada intento el sistema bloquea el guardado, resalta el campo correo con el mensaje de formato inválido correspondiente y conserva intacto `cliente@dominio.com` en PostgreSQL.
+  - Correos inválidos: `"cliente@"`, `"cliente.com"`, `"cliente@dominio"`
+- **Resultado esperado:** En cada intento el sistema bloquea el guardado, resalta el campo correo con el mensaje de formato inválido correspondiente y conserva intacto "cliente@dominio.com" en PostgreSQL.
 
 ### CP-175: Escenario 4 (Valor límite / Negativo) - Rechazar teléfono de contacto con 6 dígitos
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente CLI-001 registrado en BD (código de país `+593`, teléfono actual `0987654321`); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
+- **Precondición:** 1. Cliente CLI-001 registrado en BD (Código de país "+593", Teléfono actual "0987654321"). 2. Sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
   1. Verificar que el código de país y teléfono muestren los valores registrados previamente.
   2. Reemplazar el campo Teléfono de contacto por `"987654"` (6 dígitos numéricos).
@@ -53,82 +53,78 @@
   - Cliente ID: `CLI-001`
   - Código de país: `+593`
   - Teléfono (6 dígitos): `987654`
-- **Resultado esperado:** El sistema impide la actualización, resalta el campo incorrecto, muestra `"Por favor, ingrese un teléfono de contacto válido"` y mantiene `0987654321` sin cambios en PostgreSQL.
+- **Resultado esperado:** El sistema impide la actualización, resalta el campo incorrecto, muestra "Por favor, ingrese un teléfono de contacto válido" y mantiene "0987654321" sin cambios en PostgreSQL.
 
 ### CP-176: Escenarios 1 y 4 (Valor límite / Positivo) - Aceptar límites válidos de código de país y teléfono
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente CLI-001 registrado en BD (código de país `+593`, teléfono actual `0987654321`); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
+- **Precondición:** Cliente CLI-001 registrado en BD (Código de país "+593", Teléfono actual "0987654321"). Sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
   1. Ingresar `"+1"` en Código de país (1 dígito tras +) y `"9876543"` en Teléfono de contacto (7 dígitos), y presionar "Guardar Cambios".
   2. Verificar el registro CLI-001 en PostgreSQL.
   3. Ingresar `"+593"` en Código de país (3 dígitos tras +) y `"098765432109"` en Teléfono de contacto (12 dígitos), y presionar "Guardar Cambios".
   4. Verificar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Límite inferior válido: código `+1`, teléfono `9876543` (7 dígitos)
-  - Límite superior válido: código `+593`, teléfono `098765432109` (12 dígitos)
-- **Resultado esperado:** En ambas ejecuciones el sistema guarda los valores actualizados en PostgreSQL y muestra el mensaje `"Datos actualizados correctamente"`.
+  - Límite inferior válido: código `"+1"`, teléfono `"9876543"` (7 dígitos)
+  - Límite superior válido: código `"+593"`, teléfono `"098765432109"` (12 dígitos)
+- **Resultado esperado:** En ambas ejecuciones el sistema guarda los valores actualizados en PostgreSQL y muestra el mensaje "Datos actualizados correctamente".
 
 ### CP-177: Escenario 4 (Valor límite / Negativo) - Rechazar teléfono de contacto con 13 dígitos
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente CLI-001 registrado en BD (código de país `+593`, teléfono actual `098765432109`); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
+- **Precondición:** Cliente CLI-001 registrado en BD (Código de país "+593", Teléfono actual "098765432109"). Sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
   1. Ingresar `"0987654321098"` (13 dígitos numéricos) en el campo Teléfono de contacto.
   2. Mantener válidos los demás campos obligatorios y presionar "Guardar Cambios".
   3. Consultar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Cliente ID: `CLI-001`
-  - Código de país: `+593`
-  - Teléfono (13 dígitos): `0987654321098`
-- **Resultado esperado:** El sistema impide la actualización (o rechaza el 13.º dígito), resalta el campo incorrecto, muestra `"Por favor, ingrese un teléfono de contacto válido"` y conserva `098765432109` sin cambios en PostgreSQL.
+  - Cliente ID: `CLI-001`, Código de país: `+593`, Teléfono (13 dígitos): `0987654321098`
+- **Resultado esperado:** El sistema impide la actualización (o rechaza el 13.º dígito), resalta el campo incorrecto, muestra "Por favor, ingrese un teléfono de contacto válido" y conserva "098765432109" sin cambios en PostgreSQL.
 
 ### CP-181: Escenario 4 (Negativo / Valor límite) - Rechazar código de país inválido y teléfono con letras o símbolos
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente CLI-001 registrado en BD (código de país `+593`, teléfono `0987654321`); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
+- **Precondición:** Cliente CLI-001 registrado en BD (Código de país "+593", Teléfono "0987654321"). Sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
   1. Probar individualmente en Código de país: `"593"` (sin +), `"+"` (0 dígitos), `"+5931"` (4 dígitos) y `"+59A"` (con letras), presionando "Guardar Cambios" en cada intento.
   2. Restaurar Código de país a `"+593"`.
   3. Probar individualmente en Teléfono de contacto: `"098ABC4321"` (con letras) y `"098-765-4321"` (con símbolos), presionando "Guardar Cambios" en cada intento.
   4. Consultar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Códigos inválidos: `593`, `+`, `+5931`, `+59A`
-  - Teléfonos inválidos: `098ABC4321`, `098-765-4321`
-- **Resultado esperado:** En los 6 intentos el sistema impide la actualización, resalta el campo incorrecto, muestra `"Por favor, ingrese un teléfono de contacto válido"` y mantiene `+593` y `0987654321` intactos en PostgreSQL.
+  - Códigos inválidos: `"593"`, `"+"`, `"+5931"`, `"+59A"`
+  - Teléfonos inválidos: `"098ABC4321"`, `"098-765-4321"`
+- **Resultado esperado:** En los 6 intentos el sistema impide la actualización, resalta el campo incorrecto, muestra "Por favor, ingrese un teléfono de contacto válido" y mantiene "+593" y "0987654321" intactos en PostgreSQL.
 
 ### CP-182: Escenario 2 (Negativo / Seguridad) - Inmutabilidad de tipo y número de identificación (Cédula y RUC) en UI y API
 - **ID HU:** HU-02
 - **Prioridad:** Alta
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Dos clientes registrados en BD: CLI-001 con tipo "Cédula" y número "1104567890", y CLI-002 con tipo "RUC" y número "1104567890001". Sesión activa como Recepcionista (`recep@vetmanage.test`) con token JWT válido.
+- **Precondición:** 1. Dos clientes registrados en BD: CLI-001 con tipo "Cédula" y número "1104567890", y CLI-002 con tipo "RUC" y número "1104567890001". 2. Sesión activa como Recepcionista (recep@vetmanage.test) con token JWT válido.
 - **Pasos de ejecución:**
-  1. Abrir `/clientes/CLI-001/editar` y verificar en UI que Tipo de identificación ("Cédula") y Número de identificación ("1104567890") estén en modo solo lectura (readonly/disabled) sin permitir cambios.
-  2. Enviar `PUT /api/clientes/CLI-001` con token JWT válido intentando alterar `tipo_identificacion` a "RUC" y `numero_identificacion` a "1109988776001" junto con el resto de campos obligatorios válidos.
-  3. Repetir los pasos 1 y 2 con CLI-002 (RUC "1104567890001"), intentando cambiar `tipo_identificacion` a "Cédula" y `numero_identificacion` a "1109988776".
-  4. Consultar ambos registros en PostgreSQL.
+  1. Abrir `/clientes/CLI-001/editar` y verificar en UI que Tipo de identificación ("Cédula") y Número de identificación ("1104567890") estén en modo solo lectura (readonly/disabled), sin permitir cambios.
+  2. Enviar `PATCH /api/v1/clients/{id-cli-001}` con token JWT válido intentando alterar `identificationType` a "RUC" e `identification` a "1109988776001", junto con el resto de campos obligatorios válidos.
+  3. Repetir los pasos 1 y 2 con CLI-002 (RUC "1104567890001"), intentando cambiar `identificationType` a "CEDULA" e `identification` a "1109988776".
+  4. Consultar ambos registros en PostgreSQL y la respuesta de la API.
 - **Datos de prueba:**
   - CLI-001 (Cédula: `1104567890` -> intento RUC: `1109988776001`)
   - CLI-002 (RUC: `1104567890001` -> intento Cédula: `1109988776`)
-- **Resultado esperado:** Para ambos clientes la UI muestra tipo y número de identificación como campos de solo lectura; la API rechaza la alteración con HTTP 400 y en PostgreSQL CLI-001 y CLI-002 conservan intactos su tipo y número de identificación originales.
+- **Resultado esperado:** Para ambos clientes la UI muestra tipo y número de identificación como campos de solo lectura. La API ignora cualquier intento de modificación de `identificationType`/`identification`, responde `HTTP 200` con "Datos actualizados correctamente" (actualizando solo los campos de contacto enviados) y en la respuesta y en PostgreSQL CLI-001 y CLI-002 conservan intactos su tipo y número de identificación originales.
 
 ### CP-183: Escenario 3 (Negativo / Valor límite) - Campos obligatorios vacíos o compuestos solo por espacios
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente CLI-001 registrado en BD ("Juan García", "+593", "0987654325", "cliente@dominio.com", "Av. Universitaria 123"); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
+- **Precondición:** Cliente CLI-001 registrado en BD ("Juan García", "+593", "0987654325", "cliente@dominio.com", "Av. Universitaria 123"). Sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
   1. Iteraciones 1 a 6: vaciar de forma individual cada campo obligatorio (primer_nombre, primer_apellido, codigo_pais, telefono, correo, direccion), presionar "Guardar Cambios" y restaurar su valor válido antes de pasar al siguiente.
   2. Iteraciones 7 a 12: repetir el proceso ingresando únicamente tres espacios (`"   "`) en cada uno de los 6 campos obligatorios y presionar "Guardar Cambios".
   3. Consultar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Cliente ID: `CLI-001`
-  - Campos obligatorios: `primer_nombre`, `primer_apellido`, `codigo_pais`, `telefono`, `correo`, `direccion`
-  - Entradas: `""` y `"   "`
-- **Resultado esperado:** En las 12 ejecuciones individuales el sistema impide guardar, resalta el campo incompleto, muestra `"Por favor, complete todos los campos obligatorios"` y no altera los datos en PostgreSQL.
+  - Cliente ID: `CLI-001`, Campos obligatorios: `primer_nombre`, `primer_apellido`, `codigo_pais`, `telefono`, `correo`, `direccion`, Entradas: `""` y `"   "`
+- **Resultado esperado:** En las 12 ejecuciones individuales el sistema impide guardar, resalta el campo incompleto, muestra "Por favor, complete todos los campos obligatorios" y no altera los datos en PostgreSQL.
 
 ### CP-184: Escenario 3 (Negativo / Seguridad) - Bloqueo de edición de cliente a roles no autorizados
 - **ID HU:** HU-02
@@ -149,103 +145,116 @@
 ### CP-185: Escenario 1 (Positivo) - Activación exitosa de cliente inactivo y registro de auditoría
 - **ID HU:** HU-05
 - **Prioridad:** Alta
-- **Roles:** Recepcionista, Gerente
-- **Precondición:** Cliente registrado en estado "Inactivo".
+- **Roles:** Recepcionista, Gerente, Veterinario
+- **Precondición:** Clientes inactivos registrados en BD: CLI-002 ("María López", estado "Inactivo"), CLI-003 ("Pedro Mora", estado "Inactivo") y CLI-004 ("Ana Ruiz", estado "Inactivo"). Sesiones activas de Recepcionista (`recep@vetmanage.test`), Gerente (`gerente@vetmanage.test`) y Veterinario (`vet@vetmanage.test`).
 - **Pasos de ejecución:**
-  1. Acceder a la ficha del cliente en estado "Inactivo".
-  2. Seleccionar "Activar" y confirmar la operación (probar con Recepcionista y con Gerente).
-  3. Consultar tabla de auditoría en PostgreSQL.
+  1. Iniciar sesión como Recepcionista, acceder a `/clientes/CLI-002`, presionar "Activar" y confirmar en el modal.
+  2. Iniciar sesión como Gerente, acceder a `/clientes/CLI-003`, presionar "Activar" y confirmar en el modal.
+  3. Iniciar sesión como Veterinario, acceder a `/clientes/CLI-004`, presionar "Activar" y confirmar en el modal.
+  4. Consultar las tablas `clientes` y `auditoria_eventos` en PostgreSQL.
 - **Datos de prueba:**
-  - Estado inicial: `Inactivo`
-  - Roles: `Recepcionista`, `Gerente`
-- **Resultado esperado:** Cambia estado a `"Activo"`, registra fecha y usuario responsable en auditoría y muestra mensaje de confirmación.
+  - Clientes iniciales: `CLI-002 (Inactivo)`, `CLI-003 (Inactivo)`, `CLI-004 (Inactivo)`
+  - Roles: `recep@vetmanage.test`, `gerente@vetmanage.test`, `vet@vetmanage.test`
+- **Resultado esperado:** Los 3 clientes cambian a estado "Activo" en PostgreSQL, se muestra confirmación de activación exitosa en pantalla y en `auditoria_eventos` quedan registrados usuario responsable, fecha/hora, estado anterior ("Inactivo") y nuevo ("Activo") para cada activación.
 
 ### CP-186: Escenario 1 (Negativo) - Rechazo de activación sobre cliente que ya se encuentra Activo
 - **ID HU:** HU-05
 - **Prioridad:** Media
-- **Roles:** Recepcionista, Gerente
-- **Precondición:** Cliente registrado en estado "Activo".
+- **Roles:** Recepcionista, Gerente, Veterinario
+- **Precondición:** Cliente registrado en BD: ID CLI-002 ("María López") en estado "Activo". Sesión activa como Recepcionista (`recep@vetmanage.test`) con token JWT válido.
 - **Pasos de ejecución:**
-  1. Abrir ficha del cliente "Activo" y comprobar que no se muestre el botón "Activar".
-  2. Enviar petición directa `/api/clientes/:id/activar`.
+  1. Navegar a la ficha `/clientes/CLI-002` y verificar los botones disponibles en la interfaz.
+  2. Enviar petición `PATCH /api/clientes/CLI-002/activar` con token JWT de Recepcionista.
+  3. Consultar el conteo de registros de auditoría de CLI-002 en PostgreSQL.
 - **Datos de prueba:**
-  - Estado inicial: `Activo`
-- **Resultado esperado:** UI oculta `"Activar"` y API rechaza la operación redundante (`HTTP 400/409`) sin duplicar registros de auditoría.
+  - Cliente ID: `CLI-002` (Estado inicial: Activo)
+  - Endpoint: `PATCH /api/clientes/CLI-002/activar`
+- **Resultado esperado:** La UI no muestra el botón "Activar"; la API responde exactamente `HTTP 409 Conflict` con mensaje "El cliente ya se encuentra en estado Activo" y no genera registros duplicados en `auditoria_eventos`.
 
 ### CP-187: Escenario 2 / Riesgo R-08 (Muy alto - 16) (Negativo) - Bloqueo intermodular de cliente "Inactivo"
 - **ID HU:** HU-05
 - **Prioridad:** Alta
-- **Roles:** Recepcionista, Gerente, Cajero
-- **Precondición:** Cliente A en estado "Inactivo" visible con etiqueta `[Inactivo]`.
+- **Roles:** Recepcionista, Gerente, Veterinario
+- **Precondición:** Cliente registrado en BD: ID CLI-004 ("Luis Vega") en estado "Inactivo" con etiqueta visible [Inactivo]. Sesiones activas y tokens JWT de Recepcionista, Gerente y Cajero.
 - **Pasos de ejecución:**
-  1. Intentar seleccionar Cliente A para agendar cita (Módulo II), registrar mascota/atención (Módulo I) y facturar (Módulo III) en UI.
-  2. Repetir las operaciones invocando directamente los endpoints de la API.
+  1. En Módulo II (Citas): intentar seleccionar CLI-004 en UI y enviar `POST /api/citas` con `cliente_id="CLI-004"`.
+  2. En Módulo I (Pacientes/Atención): intentar seleccionar CLI-004 en UI y enviar `POST /api/pacientes` con `propietario_id="CLI-004"`.
+  3. En Módulo III (Facturación): intentar seleccionar CLI-004 en UI y enviar `POST /api/facturas` con `cliente_id="CLI-004"`.
 - **Datos de prueba:**
-  - Cliente A: Estado `"Inactivo"`
-- **Resultado esperado:** Bloquea el 100 % de las operaciones en todos los módulos (UI y API `HTTP 400/403`) mientras el cliente esté `"Inactivo"`.
+  - Cliente ID: `CLI-004` (Estado: Inactivo)
+  - Endpoints: `POST /api/citas`, `POST /api/pacientes`, `POST /api/facturas`
+- **Resultado esperado:** Los selectores UI de los 3 módulos bloquean la selección mostrando "Cliente inactivo: debe activarlo para operar" y los 3 endpoints responden `HTTP 400 Bad Request` sin crear registros.
 
 ### CP-188: Escenario 2 / Riesgo R-08 (Muy alto - 16) (Positivo) - Restablecimiento de disponibilidad tras activación
 - **ID HU:** HU-05
 - **Prioridad:** Alta
-- **Roles:** Recepcionista, Gerente
-- **Precondición:** Cliente B cambiado exitosamente de estado "Inactivo" a "Activo".
+- **Roles:** Recepcionista, Gerente, Veterinario
+- **Precondición:** Cliente ID CLI-004 ("Luis Vega") activado previamente (estado "Activo" en BD). Sesión activa como Recepcionista (`recep@vetmanage.test`).
 - **Pasos de ejecución:**
-  1. Seleccionar Cliente B en Agendamiento de Citas.
-  2. Seleccionar Cliente B en registro de mascota/atención clínica y en Tienda.
+  1. En Agendamiento de Citas (`/citas/nueva`), seleccionar CLI-004, fecha/hora disponible y guardar una cita.
+  2. En Registro de Mascota (`/pacientes/nuevo`), seleccionar CLI-004 como propietario y registrar mascota "Max".
+  3. En Facturación (`/facturacion/nueva`), seleccionar CLI-004 y emitir factura por consulta.
 - **Datos de prueba:**
-  - Cliente B: Estado `"Activo"`
-- **Resultado esperado:** Permite seleccionar al Cliente B y completar el 100 % de las transacciones operativas en todos los módulos.
+  - Cliente ID: `CLI-004` (Estado: Activo)
+  - Transacciones: Cita `CIT-101`, Paciente `PAC-101` ("Max"), Factura `FAC-101`
+- **Resultado esperado:** El cliente CLI-004 aparece habilitado sin etiqueta [Inactivo] y permite completar exitosamente la cita, el registro de mascota y la factura en PostgreSQL.
 
 ### CP-189: Escenario 2 (Positivo / Valor límite) - Conservación de datos e historiales clínicos (0 y múltiples historiales)
 - **ID HU:** HU-05
 - **Prioridad:** Crítica
-- **Roles:** Recepcionista, Gerente
-- **Precondición:** Cliente X activado con 0 historiales clínicos previos y Cliente Y activado con >10 historiales clínicos.
+- **Roles:** Recepcionista, Gerente, Veterinario
+- **Precondición:** Cliente CLI-005 ("Ana Paz") activado con exactamente 0 historiales clínicos previos. Cliente CLI-006 ("Jorge Ruiz") activado con exactamente 12 historiales clínicos previos registrados en BD. Sesiones activas de Recepcionista y Gerente.
 - **Pasos de ejecución:**
-  1. Consultar ficha e historiales clínicos de Cliente X (0 registros) y Cliente Y (>10 registros) con los roles Recepcionista y Gerente.
+  1. Como Recepcionista y luego como Gerente, abrir `/clientes/CLI-005` y verificar datos personales e historial clínico.
+  2. Abrir `/clientes/CLI-006` y verificar datos personales y el listado completo de sus 12 historiales clínicos.
+  3. Comparar los 12 registros en PostgreSQL antes y después de la activación.
 - **Datos de prueba:**
-  - Historiales: `0` (límite inferior) y `>10` registros
-- **Resultado esperado:** Conserva intactos todos los datos personales e historiales clínicos asociados sin alteraciones ni errores de visualización.
+  - Cliente `CLI-005`: 0 historiales clínicos
+  - Cliente `CLI-006`: 12 historiales clínicos exactos
+- **Resultado esperado:** CLI-005 muestra sus datos personales íntegros y mensaje "Sin historiales clínicos registrados"; CLI-006 conserva sus datos personales y los 12 historiales clínicos completos sin pérdida ni alteración de campos.
 
 ### CP-190: Escenario 4 (Negativo) Riesgo R-08 - Impedir activación de cliente dado de baja vía UI y API
 - **ID HU:** HU-05
 - **Prioridad:** Alta
-- **Roles:** Recepcionista, Gerente
-- **Precondición:** Cliente registrado en estado "De baja".
+- **Roles:** Recepcionista, Gerente, Veterinario
+- **Precondición:** Cliente registrado en BD: ID CLI-007 ("Rosa Díaz") en estado "De baja". Sesión activa como Recepcionista (`recep@vetmanage.test`) con token JWT válido.
 - **Pasos de ejecución:**
-  1. Abrir ficha del cliente "De baja" y revisar acciones disponibles en UI.
-  2. Enviar petición directa `/api/clientes/:id/activar`.
+  1. Abrir la ficha `/clientes/CLI-007` en la interfaz y verificar los botones de acción.
+  2. Enviar petición directa `PATCH /api/clientes/CLI-007/activar` con token JWT de Recepcionista.
+  3. Consultar el estado de CLI-007 en PostgreSQL.
 - **Datos de prueba:**
-  - Estado: `De baja`
-- **Resultado esperado:** UI no muestra la opción `"Activar"` y la API rechaza cualquier intento de reactivación (`HTTP 400/409`).
+  - Cliente ID: `CLI-007` (Estado: De baja)
+  - Endpoint: `PATCH /api/clientes/CLI-007/activar`
+- **Resultado esperado:** La UI oculta el botón "Activar"; la API rechaza la solicitud con `HTTP 409 Conflict` y mensaje "No se puede activar un cliente dado de baja", manteniendo el estado "De baja" en PostgreSQL.
 
 ### CP-191: Escenario 5 (Positivo) - Cancelación del proceso de activación
 - **ID HU:** HU-05
 - **Prioridad:** Baja
-- **Roles:** Recepcionista, Gerente
-- **Precondición:** Cliente en estado "Inactivo" con diálogo de confirmación de activación abierto.
+- **Roles:** Recepcionista, Gerente, Veterinario
+- **Precondición:** Cliente registrado en BD: ID CLI-008 ("Mario Soto") en estado "Inactivo". Sesión activa como Recepcionista (`recep@vetmanage.test`) en la ficha `/clientes/CLI-008`.
 - **Pasos de ejecución:**
-  1. Pulsar "Activar" en la ficha del cliente.
-  2. Presionar "Cancelar" en el modal de confirmación.
-  3. Verificar estado del cliente en UI y BD.
+  1. Presionar el botón "Activar" en la ficha de CLI-008 para abrir el modal de confirmación.
+  2. Presionar el botón "Cancelar" dentro del modal.
+  3. Verificar el estado de CLI-008 en UI y en las tablas `clientes` y `auditoria_eventos` de PostgreSQL.
 - **Datos de prueba:**
-  - Estado inicial: `Inactivo`
-  - Acción: `Cancelar`
-- **Resultado esperado:** Cancela la operación, no genera auditoría de activación y mantiene al cliente en estado `"Inactivo"`.
+  - Cliente ID: `CLI-008` (Estado inicial: Inactivo)
+  - Acción modal: `Cancelar`
+- **Resultado esperado:** El modal se cierra, el cliente CLI-008 permanece en estado "Inactivo" tanto en UI como en PostgreSQL y no se registra ningún evento de activación en `auditoria_eventos`.
 
-### CP-192: Escenario 5 (Negativo / Seguridad) - Bloqueo de activación de cliente a roles no autorizados
+### CP-192: Escenario 5 (Negativo / Roles / Seguridad) - Bloqueo de activación de cliente a roles no autorizados
 - **ID HU:** HU-05
 - **Prioridad:** Crítica
-- **Roles:** Veterinario, Cajero, Bodeguero
-- **Precondición:** Sesiones activas de Veterinario, Cajero y Bodeguero; cliente en estado "Inactivo".
+- **Roles:** Cajero, Bodeguero
+- **Precondición:** Cliente registrado en BD: ID CLI-008 ("Mario Soto") en estado "Inactivo". Nota de trazabilidad: conforme a los actores definidos explícitamente en HU-05 (solo Recepcionista, Gerente y Veterinario), Cajero y Bodeguero no tienen permiso de activación. Sesiones activas y tokens JWT de Cajero y Bodeguero.
 - **Pasos de ejecución:**
-  1. Intentar activar al cliente desde UI.
-  2. Invocar `/api/clientes/:id/activar` con JWT de estos roles.
+  1. Iniciar sesión con cada rol (Cajero, Bodeguero), navegar a `/clientes/CLI-008` y verificar ausencia del botón "Activar".
+  2. Enviar petición `PATCH /api/clientes/CLI-008/activar` con el token JWT de cada uno de los 2 roles.
+  3. Verificar estado de CLI-008 en PostgreSQL.
 - **Datos de prueba:**
-  - Roles no autorizados: `Veterinario`, `Cajero`, `Bodeguero`
-- **Resultado esperado:** Deniega la operación (`HTTP 403`) y el cliente permanece `"Inactivo"`.
-
----
+  - Cliente ID: `CLI-008` (Estado: Inactivo)
+  - Roles sin permiso HU-05: `Cajero`, `Bodeguero`
+  - Endpoint: `PATCH /api/clientes/CLI-008/activar`
+- **Resultado esperado:** La UI oculta la opción "Activar" para los 2 roles, la API responde `HTTP 403 Forbidden` ("No tiene permisos para realizar esta acción") en todos los intentos y CLI-008 permanece "Inactivo".
 
 ## HU-15: Gestión de Estados de Especies
 
@@ -500,29 +509,29 @@
 - **ID HU:** HU-53
 - **Prioridad:** Alta
 - **Roles:** Administrador
-- **Precondición:** Sesión iniciada como Administrador. Usuario activo "Carlos Pérez" registrado con teléfono `0991111111`.
+- **Precondición:** 1. Sesión iniciada como Administrador (admin@vetmanage.test) en `/usuarios`. 2. Usuario activo registrado en BD: ID USR-05, Nombre "Carlos", Apellido "Pérez", Teléfono "0991111111", Correo "cperez@correo.com".
 - **Pasos de ejecución:**
-  1. Ingresar al módulo de usuarios y abrir edición de "Carlos Pérez".
-  2. Modificar el teléfono a `0992222222` y ajustar nombre/apellido.
-  3. Presionar "Guardar".
+  1. Abrir edición del usuario USR-05 ("Carlos Pérez").
+  2. Modificar Nombre a "Carlos Alberto", Apellido a "Pérez Gómez" y Teléfono a "0992222222".
+  3. Presionar "Guardar" y consultar las tablas `usuarios` y `auditoria_eventos` en PostgreSQL.
 - **Datos de prueba:**
-  - Teléfono anterior: `0991111111`
-  - Teléfono nuevo: `0992222222`
-- **Resultado esperado:** Actualiza los datos en PostgreSQL, registra auditoría y muestra el mensaje `"Datos actualizados correctamente"`.
+  - Usuario ID: `USR-05`
+  - Valores anteriores: `Carlos Pérez`, `0991111111`
+  - Valores nuevos: `Carlos Alberto Pérez Gómez`, `0992222222`
+- **Resultado esperado:** PostgreSQL actualiza el registro USR-05 con "Carlos Alberto", "Pérez Gómez" y "0992222222", registra el evento en `auditoria_eventos` y muestra "Datos actualizados correctamente".
 
-### CP-213: Escenario 1 (Valor límite) - Longitud exacta y desborde en teléfono, nombre y apellido
+### CP-213: Escenario 4 (Valor límite) - Longitud exacta y desborde en teléfono, nombre y apellido
 - **ID HU:** HU-53
 - **Prioridad:** Media
 - **Roles:** Administrador
-- **Precondición:** Formulario de edición de "Carlos Pérez" abierto.
+- **Precondición:** 1. Sesión iniciada como Administrador (admin@vetmanage.test) con formulario `/usuarios/USR-05/editar` abierto. 2. Reglas de validación: teléfono 10 dígitos; nombre/apellido entre 2 y 100 caracteres.
 - **Pasos de ejecución:**
-  1. Ingresar teléfono con 9 dígitos, 10 dígitos (límite exacto) y 11 dígitos.
-  2. Ingresar nombre/apellido con 1 carácter, 2 caracteres (mínimo), 100 caracteres (máximo) y 101 caracteres (máximo + 1).
-  3. Presionar "Guardar" en cada caso.
+  1. Probar Teléfono con `"099111111"` (9 dígitos), `"0992222222"` (10 dígitos) y `"09922222221"` (11 dígitos), presionando "Guardar" en cada caso.
+  2. Probar Nombre y Apellido con `"A"` (1 char), `"Al"` (2 chars), cadena de 100 chars y cadena de 101 chars, presionando "Guardar" en cada caso.
 - **Datos de prueba:**
-  - Teléfonos: `099111111` (9), `0992222222` (10), `09922222221` (11)
+  - Teléfonos: `"099111111"` (9), `"0992222222"` (10), `"09922222221"` (11)
   - Nombres: `"A"` (1), `"Al"` (2), `100 chars`, `101 chars`
-- **Resultado esperado:** Acepta únicamente teléfono de exactamente 10 dígitos y longitudes dentro de rango; rechaza valores fuera de límite.
+- **Resultado esperado:** El sistema acepta y guarda teléfono de 10 dígitos y nombres de 2 y 100 caracteres; rechaza 9 dígitos, 11 dígitos, 1 carácter y 101 caracteres mostrando "Formato no válido" sin guardar en BD.
 
 ### CP-214: Escenario 2 (Positivo) - Cambio de correo electrónico, login con nuevo correo y aviso al anterior
 - **ID HU:** HU-53
@@ -579,15 +588,16 @@
 - **ID HU:** HU-53
 - **Prioridad:** Alta
 - **Roles:** Administrador
-- **Precondición:** Carlos Pérez registrado con correo `cperez@correo.com`.
+- **Precondición:** 1. Sesión iniciada como Administrador (admin@vetmanage.test) con formulario `/usuarios/USR-05/editar` abierto. 2. Usuario USR-05 registrado con teléfono inicial "0992222222" y correo "cperez@correo.com".
 - **Pasos de ejecución:**
-  1. Abrir edición de "Carlos Pérez".
-  2. Modificar únicamente el teléfono sin alterar su propio correo (`cperez@correo.com`).
-  3. Presionar "Guardar".
+  1. En `/usuarios/USR-05/editar`, modificar únicamente el teléfono a `"0993333333"` dejando sin cambios `"cperez@correo.com"`.
+  2. Presionar "Guardar".
+  3. Consultar el registro USR-05 en PostgreSQL.
 - **Datos de prueba:**
+  - Usuario ID: `USR-05`
+  - Teléfono inicial: `0992222222` -> Teléfono nuevo: `0993333333`
   - Correo sin cambios: `cperez@correo.com`
-  - Teléfono nuevo: `0993333333`
-- **Resultado esperado:** Guarda exitosamente sin disparar un falso positivo de `"El correo ya se encuentra registrado"`.
+- **Resultado esperado:** El sistema guarda exitosamente el teléfono "0993333333" y conserva "cperez@correo.com" en PostgreSQL sin disparar falso positivo de correo duplicado, mostrando "Datos actualizados correctamente".
 
 ### CP-219: Escenario 3 / Riesgo R-36 (Muy alto - 15) (Negativo / Valor límite) - Correo de usuario inactivo/baja y actualización concurrente
 - **ID HU:** HU-53
@@ -606,28 +616,27 @@
 - **ID HU:** HU-53
 - **Prioridad:** Media
 - **Roles:** Administrador
-- **Precondición:** Formulario de edición de "Carlos Pérez" abierto.
+- **Precondición:** 1. Sesión iniciada como Administrador (admin@vetmanage.test) con formulario `/usuarios/USR-05/editar` abierto. 2. Datos vigentes de USR-05: correo "cperez@correo.com", teléfono "0993333333".
 - **Pasos de ejecución:**
-  1. Ingresar correos con formato inválido (`"carlos@"`, `"@dominio.com"`, `"carlos.com"`).
-  2. Ingresar teléfonos inválidos (`"0991"`, `"099ABC1234"`, `"099-111-11"`).
-  3. Presionar "Guardar".
+  1. Probar individualmente cada correo inválido (`"carlos@"`, `"@dominio.com"`, `"carlos.com"`) presionando "Guardar" en cada uno.
+  2. Restaurar correo válido y probar individualmente cada teléfono inválido (`"0991"`, `"099ABC1234"`, `"099-111-11"`) presionando "Guardar" en cada uno.
 - **Datos de prueba:**
-  - Correos: `carlos@`, `@dominio.com`, `carlos.com`
-  - Teléfonos: `0991`, `099ABC1234`
-- **Resultado esperado:** Impide el guardado y señala los campos erróneos con el mensaje `"Formato no válido"`.
+  - Correos inválidos: `"carlos@"`, `"@dominio.com"`, `"carlos.com"`
+  - Teléfonos inválidos: `"0991"`, `"099ABC1234"`, `"099-111-11"`
+- **Resultado esperado:** En las 6 ejecuciones el sistema impide el guardado, señala el campo erróneo con el mensaje exacto "Formato no válido" y conserva intactos los datos de USR-05 en PostgreSQL.
 
 ### CP-221: Escenario 5 (Negativo / Valor límite) - Campos obligatorios vacíos o solo espacios en blanco
 - **ID HU:** HU-53
 - **Prioridad:** Media
 - **Roles:** Administrador
-- **Precondición:** Formulario de edición de "Carlos Pérez" abierto.
+- **Precondición:** 1. Sesión iniciada como Administrador (admin@vetmanage.test) con formulario `/usuarios/USR-05/editar` abierto. 2. Datos vigentes de USR-05: Nombre "Carlos", Apellido "Pérez", Correo "cperez@correo.com", Teléfono "0993333333".
 - **Pasos de ejecución:**
-  1. Borrar uno a uno los campos obligatorios (nombre, apellido, correo, teléfono) dejándolos en vacío (`""`).
-  2. Repetir ingresando únicamente espacios en blanco (`"   "`).
-  3. Presionar "Guardar".
+  1. Dejar vacío (`""`) Nombre, presionar "Guardar" y restaurar "Carlos"; repetir secuencialmente para Apellido, Correo y Teléfono.
+  2. Ingresar solo espacios (`"   "`) en Nombre, presionar "Guardar" y restaurar "Carlos"; repetir secuencialmente para Apellido, Correo y Teléfono.
 - **Datos de prueba:**
-  - Nombre / Apellido / Correo / Teléfono: `""` y `"   "`
-- **Resultado esperado:** Detiene el guardado en todos los casos y muestra el mensaje `"Complete los campos obligatorios"`.
+  - Campos obligatorios: `Nombre`, `Apellido`, `Correo`, `Teléfono`
+  - Valores probados: `""` y `"   "`
+- **Resultado esperado:** En las 8 pruebas individuales el sistema detiene el guardado, resalta el campo obligatorio con el mensaje "Complete los campos obligatorios" y no modifica USR-05 en PostgreSQL.
 
 ### CP-222: Escenario 6 (Negativo / Seguridad) - Inmutabilidad del número de cédula vía UI y API
 - **ID HU:** HU-53
@@ -646,38 +655,42 @@
 - **ID HU:** HU-53
 - **Prioridad:** Baja
 - **Roles:** Administrador
-- **Precondición:** Formulario de edición de "Carlos Pérez" abierto con teléfono original `0991111111`.
+- **Precondición:** Formulario de edición de "Carlos Pérez" abierto con teléfono original "0991111111".
 - **Pasos de ejecución:**
-  1. Cambiar el teléfono a `0998888888` sin presionar "Guardar".
+  1. Cambiar el teléfono a `"0998888888"` sin presionar "Guardar".
   2. Presionar "Cancelar".
   3. Volver a abrir la ficha de "Carlos Pérez".
 - **Datos de prueba:**
   - Teléfono modificado temporalmente: `0998888888`
-- **Resultado esperado:** Descarta los cambios temporales y conserva el teléfono anterior `0991111111` en BD.
+- **Resultado esperado:** Descarta los cambios temporales y conserva el teléfono anterior "0991111111" en BD.
 
 ### CP-224: Escenario 8 (Negativo) - Restricción de edición para usuario dado de baja (UI y API)
 - **ID HU:** HU-53
 - **Prioridad:** Alta
 - **Roles:** Administrador
-- **Precondición:** Usuario "Luis Ríos" se encuentra en estado "Dado de baja".
+- **Precondición:** 1. Sesión iniciada como Administrador (admin@vetmanage.test) con token JWT válido. 2. Usuario USR-07 ("Luis Ríos") en estado "Dado de baja" con teléfono original "0994444444".
 - **Pasos de ejecución:**
-  1. Abrir la ficha de "Luis Ríos" en la interfaz.
-  2. Enviar petición directa `PUT /api/usuarios/:id_luis` intentando actualizar su teléfono.
+  1. Navegar a la ficha `/usuarios/USR-07` en la interfaz y verificar opciones disponibles.
+  2. Enviar petición directa `PUT /api/usuarios/USR-07` con token JWT de Administrador intentando actualizar teléfono a `"0995555555"`.
+  3. Consultar el registro USR-07 en PostgreSQL.
 - **Datos de prueba:**
-  - Usuario: `Luis Ríos` (Estado: `Dado de baja`)
-- **Resultado esperado:** La ficha se muestra únicamente en modo consulta sin opción de editar; la API rechaza la modificación (`HTTP 400/403/409`).
+  - Usuario ID: `USR-07` ("Luis Ríos", Estado: Dado de baja)
+  - Teléfono original: `0994444444` -> Intento nuevo: `0995555555`
+- **Resultado esperado:** La interfaz muestra `/usuarios/USR-07` únicamente en modo lectura sin botón "Editar" ni "Guardar"; la API rechaza el PUT con `HTTP 409 Conflict` ("No se puede editar un usuario dado de baja") y conserva "0994444444" en PostgreSQL.
 
-### CP-225: Escenario 9 (Negativo) - Denegación de edición a roles sin permiso (Gerente y otros)
+### CP-225: Escenario 9 (Negativo / Roles / Seguridad) - Denegación de edición a roles sin permiso (Gerente y otros)
 - **ID HU:** HU-53
 - **Prioridad:** Crítica
-- **Roles:** Gerente, Recepcionista, Veterinario
-- **Precondición:** Sesiones activas de Gerente, Recepcionista y Veterinario.
+- **Roles:** Gerente, Recepcionista, Veterinario, Cajero, Tecnico Veterinario, Bodeguero, Cliente
+- **Precondición:** 1. Usuario objetivo USR-05 ("Carlos Pérez") registrado en BD. 2. Cuentas activas y tokens JWT de los 7 roles no autorizados: Gerente, Recepcionista, Veterinario, Cajero, Técnico Veterinario, Bodeguero y Cliente.
 - **Pasos de ejecución:**
-  1. Como Gerente, intentar abrir o ejecutar la edición de datos de otro usuario en UI.
-  2. Ejecutar `PUT /api/usuarios/:id` con tokens JWT de Gerente, Recepcionista y Veterinario.
+  1. Iniciar sesión con cada uno de los 7 roles no autorizados, verificar ausencia del menú "Usuarios" e intentar acceder directamente a `/usuarios/USR-05/editar`.
+  2. Enviar petición `PUT /api/usuarios/USR-05` con el token JWT de cada uno de los 7 roles intentando cambiar teléfono a `"0996666666"`.
 - **Datos de prueba:**
-  - Roles sin permiso: `Gerente`, `Recepcionista`, `Veterinario`
-- **Resultado esperado:** Deniega el acceso en UI y API (`HTTP 403`) y muestra `"No tiene permisos para realizar esta acción"`.
+  - Usuario objetivo: `USR-05`
+  - Roles sin permiso: `Gerente`, `Recepcionista`, `Veterinario`, `Cajero`, `Técnico Veterinario`, `Bodeguero`, `Cliente`
+  - Ruta UI: `/usuarios/USR-05/editar` | Endpoint: `PUT /api/usuarios/USR-05`
+- **Resultado esperado:** Para los 7 roles la UI bloquea la ruta mostrando "No tiene permisos para realizar esta acción" y la API responde `HTTP 403 Forbidden` sin alterar los datos de USR-05 en PostgreSQL.
 
 ### CP-226: RNF-10 / OC-05 (Negativo / Fiabilidad - Mock SMTP/SES) - Tolerancia a fallos y reintentos en aviso de cambio de correo
 - **ID HU:** HU-53
@@ -752,13 +765,16 @@
 - **ID HU:** HU-56
 - **Prioridad:** Alta
 - **Roles:** Administrador, Cajero, Recepcionista
-- **Precondición:** Carlos Pérez tiene roles Cajero (sin "Registrar cliente") y Recepcionista (con "Registrar cliente").
+- **Precondición:** 1. Usuario USR-05 ("Carlos Pérez", credencial "cperez@correo.com" / "VetPass2026*") tiene asignados simultáneamente los roles "Cajero" (sin "Registrar cliente") y "Recepcionista" (con "Registrar cliente").
 - **Pasos de ejecución:**
-  1. Iniciar sesión como "Carlos Pérez".
-  2. Navegar y ejecutar la opción "Registrar cliente".
+  1. Iniciar sesión en `/login` con "cperez@correo.com" y "VetPass2026*".
+  2. Navegar a `/clientes/nuevo`.
+  3. Seleccionar Tipo de identificación "Cédula", ingresar Número "1105678901", Primer nombre "Elena", Primer apellido "Vargas", Código de país "+593", Teléfono "0984445555", Correo "evargas@correo.test", Dirección "Av. Universitaria 123" y presionar "Guardar".
+  4. Consultar la tabla `clientes` en PostgreSQL.
 - **Datos de prueba:**
-  - Usuario: `Carlos Pérez` (`Cajero + Recepcionista`)
-- **Resultado esperado:** El sistema aplica la unión de permisos y permite a Carlos usar `"Registrar cliente"`.
+  - Usuario: `cperez@correo.com / VetPass2026*` (Cajero + Recepcionista)
+  - Cliente nuevo: Cédula `1105678901`, `Elena Vargas`, `+593`, `0984445555`, `evargas@correo.test`, `Av. Universitaria 123`
+- **Resultado esperado:** El sistema aplica la unión de permisos, permite registrar el cliente mostrando "Cliente registrado correctamente" y persiste el registro completo de "Elena Vargas" en PostgreSQL.
 
 ### CP-232: Escenario 3 / Riesgo R-12 (Negativo / Valor límite) - Usuario multi-rol sin permiso en ningún rol y retiro del último rol habilitante
 - **ID HU:** HU-56
@@ -769,6 +785,22 @@
   1. Como Carlos, i... *(texto cortado en el origen)*
 - **Datos de prueba:** *(Incompleto en el texto original)*
 - **Resultado esperado:** *(Incompleto en el texto original)*
+
+### CP-243: Escenario 6 (Negativo / Roles / Seguridad) - Irreversibilidad de la baja en UI y API (sin Activar, Editar ni Asignar rol)
+- **ID HU:** HU-61
+- **Prioridad:** Alta
+- **Roles:** Administrador
+- **Precondición:** 1. Sesión iniciada como Administrador (admin@vetmanage.test) con token JWT válido. 2. Usuario USR-10 ("Luis Torres") en estado "Dado de baja".
+- **Pasos de ejecución:**
+  1. Abrir la ficha `/usuarios/USR-10` en UI y verificar que no se muestren botones "Activar", "Editar", "Asignar rol" ni "Dar de baja".
+  2. Enviar `PATCH /api/usuarios/USR-10/activar`.
+  3. Enviar `PUT /api/usuarios/USR-10` con `{"telefono":"0997777777"}`.
+  4. Enviar `PUT /api/usuarios/USR-10/roles` con `{"roles":["Veterinario"]}`.
+  5. Enviar `POST /api/usuarios/USR-10/baja` con `{"motivo":"Reintento"}`.
+- **Datos de prueba:**
+  - Usuario ID: `USR-10` ("Luis Torres", Dado de baja)
+  - Endpoints: `PATCH /activar`, `PUT /`, `PUT /roles`, `POST /baja`
+- **Resultado esperado:** La UI solo permite consulta; las 4 peticiones API son rechazadas con `HTTP 409 Conflict` y mensaje "Operación no permitida: el usuario se encuentra dado de baja", manteniendo inalterado USR-10 en PostgreSQL.
 
 ### CP-249: Escenario 11 (Positivo / Negativo) - Baja de personal con rol dual Cliente (conserva acceso Cliente y revoca rol Cajero)
 

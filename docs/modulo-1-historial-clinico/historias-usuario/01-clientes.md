@@ -299,18 +299,18 @@ Entonces el sistema debe cancelar la operación y mantener el estado del cliente
 
 | Actor | Requisitos vinculados |
 | --- | --- |
-| Recepcionista , Gerente | RF-05 |
+| Recepcionista, Gerente, Veterinario | RF-05 |
 
 **Historia**
 
-> Como Recepcionista o Gerente, quiero activar temporalmente a un cliente registrado, para impedir que sea seleccionado en el agendamiento de nuevas citas mientras no requiera atención, conservando todos sus datos y su historial clínico.
+> Como Recepcionista, Gerente o Veterinario, quiero activar a un cliente registrado en estado «Inactivo», para restablecer su disponibilidad en la gestión operativa de la clínica conservando todos sus datos y su historial clínico.
 
 **Criterios de aceptación**
 
 #### Escenario 1: Activación exitosa de un cliente
 
 ```gherkin
-Dado que el Recepcionista o Gerente accede a la ficha de un cliente con estado «Inactivo».
+Dado que el Recepcionista, Gerente o Veterinario accede a la ficha de un cliente con estado «Inactivo».
 Cuando selecciona la opción «Activar» y confirma la operación.
 Entonces el sistema debe cambiar el estado del cliente a «Activo», registrar la fecha y el usuario responsable de la activación, y mostrar un mensaje de confirmación.
 ```
@@ -319,7 +319,7 @@ Entonces el sistema debe cambiar el estado del cliente a «Activo», registrar l
 
 ```gherkin
 Dado que un cliente ha sido activado y tiene el estado «Activo».
-Cuando el Recepcionista o Gerente intenta seleccionarlo para realizar un nuevo agendamiento de cita u otra transacción de la clínica.
+Cuando el Recepcionista, Gerente o Veterinario intenta seleccionarlo para realizar un nuevo agendamiento de cita u otra transacción de la clínica.
 Entonces el sistema debe permitir su selección y continuar con el proceso correspondiente.
 ```
 
@@ -327,14 +327,14 @@ Entonces el sistema debe permitir su selección y continuar con el proceso corre
 
 ```gherkin
 Dado que un cliente ha sido activado.
-Cuando el Recepcionista , Gerente o Veterinario consulta sus datos .
+Cuando el Recepcionista, Gerente o Veterinario consulta sus datos.
 Entonces el sistema debe conservar y permitir consultar su información y los historiales clínicos asociados, sin alterar los registros existentes.
 ```
 
 #### Escenario 4: Cancelación de la activación
 
 ```gherkin
-Dado que el Recepcionista o Gerente inicia el proceso de activación de un cliente con estado «Inactivo».
+Dado que el Recepcionista, Gerente o Veterinario inicia el proceso de activación de un cliente con estado «Inactivo».
 Cuando selecciona la opción «Cancelar» en la confirmación.
 Entonces el sistema debe cancelar la operación y mantener el estado del cliente como «Inactivo».
 ```
@@ -342,7 +342,7 @@ Entonces el sistema debe cancelar la operación y mantener el estado del cliente
 #### Escenario 5: Impedir la activación de un cliente dado de baja
 
 ```gherkin
-Dado que el Recepcionista o Gerente accede a la ficha de un cliente con estado «De baja».
+Dado que el Recepcionista, Gerente o Veterinario accede a la ficha de un cliente con estado «De baja».
 Cuando el sistema muestra las acciones disponibles.
 Entonces el sistema no debe mostrar la opción «Activar», impidiendo que el cliente vuelva a estar disponible en la gestión operativa de la clínica.
 ```

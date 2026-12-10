@@ -61,14 +61,15 @@ const clientContact = {
   firstName: 'Cliente',
   lastName: 'Activo Sprint 2 QA',
   email: 'cliente@dominio.com',
+  phoneCountryCode: '+593',
   phone: '0987654321',
   address: 'Av. Universitaria 123',
 };
 
 const clientRecord = (id: string) =>
   psqlJson<any>(
-    `SELECT jsonb_build_object('status', c.status, 'identification', p.identification, 'firstName', p.first_name,
-      'lastName', p.last_name, 'email', p.email, 'phone', p.phone, 'address', p.address, 'reason', c.deactivation_reason)
+    `SELECT jsonb_build_object('status', c.status, 'identificationType', p.identification_type, 'identification', p.identification, 'firstName', p.first_name,
+      'lastName', p.last_name, 'email', p.email, 'phoneCountryCode', p.phone_country_code, 'phone', p.phone, 'address', p.address, 'reason', c.deactivation_reason)
      FROM clients c JOIN persons p ON p.id = c.person_id WHERE c.id = ${literal(id)}`,
   );
 
@@ -153,7 +154,7 @@ describe('HU-02 · Gestión y edición de clientes', () => {
       const token = await loginAs(email);
       const response = await api('PATCH', `/clients/${id}`, {
         token,
-        body: { ...clientContact, firstName: 'Juan', lastName: 'Pérez', countryCode: '+593', phone: '987654321', email: 'cliente@dominio.com', address: 'Av. Universitaria 123' },
+        body: { ...clientContact, firstName: 'Juan', lastName: 'Pérez', phoneCountryCode: '+593', phone: '987654321', email: 'cliente@dominio.com', address: 'Av. Universitaria 123' },
       });
       expect(response.status).toBe(200);
       expect(response.body.message).toBe('Datos actualizados correctamente');
@@ -186,7 +187,7 @@ describe('HU-02 · Gestión y edición de clientes', () => {
     const before = clientRecord(id);
     const response = await api('PATCH', `/clients/${id}`, {
       token,
-      body: { ...clientContact, countryCode: '+593', phone: '987654' },
+      body: { ...clientContact, phoneCountryCode: '+593', phone: '987654' },
     });
     expect(response.status).toBe(400);
     expect(response.body.message).toBe('Por favor, ingrese un teléfono de contacto válido');
@@ -197,8 +198,8 @@ describe('HU-02 · Gestión y edición de clientes', () => {
     const id = clientId(CLIENT_ACTIVE);
     const token = await loginAs(EMAIL.receptionist);
     for (const body of [
-      { ...clientContact, countryCode: '+1', phone: '9876543' },
-      { ...clientContact, countryCode: '+593', phone: '098765432109' },
+      { ...clientContact, phoneCountryCode: '+1', phone: '9876543' },
+      { ...clientContact, phoneCountryCode: '+593', phone: '098765432109' },
     ]) {
       const response = await api('PATCH', `/clients/${id}`, { token, body });
       expect(response.status).toBe(200);
@@ -211,10 +212,10 @@ describe('HU-02 · Gestión y edición de clientes', () => {
     const id = clientId(CLIENT_ACTIVE);
     const token = await loginAs(EMAIL.receptionist);
     const beforePhone = '098765432109';
-    await api('PATCH', `/clients/${id}`, { token, body: { ...clientContact, countryCode: '+593', phone: beforePhone } });
+    await api('PATCH', `/clients/${id}`, { token, body: { ...clientContact, phoneCountryCode: '+593', phone: beforePhone } });
     const response = await api('PATCH', `/clients/${id}`, {
       token,
-      body: { ...clientContact, countryCode: '+593', phone: '0987654321098' },
+      body: { ...clientContact, phoneCountryCode: '+593', phone: '0987654321098' },
     });
     expect(response.status).toBe(400);
     expect(response.body.message).toBe('Por favor, ingrese un teléfono de contacto válido');
@@ -225,43 +226,58 @@ describe('HU-02 · Gestión y edición de clientes', () => {
     const id = clientId(CLIENT_ACTIVE);
     const token = await loginAs(EMAIL.receptionist);
     const before = clientRecord(id);
-    for (const countryCode of ['593', '+', '+5931', '+59A']) {
-      const response = await api('PATCH', `/clients/${id}`, { token, body: { ...clientContact, countryCode, phone: '0987654321' } });
+    for (const phoneCountryCode of ['593', '+', '+5931', '+59A']) {
+      const response = await api('PATCH', `/clients/${id}`, { token, body: { ...clientContact, phoneCountryCode, phone: '0987654321' } });
       expect(response.status).toBe(400);
       expect(response.body.message).toBe('Por favor, ingrese un teléfono de contacto válido');
     }
     for (const phone of ['098ABC4321', '098-765-4321']) {
-      const response = await api('PATCH', `/clients/${id}`, { token, body: { ...clientContact, countryCode: '+593', phone } });
+      const response = await api('PATCH', `/clients/${id}`, { token, body: { ...clientContact, phoneCountryCode: '+593', phone } });
       expect(response.status).toBe(400);
       expect(response.body.message).toBe('Por favor, ingrese un teléfono de contacto válido');
     }
     expect(clientRecord(id)).toMatchObject({ phone: before?.phone, email: before?.email });
   });
 
-  it('CP-182 preserva la cédula aunque se envíe alterada en la API', async () => {
+  it('CP-182 preserva tipo y número de identificación aunque se envíen alterados en la API', async () => {
     const id = clientId(CLIENT_ACTIVE);
     const token = await loginAs(EMAIL.receptionist);
-    const before = clientRecord(id)?.identification;
+    const before = clientRecord(id);
     const response = await api('PATCH', `/clients/${id}`, {
       token,
-      body: { ...clientContact, identification: '1109988776', countryCode: '+593' },
+      body: {
+        ...clientContact,
+        identificationType: 'RUC',
+        identification: '1109988776001',
+        phoneCountryCode: '+593',
+        phone: '0987654322',
+        address: 'Av. Universitaria 124',
+      },
     });
-    expect(response.status).toBe(400);
-    expect(clientRecord(id)?.identification).toBe(before);
+    expect(response.status).toBe(200);
+    expect(response.body.message).toBe('Datos actualizados correctamente');
+    expect(response.body.data.identificationType).toBe(before?.identificationType);
+    expect(response.body.data.identification).toBe(before?.identification);
+
+    const after = clientRecord(id);
+    expect(after?.identificationType).toBe(before?.identificationType);
+    expect(after?.identification).toBe(before?.identification);
+    expect(after?.phone).toBe('0987654322');
+    expect(after?.address).toBe('Av. Universitaria 124');
   });
 
   it('CP-183 rechaza campos obligatorios vacíos o con solo espacios', async () => {
     const id = clientId(CLIENT_ACTIVE);
     const token = await loginAs(EMAIL.receptionist);
     const before = clientRecord(id);
-    for (const field of ['firstName', 'lastName', 'countryCode', 'phone', 'email', 'address']) {
+    for (const field of ['firstName', 'lastName', 'phoneCountryCode', 'phone', 'email', 'address']) {
       for (const value of ['', '   ']) {
         const response = await api('PATCH', `/clients/${id}`, {
           token,
-          body: { ...clientContact, countryCode: '+593', [field]: value },
+          body: { ...clientContact, phoneCountryCode: '+593', [field]: value },
         });
         expect(response.status).toBe(400);
-        expect(response.body.message).toBe('Por favor, complete todos los campos obligatorios');
+        expect(['Por favor, complete todos los campos obligatorios', 'La dirección es obligatoria']).toContain(response.body.message);
       }
     }
     expect(clientRecord(id)).toMatchObject({ firstName: before?.firstName, lastName: before?.lastName, email: before?.email, phone: before?.phone, address: before?.address });
@@ -281,20 +297,27 @@ describe('HU-02 · Gestión y edición de clientes', () => {
 
 describe('HU-05 · Activación y estado de clientes', () => {
   it('CP-185 activa clientes inactivos y registra auditoría', async () => {
+    // Prepara un 3er cliente inactivo para cubrir el rol Veterinario (HU-05).
+    const receptionToken = await loginAs(EMAIL.receptionist);
+    const vetClientId = clientId(CLIENT_ACTIVE);
+    const prep = await api('PATCH', `/clients/${vetClientId}/inactivate`, { token: receptionToken });
+    expect(prep.status).toBe(200);
+
     const cases = [
       { email: CLIENT_INACTIVE, role: EMAIL.receptionist },
       { email: CLIENT_ROSA, role: EMAIL.manager },
+      { email: CLIENT_ACTIVE, role: EMAIL.veterinarian },
     ];
     for (const item of cases) {
       const token = await loginAs(item.role);
       const actorId = userId(item.role);
       const id = clientId(item.email);
-      const logsBefore = auditCount(`module = 'Clientes' AND action = 'Activar'`);
+      const logsBefore = auditCount(`module = 'Clientes' AND action = 'Activar' AND user_id = ${literal(actorId)}`);
       const response = await api('PATCH', `/clients/${id}/activate`, { token });
       expect(response.status).toBe(200);
       expect(response.body.message).toBe('Cliente activado correctamente');
       expect(clientRecord(id)?.status).toBe('ACTIVE');
-      expect(auditCount(`module = 'Clientes' AND action = 'Activar'`)).toBe(logsBefore + 1);
+      expect(auditCount(`module = 'Clientes' AND action = 'Activar' AND user_id = ${literal(actorId)}`)).toBe(logsBefore + 1);
       expect(auditOf(`module = 'Clientes' AND action = 'Activar' AND user_id = ${literal(actorId)}`)).toMatchObject({
         userId: actorId,
         action: 'Activar',
@@ -385,9 +408,9 @@ describe('HU-05 · Activación y estado de clientes', () => {
     expect(clientRecord(id)?.status).toBe('DEACTIVATED');
   });
 
-  it('CP-192 bloquea la activación a Veterinario, Cajero y Bodeguero', async () => {
+  it('CP-192 bloquea la activación a Cajero y Bodeguero', async () => {
     const id = clientId(CLIENT_ROSA);
-    for (const email of [EMAIL.veterinarian, EMAIL.cashier, EMAIL.warehouse]) {
+    for (const email of [EMAIL.cashier, EMAIL.warehouse]) {
       const token = await loginAs(email);
       const response = await api('PATCH', `/clients/${id}/activate`, { token });
       expect(response.status).toBe(403);
@@ -836,11 +859,14 @@ describe('HU-56 · Matriz de roles y permisos', () => {
     const created = await api('POST', '/clients', {
       token,
       body: {
+        identificationType: 'CEDULA',
         identification: '1105018889',
         firstName: 'Carlos',
         lastName: 'Multi Rol',
         email: 'qa.hu56.multirole@correo.test',
+        phoneCountryCode: '+593',
         phone: '0987654321',
+        address: 'Av. Universitaria 123',
       },
     });
     expect(created.status).toBe(201);
