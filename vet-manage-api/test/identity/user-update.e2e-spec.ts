@@ -245,6 +245,16 @@ describe('Actualizar datos de usuario (e2e)', () => {
       expect(response.body.errors).toEqual([field]);
     });
 
+    it('exige el teléfono y no borra el guardado (400)', async () => {
+      const { id, person } = await createUser();
+
+      const response = await patchUser(id, contact(person, { phone: '  ' })).expect(400);
+
+      expect(response.body.message).toBe('Complete los campos obligatorios');
+      expect(response.body.errors).toEqual(['phone']);
+      expect((await prisma.person.findUniqueOrThrow({ where: { id: person.id } })).phone).toBe('0991111111');
+    });
+
     // CP-213: valores límite de teléfono, nombre y apellido; un rechazo no cambia nada en la base.
     it.each([
       [{ phone: '099111111' }, 'phone'],
@@ -267,7 +277,7 @@ describe('Actualizar datos de usuario (e2e)', () => {
     it.each([
       [{ phone: '0992222222', firstName: 'Al', lastName: 'Al' }, '0992222222'],
       [{ phone: '0992222222', firstName: 'N'.repeat(100), lastName: 'N'.repeat(100) }, '0992222222'],
-      [{ phone: '+593 99 222 2222 ext. 45' }, '+593992222222x45'],
+      [{ phone: '+593 99 222 2222' }, '+593992222222'],
     ])('acepta los valores dentro de límite %j (200, CP-213)', async (override, storedPhone) => {
       const { id, person } = await createUser();
 

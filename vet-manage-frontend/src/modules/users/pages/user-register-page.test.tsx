@@ -31,13 +31,25 @@ describe('UserRegisterPage', () => {
     ]);
   });
 
-  it('filtra las letras del teléfono, conserva el "+" inicial y la extensión', async () => {
+  it('filtra las letras del teléfono y conserva el "+" inicial', async () => {
     const user = userEvent.setup();
     renderPage();
 
     await user.type(screen.getByLabelText(/Teléfono/), '+593 99a-222 2222 x12');
 
-    expect(screen.getByLabelText(/Teléfono/)).toHaveValue('+593 99-222 2222 x12');
-    expect(screen.getByLabelText(/Teléfono/)).toHaveAttribute('maxLength', '30');
+    expect(screen.getByLabelText(/Teléfono/)).toHaveValue('+593 99-222 2222 12');
+    expect(screen.getByLabelText(/Teléfono/)).toHaveAttribute('maxLength', '20');
+  });
+
+  it('muestra el código de país de Ecuador por defecto y permite cambiarlo a mano', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    expect(screen.getByLabelText('Código de país')).toHaveValue('+593');
+
+    await user.clear(screen.getByLabelText('Código de país'));
+    await user.type(screen.getByLabelText('Código de país'), '+1a234');
+
+    expect(screen.getByLabelText('Código de país')).toHaveValue('+1234');
   });
 });

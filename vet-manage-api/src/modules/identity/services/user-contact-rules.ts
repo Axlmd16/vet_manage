@@ -12,24 +12,17 @@ const NAME_MAX = 100;
 const EMAIL_MAX = 255;
 
 // Teléfono del personal (HU-51 y HU-53): nacional de 10 dígitos que empieza por 0, o internacional con "+",
-// código de país y número (8 a 15 dígitos, E.164). Admite una extensión final ("ext. 123", "ext 123" o "x123").
+// código de país y número (8 a 15 dígitos, E.164). Se aceptan espacios, guiones, paréntesis y puntos como separadores.
 const NATIONAL_PHONE = /^0\d{9}$/;
 const INTERNATIONAL_PHONE = /^\+[1-9]\d{7,14}$/;
-const PHONE_EXTENSION = /\s*(?:ext\.?|x)\s*(\d{1,6})$/i;
 const PHONE_SEPARATORS = /[\s\-().]/g;
-// Largo de la columna persons.phone.
-export const PHONE_STORED_MAX = 20;
 
-// Devuelve el teléfono normalizado (sin separadores y con la extensión como "x123"), null si llega vacío,
-// o undefined si el formato no es válido.
+// Devuelve el teléfono sin separadores, null si llega vacío, o undefined si el formato no es válido.
 export function normalizeUserPhone(value: unknown): string | null | undefined {
   const raw = text(value);
   if (!raw) return null;
-  const extension = PHONE_EXTENSION.exec(raw);
-  const number = (extension ? raw.slice(0, extension.index) : raw).replace(PHONE_SEPARATORS, '');
-  if (!NATIONAL_PHONE.test(number) && !INTERNATIONAL_PHONE.test(number)) return undefined;
-  const normalized = extension ? `${number}x${extension[1]}` : number;
-  return normalized.length <= PHONE_STORED_MAX ? normalized : undefined;
+  const number = raw.replace(PHONE_SEPARATORS, '');
+  return NATIONAL_PHONE.test(number) || INTERNATIONAL_PHONE.test(number) ? number : undefined;
 }
 
 export type UserContactInput = {
@@ -48,14 +41,14 @@ export type UserContact = {
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
-// Normaliza (sin espacios, correo en minúsculas, teléfono vacío como null) y valida; lanza ApiException con los campos rechazados.
+// Normaliza (sin espacios, correo en minúsculas, teléfono sin separadores) y valida; todos los campos son obligatorios; lanza ApiException con los campos rechazados.
 export function validateUserContact(input: UserContactInput): UserContact {
   const firstName = text(input.firstName);
   const lastName = text(input.lastName);
   const email = text(input.email).toLowerCase();
   const phone = normalizeUserPhone(input.phone);
 
-  const missing = [!firstName && 'firstName', !lastName && 'lastName', !email && 'email']
+  const missing = [!firstName && 'firstName', !lastName && 'lastName', !email && 'email', phone === null && 'phone']
     .filter((field): field is string => Boolean(field));
   if (missing.length > 0) {
     throw new ApiException(USER_CONTACT_MESSAGES.missing, 400, missing, 'USER_MISSING_FIELDS');

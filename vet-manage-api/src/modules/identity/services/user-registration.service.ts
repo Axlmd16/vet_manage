@@ -263,6 +263,7 @@ function validate(input: RegisterUserDto): ValidInput {
     !firstName && 'firstName',
     !lastName && 'lastName',
     !email && 'email',
+    phone === null && 'phone',
     roleNames.length === 0 && 'roles',
   ].filter((field): field is string => Boolean(field));
   if (missing.length > 0) throw new ApiException(USER_MESSAGES.missing, 400, missing, 'USER_MISSING_FIELDS');

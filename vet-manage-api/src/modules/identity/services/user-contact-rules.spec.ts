@@ -30,8 +30,12 @@ describe('validateUserContact', () => {
     });
   });
 
-  it.each([[''], ['   '], [undefined], [null]])('deja el teléfono en null cuando llega %j', (phone) => {
-    expect(validateUserContact(valid({ phone })).phone).toBeNull();
+  it.each([[''], ['   '], [undefined], [null]])('exige el teléfono cuando llega %j', (phone) => {
+    const error = rejection(valid({ phone }));
+
+    expect(error.message).toBe('Complete los campos obligatorios');
+    expect(error.code).toBe('USER_MISSING_FIELDS');
+    expect(error.errors).toEqual(['phone']);
   });
 
   it.each([
@@ -40,20 +44,19 @@ describe('validateUserContact', () => {
     ['+593992222222', '+593992222222'],
     ['+593 99 222 2222', '+593992222222'],
     ['+1 (305) 555-0123', '+13055550123'],
-    ['0992222222 ext. 123', '0992222222x123'],
-    ['+593 2 222 2222 ext 45', '+59322222222x45'],
-    ['+593992222222x1234', '+593992222222x1234'],
+    ['+593 2 222 2222', '+59322222222'],
+    ['+123456789012345', '+123456789012345'],
   ])('acepta el teléfono %j y lo guarda como %j', (phone, stored) => {
     expect(validateUserContact(valid({ phone })).phone).toBe(stored);
   });
 
   it('lista los obligatorios vacíos con el mensaje de la HU', () => {
-    const error = rejection({ firstName: ' ', lastName: '', email: undefined });
+    const error = rejection({ firstName: ' ', lastName: '', email: undefined, phone: '' });
 
     expect(error.message).toBe('Complete los campos obligatorios');
     expect(error.statusCode).toBe(400);
     expect(error.code).toBe('USER_MISSING_FIELDS');
-    expect(error.errors).toEqual(['firstName', 'lastName', 'email']);
+    expect(error.errors).toEqual(['firstName', 'lastName', 'email', 'phone']);
   });
 
   it('trata como vacío un valor que no es texto', () => {
@@ -78,9 +81,8 @@ describe('validateUserContact', () => {
     ['+0593992222222'],
     ['+1234567'], // menos de 8 dígitos
     ['+1234567890123456'], // más de 15 dígitos
-    ['0992222222 ext.'],
-    ['0992222222 ext. 1234567'],
-    ['+123456789012345x12345'], // 22 caracteres: supera los 20 caracteres de la columna
+    ['0992222222 ext. 12'], // no se admiten extensiones
+    ['0992222222x12'],
   ])('rechaza el teléfono %s con "Formato no válido"', (phone) => {
     const error = rejection(valid({ phone }));
 
