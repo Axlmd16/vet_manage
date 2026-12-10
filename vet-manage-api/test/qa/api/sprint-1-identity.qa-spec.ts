@@ -206,7 +206,8 @@ describe('HU-54 Asignar y quitar roles (API)', () => {
   it('CP-54-13 al quitarle el rol con la sesión abierta, la siguiente acción se bloquea de inmediato (PNF-04 / R-12)', async () => {
     const diego = await tokenFor(USERS.roleTarget, { fresh: true });
     const client = (identification: string, email: string) => ({
-      identification, firstName: 'Cliente', lastName: 'Rotación', email, phone: '0987111222',
+      identificationType: 'CEDULA', identification, firstName: 'Cliente', lastName: 'Rotación',
+      email, phoneCountryCode: '+593', phone: '0987111222', address: 'Av. Principal 123',
     });
     expect((await api().post('/clients').set(bearer(diego)).send(client('1105020364', 'rotacion1@correo.test'))).status).toBe(201);
 

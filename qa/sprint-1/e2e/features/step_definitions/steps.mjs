@@ -126,11 +126,12 @@ Given('que el {string} se encuentra en el formulario de registro de cliente', as
 When('ingresa cédula {string}, nombres {string}, apellidos {string}, teléfono {string} y correo {string}',
   async function (identification, firstName, lastName, phone, email) {
     const page = this.page;
-    await page.getByLabel('Cédula').fill(identification);
+    await page.getByLabel('Número de Cédula').fill(identification);
     await page.getByLabel('Nombres').fill(firstName);
     await page.getByLabel('Apellidos').fill(lastName);
     await page.getByLabel('Teléfono').fill(phone);
     await page.getByLabel('Correo electrónico').fill(email);
+    await page.getByLabel('Dirección').fill('Av. Principal 123');
   });
 
 When('presiona {string}', async function (button) {

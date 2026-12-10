@@ -12,7 +12,7 @@ test.describe('HU-01 Registrar cliente (E2E)', () => {
   test('CP-01-01 la Recepcionista registra un cliente y ve "Cliente registrado exitosamente"', async ({ page }) => {
     await login(page, USERS.receptionist);
     await page.goto('/clients/new');
-    await page.getByLabel('Cédula').fill('1105019994');
+    await page.getByLabel('Número de Cédula').fill('1105019994');
     await page.getByLabel('Teléfono').fill('0987654321');
     await page.getByLabel('Nombres').fill('Mateo');
     await page.getByLabel('Apellidos').fill('Cueva');
@@ -29,7 +29,7 @@ test.describe('HU-01 Registrar cliente (E2E)', () => {
     await login(page, USERS.receptionist);
     await page.goto('/clients/new');
     await page.getByRole('button', { name: 'Guardar cliente' }).click();
-    await expect(page.getByLabel('Cédula')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByLabel('Número de Cédula')).toHaveAttribute('aria-invalid', 'true');
     await page.screenshot({ path: evidence('CP-01-04-obligatorios'), fullPage: true });
     await expect(page.getByText('Por favor, complete todos los campos obligatorios').first()).toBeVisible();
   });

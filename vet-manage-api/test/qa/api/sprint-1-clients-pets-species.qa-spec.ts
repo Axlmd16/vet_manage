@@ -10,8 +10,9 @@ afterAll(closeDb);
 describe('HU-01 Registrar datos del cliente (API)', () => {
   let recep: string;
   const body = (patch: Record<string, unknown> = {}) => ({
-    identification: '1105019994', firstName: 'Mateo', lastName: 'Cueva', email: 'mateo.cueva@correo.test',
-    phone: '0987654321', address: 'Av. Orillas del Zamora', ...patch,
+    identificationType: 'CEDULA', identification: '1105019994', firstName: 'Mateo', lastName: 'Cueva',
+    email: 'mateo.cueva@correo.test', phoneCountryCode: '+593', phone: '0987654321',
+    address: 'Av. Orillas del Zamora', ...patch,
   });
 
   beforeAll(async () => {
@@ -25,11 +26,11 @@ describe('HU-01 Registrar datos del cliente (API)', () => {
     expect(response.body.message).toBe('Cliente registrado exitosamente');
   });
 
-  it('CP-01-02 registra un cliente sin dirección', async () => {
+  it('CP-01-02 rechaza un cliente sin dirección (dirección obligatoria desde PR #60)', async () => {
     const response = await api().post('/clients').set(bearer(recep))
       .send(body({ identification: '1105030009', email: 'sin.direccion@correo.test', address: '' }));
-    expect(response.status).toBe(201);
-    expect(response.body.data.address).toBeNull();
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('La dirección es obligatoria');
   });
 
   it.each([['Veterinario', USERS.veterinarian, '1105030413'], ['Gerente', USERS.manager, '1105030827']])(
@@ -58,7 +59,7 @@ describe('HU-01 Registrar datos del cliente (API)', () => {
     const response = await api().post('/clients').set(bearer(recep))
       .send(body({ identification: '1105017030', firstName: 'Otro', email: 'otro.pedro@correo.test' }));
     expect(response.status).toBe(409);
-    expect(response.body.message).toBe('Número de cédula ya registrado');
+    expect(response.body.message).toBe('Número de identificación ya registrado');
   });
 
   it('CP-01-07 rechaza una cédula alfanumérica con "Número de cédula no válido"', async () => {
@@ -70,22 +71,22 @@ describe('HU-01 Registrar datos del cliente (API)', () => {
   it('CP-01-09 rechaza un correo sin formato', async () => {
     const response = await api().post('/clients').set(bearer(recep)).send(body({ identification: '1105031643', email: 'mateo.correo.test' }));
     expect(response.status).toBe(400);
-    expect(response.body.message).toBe('Por favor, ingrese un correo y número de teléfono válido');
+    expect(response.body.message).toBe('Por favor, ingrese un correo electrónico válido');
   });
 
   it('CP-01-10 rechaza un teléfono con letras', async () => {
     const response = await api().post('/clients').set(bearer(recep)).send(body({ identification: '1105031643', email: 'tel.letras@correo.test', phone: '09876ABCDE' }));
     expect(response.status).toBe(400);
-    expect(response.body.message).toBe('Por favor, ingrese un correo y número de teléfono válido');
+    expect(response.body.message).toBe('Por favor, ingrese un teléfono de contacto válido');
   });
 
-  it('CP-01-11 rechaza un teléfono de 9 dígitos (valor límite)', async () => {
-    const response = await api().post('/clients').set(bearer(recep)).send(body({ identification: '1105032054', email: 'tel.nueve@correo.test', phone: '098765432' }));
+  it('CP-01-11 rechaza un teléfono de 6 dígitos (valor límite inferior < 7)', async () => {
+    const response = await api().post('/clients').set(bearer(recep)).send(body({ identification: '1105032054', email: 'tel.seis@correo.test', phone: '098765' }));
     expect(response.status).toBe(400);
   });
 
-  it('CP-01-12 rechaza un teléfono con prefijo inválido', async () => {
-    const response = await api().post('/clients').set(bearer(recep)).send(body({ identification: '1105032468', email: 'tel.prefijo@correo.test', phone: '1987654321' }));
+  it('CP-01-12 rechaza un código de país de teléfono inválido', async () => {
+    const response = await api().post('/clients').set(bearer(recep)).send(body({ identification: '1105032468', email: 'tel.prefijo@correo.test', phoneCountryCode: '593' }));
     expect(response.status).toBe(400);
   });
 
