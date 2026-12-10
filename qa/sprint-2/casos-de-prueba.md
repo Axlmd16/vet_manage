@@ -83,6 +83,21 @@
   - Cliente ID: `CLI-001`, Código de país: `+593`, Teléfono (13 dígitos): `0987654321098`
 - **Resultado esperado:** El sistema impide la actualización (o rechaza el 13.º dígito), resalta el campo incorrecto, muestra "Por favor, ingrese un teléfono de contacto válido" y conserva "098765432109" sin cambios en PostgreSQL.
 
+### CP-178: Escenario 1 (Valor límite / Negativo) - Rechazar nombre y apellido de cliente con 2 caracteres
+- **ID HU:** HU-02
+- **Prioridad:** Media
+- **Roles:** Recepcionista, Gerente, Veterinario
+- **Precondición:** 1. Cliente registrado en BD: ID CLI-001 ("Carlos Mendoza"). 2. Sesión activa como Recepcionista (recep@vetmanage.test) con formulario `/clientes/CLI-001/editar` abierto. 3. Regla de esquema/validación: longitud mínima de 3 caracteres en primer nombre y primer apellido.
+- **Pasos de ejecución:**
+  1. Ingresar `"Ab"` (2 caracteres) en Primer Nombre y `"Cd"` (2 caracteres) en Primer Apellido.
+  2. Presionar "Guardar Cambios".
+  3. Consultar el registro CLI-001 en PostgreSQL.
+- **Datos de prueba:**
+  - Cliente ID: `CLI-001`
+  - Primer Nombre (2 chars): `Ab`
+  - Primer Apellido (2 chars): `Cd`
+- **Resultado esperado:** El sistema no realiza la actualización, resalta ambos campos mostrando "Debe ingresar al menos 3 caracteres" y conserva "Carlos Mendoza" en PostgreSQL.
+
 ### CP-181: Escenario 4 (Negativo / Valor límite) - Rechazar código de país inválido y teléfono con letras o símbolos
 - **ID HU:** HU-02
 - **Prioridad:** Media

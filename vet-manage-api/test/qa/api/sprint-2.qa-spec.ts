@@ -222,6 +222,20 @@ describe('HU-02 · Gestión y edición de clientes', () => {
     expect(clientRecord(id)?.phone).toBe(beforePhone);
   });
 
+  it('CP-178 rechaza nombre y apellido de cliente con 2 caracteres', async () => {
+    const id = clientId(CLIENT_ACTIVE);
+    const token = await loginAs(EMAIL.receptionist);
+    const before = clientRecord(id);
+    const response = await api('PATCH', `/clients/${id}`, {
+      token,
+      body: { ...clientContact, firstName: 'Ab', lastName: 'Cd' },
+    });
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('El primer nombre y el primer apellido deben tener entre 3 y 100 caracteres');
+    expect(response.body.errors).toEqual(expect.arrayContaining(['firstName', 'lastName']));
+    expect(clientRecord(id)).toMatchObject({ firstName: before?.firstName, lastName: before?.lastName });
+  });
+
   it('CP-181 rechaza código de país inválido y teléfono con letras o símbolos', async () => {
     const id = clientId(CLIENT_ACTIVE);
     const token = await loginAs(EMAIL.receptionist);
@@ -798,10 +812,12 @@ describe('HU-56 · Matriz de roles y permisos', () => {
     const created = await api('POST', '/clients', {
       token: receptionToken,
       body: {
+        identificationType: 'CEDULA',
         identification: '1105018517',
         firstName: 'Nuevo',
         lastName: 'Cliente HU56',
         email: 'qa.hu56.creado@correo.test',
+        phoneCountryCode: '+593',
         phone: '0987654321',
         address: 'Av. Universitaria 123',
       },
