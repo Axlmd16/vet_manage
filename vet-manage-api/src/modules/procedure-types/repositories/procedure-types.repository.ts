@@ -42,6 +42,18 @@ export class ProcedureTypesRepository {
     });
   }
 
+  updateStatusIfCurrent(
+    id: string,
+    currentIsActive: boolean,
+    isActive: boolean,
+    tx?: Prisma.TransactionClient,
+  ): Promise<Prisma.BatchPayload> {
+    return (tx ?? this.prisma).procedureType.updateMany({
+      where: { id, isActive: currentIsActive },
+      data: { isActive },
+    });
+  }
+
   create(
     data: { name: string; description?: string | null },
     tx?: Prisma.TransactionClient,

@@ -43,7 +43,18 @@ export class ChangeProcedureTypeStatusService {
         );
       }
 
-      const updated = await this.procedureTypesRepository.updateStatus(id, isActive, tx);
+      // Actualización condicional: solo cambia si el estado actual sigue siendo el esperado.
+      // Evita carrera (dos PATCH simultáneos) -> la 2ª petición no actualiza y recibe 409.
+      const changed = await this.procedureTypesRepository.updateStatusIfCurrent(id, existing.isActive, isActive, tx);
+      if (changed.count === 0) {
+        throw ApiException.conflict(
+          isActive
+            ? PROCEDURE_TYPE_STATUS_MESSAGES.alreadyActive
+            : PROCEDURE_TYPE_STATUS_MESSAGES.alreadyInactive,
+        );
+      }
+
+      const updated = { ...existing, isActive, updatedAt: new Date() };
       await this.audit.record(tx, {
         actorId,
         action: isActive ? AUDIT_ACTIONS.activate : AUDIT_ACTIONS.inactivate,
