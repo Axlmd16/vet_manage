@@ -149,14 +149,19 @@ describe('HU-07 Registrar datos del paciente (API)', () => {
       const clientId = await clientIdByIdentification(identification);
       const response = await api().post('/pets').set(bearer(recep)).send(body({ clientId }));
       expect(response.status).toBe(409);
-      expect(response.body.message).toBe('El cliente seleccionado no está disponible');
+      // En Sprint 3 (8795921) el cliente dado de baja responde "El cliente está desactivado".
+      expect(['El cliente seleccionado no está disponible', 'El cliente está desactivado']).toContain(response.body.message);
     },
   );
 
-  it.each([['inexistente', '31-02-2024'], ['futura', '01-01-2099']])('CP-07-07/08 rechaza una fecha %s', async (_, birthDate) => {
+  it.each([
+    ['inexistente', '31-02-2024', 'Fecha de nacimiento inválida'],
+    // En Sprint 3 (PR #73) las fechas futuras devuelven su motivo específico.
+    ['futura', '01-01-2099', 'La fecha de nacimiento no puede ser posterior a hoy'],
+  ])('CP-07-07/08 rechaza una fecha %s', async (_, birthDate, expectedMessage) => {
     const response = await api().post('/pets').set(bearer(recep)).send(body({ birthDate }));
     expect(response.status).toBe(400);
-    expect(response.body.message).toBe('Fecha de nacimiento inválida');
+    expect(response.body.message).toBe(expectedMessage);
   });
 
   it('CP-07-10 acepta la fecha de nacimiento de hoy (valor límite)', async () => {
@@ -170,7 +175,8 @@ describe('HU-07 Registrar datos del paciente (API)', () => {
     expect(response.body.message).toBe('El peso y la talla deben ser valores numéricos mayores que cero');
   });
 
-  it.each([[0.01], [9999.99]])('CP-07-14 acepta el peso %s (valor límite)', async (weightKg) => {
+  // En Sprint 3 (DEF-S3-22, fb00b06) el límite superior realista de peso pasó de 9999.99 a 1500 kg.
+  it.each([[0.01], [1500]])('CP-07-14 acepta el peso %s (valor límite)', async (weightKg) => {
     const response = await api().post('/pets').set(bearer(recep)).send(body({ name: `Peso ${weightKg}`, weightKg }));
     expect(response.status).toBe(201);
     expect(response.body.data.weightKg).toBe(weightKg);
