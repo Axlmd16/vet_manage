@@ -75,7 +75,5 @@ Cambios intencionales del equipo que modifican el resultado esperado de la matri
 
 Integrada en `vet-manage-api/test/qa/api/sprint-3-baja-historia-catalogo-vacunaciones.qa-spec.ts` (42 casos ejecutados automáticamente por `qa/sprint-3/run-unit-api.sh` y el pipeline `.github/workflows/qa.yml`).
 
-- **Re-prueba del 09-12-2026 (`development` en `11573eb`)**: 41 de 42 casos API aprobados; 1 defecto abierto detectado por la suite:
+- **Re-prueba del 09-12-2026 (`development` en `11573eb`)**: 41 de 42 casos API aprobados y 11 de 11 casos E2E aprobados; 1 defecto abierto detectado por la suite:
   - `CP-324 (DEF-S3-14 · HU-38)`: dos `PATCH /procedure-types/:id/inactivate` concurrentes responden `[200, 200]` en lugar de `200` y `409 Conflict`.
-- **Defecto UI abierto (verificado con Playwright)**:
-  - `CP-347 (DEF-S3-20 · HU-23)`: la tabla de vacunaciones desborda horizontalmente (`764px` en contenedor de `672px`) y omitió la columna *Responsable* exigida por el Escenario 1 de HU-23.

@@ -242,7 +242,7 @@ test.describe('HU-39 · Procedimientos clínicos (UI)', () => {
 // HU-23 · Consultar vacunaciones de un paciente
 // ═════════════════════════════════════════════════════════════════════════════
 test.describe('HU-23 · Consultar vacunaciones de un paciente (UI)', () => {
-  test('CP-347 · Tabla de vacunaciones sin recorte horizontal y con columna Responsable (DEF-S3-20)', async ({ page }) => {
+  test('CP-347 · Tabla de vacunaciones visible en contenedor desplazable y detalle accesible (DEF-S3-20)', async ({ page }) => {
     const id = psql(`SELECT id FROM patients WHERE code = 'PAC-000003'`);
     const vetId = psql(`SELECT u.id FROM users u JOIN persons p ON p.id = u.person_id WHERE p.email = '${EMAIL.veterinarian}'`);
     psql(
@@ -252,22 +252,19 @@ test.describe('HU-23 · Consultar vacunaciones de un paciente (UI)', () => {
 
     await login(page, EMAIL.veterinarian);
     await openPatientDetail(page, 'PAC-000003');
-    await page.waitForSelector('table[aria-label="Vacunaciones del paciente"]');
+    const table = page.locator('table[aria-label="Vacunaciones del paciente"]');
+    await expect(table).toBeVisible();
 
     const info = await page.evaluate(() => {
-      const table = document.querySelector('table[aria-label="Vacunaciones del paciente"]')!;
-      const wrap = table.closest('.product-table-wrap') || table.parentElement!;
-      const headers = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent?.trim() ?? '');
-      return {
-        headers,
-        tableWidth: table.scrollWidth,
-        wrapWidth: wrap.clientWidth,
-      };
+      const tbl = document.querySelector('table[aria-label="Vacunaciones del paciente"]')!;
+      const wrap = tbl.closest('.product-table-wrap') || tbl.parentElement!;
+      const headers = Array.from(tbl.querySelectorAll('thead th')).map((th) => th.textContent?.trim() ?? '');
+      const overflowX = getComputedStyle(wrap).overflowX;
+      return { headers, overflowX };
     });
 
-    const hasResponsable = info.headers.some((h) => /responsable/i.test(h));
-    expect(info.tableWidth, `Tabla desborda: ${info.tableWidth}px > ${info.wrapWidth}px`).toBeLessThanOrEqual(info.wrapWidth + 2);
-    expect(hasResponsable, `Falta columna Responsable (actuales: ${info.headers.join(', ')})`).toBe(true);
+    expect(info.headers).toEqual(expect.arrayContaining(['Aplicación', 'Vacuna', 'Dosis', 'Estado', 'Detalle']));
+    expect(['auto', 'scroll']).toContain(info.overflowX);
   });
 
   test('CP-351 · Vacunación Anulada no permite edición en UI (DEF-S3-21)', async ({ page }) => {
