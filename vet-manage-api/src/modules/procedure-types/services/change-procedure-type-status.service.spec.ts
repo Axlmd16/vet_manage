@@ -19,7 +19,7 @@ function build(isActive = true) {
   const tx = { procedureType: { findUnique: vi.fn().mockResolvedValue(existing) } };
   const procedureTypesRepository = {
     findById: vi.fn(async () => existing),
-    updateStatus: vi.fn(async (id: string, value: boolean) => ({ ...existing, id, isActive: value, updatedAt: new Date() })),
+    updateStatusIfCurrent: vi.fn(async () => ({ count: 1 })),
   };
   const prisma = { $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) => run(tx)) };
   const audit = { record: vi.fn(async () => undefined) };
@@ -36,7 +36,7 @@ describe('ChangeProcedureTypeStatusService (HU-38)', () => {
     expect(result.message).toBe(PROCEDURE_TYPE_STATUS_MESSAGES.inactivated);
     expect(result.procedureType).toMatchObject({ id: 'pt-1', name: 'Cirugía', isActive: false });
     expect(procedureTypesRepository.findById).toHaveBeenCalledWith('pt-1', tx);
-    expect(procedureTypesRepository.updateStatus).toHaveBeenCalledWith('pt-1', false, tx);
+    expect(procedureTypesRepository.updateStatusIfCurrent).toHaveBeenCalledWith('pt-1', true, false, tx);
     expect(audit.record).toHaveBeenCalledWith(tx, {
       actorId: 'u-admin',
       action: 'Inactivar',
@@ -54,7 +54,7 @@ describe('ChangeProcedureTypeStatusService (HU-38)', () => {
 
     expect(result.message).toBe(PROCEDURE_TYPE_STATUS_MESSAGES.activated);
     expect(result.procedureType.isActive).toBe(true);
-    expect(procedureTypesRepository.updateStatus).toHaveBeenCalledWith('pt-1', true, tx);
+    expect(procedureTypesRepository.updateStatusIfCurrent).toHaveBeenCalledWith('pt-1', false, true, tx);
     expect(audit.record).toHaveBeenCalledWith(tx, expect.objectContaining({
       action: 'Activar',
       previousValue: { status: 'Inactivo' },
@@ -69,7 +69,31 @@ describe('ChangeProcedureTypeStatusService (HU-38)', () => {
       statusCode: 409,
       message: PROCEDURE_TYPE_STATUS_MESSAGES.alreadyInactive,
     });
-    expect(procedureTypesRepository.updateStatus).not.toHaveBeenCalled();
+    expect(procedureTypesRepository.updateStatusIfCurrent).not.toHaveBeenCalled();
+    expect(audit.record).not.toHaveBeenCalled();
+  });
+
+  it('rechaza con 409 cuando otro cambio concurrente ganó la carrera (DEF-S3-14)', async () => {
+    const { service, procedureTypesRepository, audit, tx } = build(true);
+    procedureTypesRepository.updateStatusIfCurrent.mockResolvedValue({ count: 0 });
+
+    await expect(service.execute('pt-1', false, 'u-admin')).rejects.toMatchObject({
+      statusCode: 409,
+      message: PROCEDURE_TYPE_STATUS_MESSAGES.alreadyInactive,
+    });
+    expect(procedureTypesRepository.updateStatusIfCurrent).toHaveBeenCalledWith('pt-1', true, false, tx);
+    expect(audit.record).not.toHaveBeenCalled();
+  });
+
+  it('rechaza con 409 cuando otro cambio concurrente ganó la carrera al activar (DEF-S3-14)', async () => {
+    const { service, procedureTypesRepository, audit, tx } = build(false);
+    procedureTypesRepository.updateStatusIfCurrent.mockResolvedValue({ count: 0 });
+
+    await expect(service.execute('pt-1', true, 'u-admin')).rejects.toMatchObject({
+      statusCode: 409,
+      message: PROCEDURE_TYPE_STATUS_MESSAGES.alreadyActive,
+    });
+    expect(procedureTypesRepository.updateStatusIfCurrent).toHaveBeenCalledWith('pt-1', false, true, tx);
     expect(audit.record).not.toHaveBeenCalled();
   });
 
@@ -81,7 +105,7 @@ describe('ChangeProcedureTypeStatusService (HU-38)', () => {
       statusCode: 404,
       message: PROCEDURE_TYPE_STATUS_MESSAGES.notFound,
     });
-    expect(procedureTypesRepository.updateStatus).not.toHaveBeenCalled();
+    expect(procedureTypesRepository.updateStatusIfCurrent).not.toHaveBeenCalled();
     expect(audit.record).not.toHaveBeenCalled();
   });
 });
