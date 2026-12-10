@@ -436,7 +436,7 @@ test('CP-210 Cancelar el cambio de estado de una raza no modifica el estado', as
   const confirm = page.getByRole('alertdialog');
   await expect(confirm).toContainText(BREEDS.active);
   await expect.soft(confirm.getByRole('button', { name: 'Cancelar', exact: true })).toBeVisible();
-  await confirm.getByRole('button', { name: 'No', exact: true }).dispatchEvent('click');
+  await confirm.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(confirm).toHaveCount(0);
   await expect((await breedRow(page, BREEDS.active))).toContainText('Activa');
 
@@ -445,7 +445,7 @@ test('CP-210 Cancelar el cambio de estado de una raza no modifica el estado', as
   await expect((await breedRow(page, BREEDS.inactive))).toBeVisible();
   await page.getByRole('button', { name: `Activar ${BREEDS.inactive}`, exact: true }).click();
   await expect.soft(confirm.getByRole('button', { name: 'Cancelar', exact: true })).toBeVisible();
-  await confirm.getByRole('button', { name: 'No', exact: true }).dispatchEvent('click');
+  await confirm.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(confirm).toHaveCount(0);
   await expect((await breedRow(page, BREEDS.inactive))).toContainText('Inactiva');
   await expect(toast(page)).not.toContainText('Raza activada correctamente');

@@ -81,6 +81,8 @@ Y debe mostrar el mensaje "El antecedente debe contener al menos 10 caracteres y
 | --- | --- |
 | Veterinario | R-24 |
 
+**Módulo Responsable:** Módulo 1 (Historial Clínico).
+
 **Historia**
 
 > Como veterinario quiero registrar los detalles de la atención clínica brindada durante la consulta: razón de cita, diagnóstico, receta, listado de insumos utilizados, observaciones (opcional) y archivos adjuntos (opcional), para dejar constancia del diagnóstico, tratamiento e insumos utilizados en la mascota.
@@ -156,7 +158,7 @@ Entonces el sistema debe bloquear la acción y debe mostrar el mensaje "Solo se 
 ```gherkin
 Dado que la cita ya tiene una atención clínica registrada y está "Finalizada”.
 Cuando el Veterinario intenta registrar una nueva atención sobre la misma cita.
-Entonces el sistema debe impedir el registro duplicado y mostrar la opción de "Corregir" (derivada a HU-20) y debe mostrar el mensaje "La cita ya tiene una atención registrada, puede 'Corregir' para modificarla".
+Entonces el sistema debe impedir el registro duplicado y mostrar la opción de "Corregir" (derivada a HU-32) y debe mostrar el mensaje "La cita ya tiene una atención registrada, puede 'Corregir' para modificarla".
 ```
 
 #### Escenario 10: Paciente Inactivo
@@ -204,7 +206,7 @@ Entonces el sistema no debe mostrar la opción o debe bloquear la acción y debe
 ```gherkin
 Dado que el Veterinario se encuentra en el modal de Diagnóstico de una Atención Clínica en estado "En Curso", con paciente y cliente activos
 Cuando ingresa el diagnóstico "Gastroenteritis aguda probable. Se indica hidratación y dieta blanda" y presiona "Guardar"
-Entonces el sistema debe almacenar el diagnóstico asociado a la Atención Clínica y a la Historia Clínica del paciente cuando el veterinario presiona “Guardar Atención clínica”(HU-18) debe registrar automáticamente el usuario, la fecha y la hora (DD-MM-AAAA HH:mm) y mostrar el mensaje "Diagnóstico registrado exitosamente".
+Entonces el sistema debe almacenar el diagnóstico asociado a la Atención Clínica y a la Historia Clínica del paciente cuando el veterinario presiona “Guardar Atención clínica”(HU-30) debe registrar automáticamente el usuario, la fecha y la hora (DD-MM-AAAA HH:mm) y mostrar el mensaje "Diagnóstico registrado exitosamente".
 ```
 
 #### Escenario 2: Intentar guardar diagnóstico vacío
@@ -313,7 +315,7 @@ Y en el área de la línea de tiempo, el sistema debe mostrar un Empty State (es
 
 ```gherkin
 Dado que el veterinario ha terminado de agregar los medicamentos de la receta y haya ingresado indicaciones generales observaciones ( máximo 100 caracteres)
-Cuando presiona “Guardar receta médica”(HU-18).
+Cuando presiona “Guardar receta médica”(HU-30).
 Entonces el sistema debe almacenar la receta completa asociada al paciente y a la atención clínica correspondiente y debe registrar automáticamente el usuario, la fecha y la hora (DD-MM-AAAA HH:mm)
 ```
 

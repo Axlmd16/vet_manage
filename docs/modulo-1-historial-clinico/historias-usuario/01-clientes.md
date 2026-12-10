@@ -78,35 +78,42 @@ Y debe resaltar los campos erróneos y mostrar el mensaje "Por favor, ingrese un
 
 **Historia**
 
-> Como Recepcionistaio, quiero actualizar los datos de un cliente registrado, para mantener su información actualizada en el sistema.
+> Como Recepcionista, quiero actualizar los datos de un cliente registrado, para mantener su información actualizada en el sistema.
 
 **Criterios de aceptación**
+
+Todos los campos editables son obligatorios: primer nombre, primer apellido, código de país, teléfono de contacto, correo electrónico y dirección. El tipo y número de identificación no se pueden editar.
 
 #### Escenario 1: Actualización exitosa de los datos del cliente
 
 ```gherkin
-Dado que el Recepcionista se encuentra en el formulario de edición del cliente
-Cuando modifica uno o más campos editables (primer nombre, primer apellido, teléfono de 10 dígitos, correo válido (usuario@dominio.com) o dirección) y presiona el botón "Guardar Cambios"
-Entonces el sistema debe actualizar los datos del cliente en la base de datos
-Y debe mostrar el mensaje "Datos actualizados correctamente".
+Dado que el Recepcionista, Veterinario o Gerente accede al formulario de edición de un cliente registrado,
+Cuando modifica el primer nombre, primer apellido, código de país, teléfono de contacto, correo electrónico o dirección con información válida y guarda los cambios,
+Entonces el sistema debe validar los datos, actualizar la información en la base de datos y mostrar el mensaje: "Datos actualizados correctamente".
 ```
 
-#### Escenario 2: Inmutabilidad del número de cédula durante la edición
+#### Escenario 2: Mantener inmutable el tipo y número de identificación
 
 ```gherkin
-Dado que el Recepcionista se encuentra en el formulario de edición de un cliente registrado
-Cuando visualiza el campo correspondiente al número de cédula
-Entonces el sistema debe mantener el campo de cédula deshabilitado en modo lectura
-Y no debe permitir modificar el número de cédula para preservar la identificación única del cliente.
+Dado que el Recepcionista, Veterinario o Gerente accede al formulario de edición de un cliente registrado con Cédula o RUC,
+Cuando visualiza los datos de identificación,
+Entonces el sistema debe mostrar el tipo y número de identificación como campos de solo lectura, sin permitir modificarlos, independientemente de si corresponden a una Cédula o un RUC.
 ```
 
-#### Escenario 3: Omitir campos obligatorios durante la edición
+#### Escenario 3: Actualizar los datos dejando campos obligatorios vacíos
 
 ```gherkin
-Dado que el Recepcionista se encuentra en el formulario de edición de un cliente registrado
-Cuando borra o deja en blanco uno o más campos obligatorios (primer nombre, primer apellido, teléfono o correo valido (usuario@dominio.com) ), se presiona el botón "Guardar Cambios"
-Entonces el sistema debe detener la actualización del registro
-Y debe resaltar los campos vacíos y mostrar el mensaje "Por favor, complete todos los campos obligatorios".
+Dado que el Recepcionista, Veterinario o Gerente se encuentra en el formulario de edición de un cliente,
+Cuando elimina o deja vacío alguno de los campos obligatorios (primer nombre, primer apellido, código de país, teléfono de contacto, correo electrónico o dirección) e intenta guardar los cambios,
+Entonces el sistema debe impedir la actualización, resaltar los campos incompletos y mostrar el mensaje: "Por favor, complete todos los campos obligatorios".
+```
+
+#### Escenario 4: Validar código de país y teléfono de contacto al actualizar
+
+```gherkin
+Dado que el Recepcionista, Veterinario o Gerente se encuentra en el formulario de edición de un cliente, donde el código de país y el teléfono de contacto se muestran con los valores registrados previamente,
+Cuando ingresa manualmente un código de país que no empieza con "+" seguido de 1 a 3 dígitos, o un teléfono de contacto con letras, símbolos o una longitud fuera del rango de 7 a 12 dígitos, e intenta guardar los cambios,
+Entonces el sistema debe impedir la actualización, resaltar los campos incorrectos y mostrar el mensaje: "Por favor, ingrese un teléfono de contacto válido".
 ```
 
 ---
