@@ -6,147 +6,129 @@
 
 ## HU-02: Gestión y Edición de Clientes
 
-### CP-173: Escenario 1 (Positivo) - Actualización exitosa de datos del cliente por los 3 roles autorizados
+### CP-173: Escenario 1 (Positivo) - Actualizar datos de cliente con los 3 roles autorizados
 - **ID HU:** HU-02
 - **Prioridad:** Alta
 - **Roles:** Recepcionista, Gerente, Veterinario
 - **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario.
 - **Pasos de ejecución:**
-  1. Abrir formulario de gestión de clientes.
+  1. Abrir el módulo de gestión de clientes.
   2. Seleccionar un cliente y presionar "Editar datos".
-  3. Modificar teléfono (10 dígitos), correo válido y dirección.
-  4. Presionar "Guardar Cambios" (repetir flujo con los 3 roles autorizados).
+  3. Modificar primer nombre, primer apellido, código de país (+ y 1 a 3 dígitos), teléfono de contacto (7 a 12 dígitos), correo válido y dirección.
+  4. Presionar "Guardar Cambios" y repetir el flujo con los 3 roles autorizados.
 - **Datos de prueba:**
-  - Teléfono: `0987654321`
+  - Cliente ID: `CLI-001`
+  - Código de país: `+593`
+  - Teléfono: `987654321`
   - Correo: `cliente@dominio.com`
   - Dirección: `Av. Universitaria 123`
-- **Resultado esperado:** Actualiza los datos en PostgreSQL para el cliente seleccionado, permite la actualización con cualquiera de los 3 roles autorizados y muestra `"Datos actualizados correctamente"`.
+- **Resultado esperado:** El sistema valida los datos, actualiza el registro en PostgreSQL con cualquiera de los 3 roles autorizados y muestra `"Datos actualizados correctamente"`.
 
-### CP-174: Escenario 1 (Negativo) - Formatos inválidos en correo electrónico y teléfono del cliente
+### CP-174: Escenario 1 (Negativo) - Rechazar actualización de cliente con correo inválido
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
+- **Precondición:** Cliente CLI-001 registrado en BD (correo actual `cliente@dominio.com`); sesión activa como Recepcionista (`recepcion@vetmanage.test`) en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
-  1. Ingresar correo sin dominio (`"cliente@"`) y sin arroba (`"cliente.com"`).
-  2. Ingresar teléfono con caracteres alfabéticos (`"098ABC4321"`).
-  3. Presionar "Guardar Cambios".
+  1. Borrar el correo e ingresar `"cliente@"` (sin dominio) y presionar "Guardar Cambios".
+  2. Restaurar correo válido, ingresar `"cliente.com"` (sin arroba) y presionar "Guardar Cambios".
+  3. Reemplazar el correo por `"cliente@dominio"` (sin extensión válida) y presionar "Guardar Cambios".
+  4. Consultar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Correos: `cliente@`, `cliente.com`
-  - Teléfono: `098ABC4321`
-- **Resultado esperado:** No realiza la actualización y señala el error de formato en los campos correspondientes.
+  - Cliente ID: `CLI-001`
+  - Correos inválidos: `cliente@`, `cliente.com`, `cliente@dominio`
+- **Resultado esperado:** En cada intento el sistema bloquea el guardado, resalta el campo correo con el mensaje de formato inválido correspondiente y conserva intacto `cliente@dominio.com` en PostgreSQL.
 
-### CP-175: Escenario 1 (Valor límite) - Límites de dígitos en teléfono (9 dígitos)
+### CP-175: Escenario 4 (Valor límite / Negativo) - Rechazar teléfono de contacto con 6 dígitos
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
+- **Precondición:** Cliente CLI-001 registrado en BD (código de país `+593`, teléfono actual `0987654321`); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
-  1. Probar teléfono con 9 dígitos.
-  2. Presionar "Guardar Cambios".
+  1. Verificar que el código de país y teléfono muestren los valores registrados previamente.
+  2. Reemplazar el campo Teléfono de contacto por `"987654"` (6 dígitos numéricos).
+  3. Mantener válidos el código de país y los demás campos obligatorios y presionar "Guardar Cambios".
+  4. Consultar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Teléfono: `098765432`
-- **Resultado esperado:** No realiza la actualización, presenta un mensaje de error y señala que el campo teléfono debe tener 10 dígitos numéricos.
+  - Cliente ID: `CLI-001`
+  - Código de país: `+593`
+  - Teléfono (6 dígitos): `987654`
+- **Resultado esperado:** El sistema impide la actualización, resalta el campo incorrecto, muestra `"Por favor, ingrese un teléfono de contacto válido"` y mantiene `0987654321` sin cambios en PostgreSQL.
 
-### CP-176: Escenario 1 (Valor límite) - Límites de dígitos en teléfono (10 dígitos)
+### CP-176: Escenarios 1 y 4 (Valor límite / Positivo) - Aceptar límites válidos de código de país y teléfono
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
+- **Precondición:** Cliente CLI-001 registrado en BD (código de país `+593`, teléfono actual `0987654321`); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
-  1. Probar teléfono con 10 dígitos.
-  2. Presionar "Guardar Cambios".
+  1. Ingresar `"+1"` en Código de país (1 dígito tras +) y `"9876543"` en Teléfono de contacto (7 dígitos), y presionar "Guardar Cambios".
+  2. Verificar el registro CLI-001 en PostgreSQL.
+  3. Ingresar `"+593"` en Código de país (3 dígitos tras +) y `"098765432109"` en Teléfono de contacto (12 dígitos), y presionar "Guardar Cambios".
+  4. Verificar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Teléfono: `0987654325`
-- **Resultado esperado:** Actualiza los datos en PostgreSQL para el cliente seleccionado, permite la actualización con cualquiera de los 3 roles autorizados y muestra `"Datos actualizados correctamente"`.
+  - Límite inferior válido: código `+1`, teléfono `9876543` (7 dígitos)
+  - Límite superior válido: código `+593`, teléfono `098765432109` (12 dígitos)
+- **Resultado esperado:** En ambas ejecuciones el sistema guarda los valores actualizados en PostgreSQL y muestra el mensaje `"Datos actualizados correctamente"`.
 
-### CP-177: Escenario 1 (Valor límite) - Límites de dígitos en teléfono (11 dígitos)
+### CP-177: Escenario 4 (Valor límite / Negativo) - Rechazar teléfono de contacto con 13 dígitos
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
+- **Precondición:** Cliente CLI-001 registrado en BD (código de país `+593`, teléfono actual `098765432109`); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
-  1. Probar teléfono con 11 dígitos.
-  2. Presionar "Guardar Cambios".
+  1. Ingresar `"0987654321098"` (13 dígitos numéricos) en el campo Teléfono de contacto.
+  2. Mantener válidos los demás campos obligatorios y presionar "Guardar Cambios".
+  3. Consultar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Teléfono: `09876543210`
-- **Resultado esperado:** No realiza la actualización, presenta un mensaje de error y señala que el campo teléfono debe tener 10 dígitos numéricos.
+  - Cliente ID: `CLI-001`
+  - Código de país: `+593`
+  - Teléfono (13 dígitos): `0987654321098`
+- **Resultado esperado:** El sistema impide la actualización (o rechaza el 13.º dígito), resalta el campo incorrecto, muestra `"Por favor, ingrese un teléfono de contacto válido"` y conserva `098765432109` sin cambios en PostgreSQL.
 
-### CP-178: Escenario 1 (Valor límite) - Longitud de nombres (2 caracteres)
+### CP-181: Escenario 4 (Negativo / Valor límite) - Rechazar código de país inválido y teléfono con letras o símbolos
 - **ID HU:** HU-02
-- **Prioridad:** Baja
+- **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
+- **Precondición:** Cliente CLI-001 registrado en BD (código de país `+593`, teléfono `0987654321`); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
-  1. Probar nombre/apellido con 2 caracteres.
-  2. Presionar "Guardar Cambios".
+  1. Probar individualmente en Código de país: `"593"` (sin +), `"+"` (0 dígitos), `"+5931"` (4 dígitos) y `"+59A"` (con letras), presionando "Guardar Cambios" en cada intento.
+  2. Restaurar Código de país a `"+593"`.
+  3. Probar individualmente en Teléfono de contacto: `"098ABC4321"` (con letras) y `"098-765-4321"` (con símbolos), presionando "Guardar Cambios" en cada intento.
+  4. Consultar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Nombre: `ab`
-  - Apellido: `ab`
-- **Resultado esperado:** No realiza la actualización, presenta un mensaje de error y señala que los campos primer nombre y primer apellido debe tener un mínimo de 3 dígitos.
+  - Códigos inválidos: `593`, `+`, `+5931`, `+59A`
+  - Teléfonos inválidos: `098ABC4321`, `098-765-4321`
+- **Resultado esperado:** En los 6 intentos el sistema impide la actualización, resalta el campo incorrecto, muestra `"Por favor, ingrese un teléfono de contacto válido"` y mantiene `+593` y `0987654321` intactos en PostgreSQL.
 
-### CP-179: Escenario 1 (Valor límite) - Longitud de nombres (promedio)
-- **ID HU:** HU-02
-- **Prioridad:** Baja
-- **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
-- **Pasos de ejecución:**
-  1. Probar nombre/apellido con número de caracteres promedio.
-  2. Presionar "Guardar Cambios".
-- **Datos de prueba:**
-  - Nombre: `Juan`
-  - Apellido: `Garcia`
-- **Resultado esperado:** Actualiza los datos en PostgreSQL para el cliente seleccionado, permite la actualización con cualquiera de los 3 roles autorizados y muestra `"Datos actualizados correctamente"`.
-
-### CP-180: Escenario 1 (Valor límite) - Longitud de nombres (101 caracteres)
-- **ID HU:** HU-02
-- **Prioridad:** Baja
-- **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
-- **Pasos de ejecución:**
-  1. Probar nombre/apellido 101 caracteres.
-  2. Presionar "Guardar Cambios".
-- **Datos de prueba:**
-  - Nombre: `MaximilianoAlejandroSebastianFernandoGuillermoEduardoFranciscoSantiagoCristobalLorenzoBenjamina`
-  - Apellido: `RodriguezHernandezMartinezGonzalezLopezPerezSanchezRamirezTorresFloresRiveraGomezDiazCruzMoralesOr`
-- **Resultado esperado:** No realiza la actualización, presenta un mensaje de error y señala que los campos primer nombre y primer apellido debe tener un máximo de 100 dígitos.
-
-### CP-181: Escenario 1 - Dirección opcional vacía
-- **ID HU:** HU-02
-- **Prioridad:** Baja
-- **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
-- **Pasos de ejecución:**
-  1. Dejar dirección vacía (`""`) manteniendo los demás campos válidos.
-  2. Presionar "Guardar Cambios".
-- **Datos de prueba:**
-  - Dirección: `""` (vacío)
-- **Resultado esperado:** Actualiza los datos en PostgreSQL para el cliente seleccionado, permite la actualización con cualquiera de los 3 roles autorizados y muestra `"Datos actualizados correctamente"`.
-
-### CP-182: Escenario 2 (Negativo / Valor límite) - Inmutabilidad del número de cédula (10 dígitos) en UI y API
+### CP-182: Escenario 2 (Negativo / Seguridad) - Inmutabilidad de tipo y número de identificación (Cédula y RUC) en UI y API
 - **ID HU:** HU-02
 - **Prioridad:** Alta
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
+- **Precondición:** Dos clientes registrados en BD: CLI-001 con tipo "Cédula" y número "1104567890", y CLI-002 con tipo "RUC" y número "1104567890001". Sesión activa como Recepcionista (`recep@vetmanage.test`) con token JWT válido.
 - **Pasos de ejecución:**
-  1. Verificar que el campo cédula (10 dígitos) esté en modo solo lectura (desactivado y opaco).
-  2. Enviar petición `PUT /api/clientes/:id` intentando modificar la cédula.
+  1. Abrir `/clientes/CLI-001/editar` y verificar en UI que Tipo de identificación ("Cédula") y Número de identificación ("1104567890") estén en modo solo lectura (readonly/disabled) sin permitir cambios.
+  2. Enviar `PUT /api/clientes/CLI-001` con token JWT válido intentando alterar `tipo_identificacion` a "RUC" y `numero_identificacion` a "1109988776001" junto con el resto de campos obligatorios válidos.
+  3. Repetir los pasos 1 y 2 con CLI-002 (RUC "1104567890001"), intentando cambiar `tipo_identificacion` a "Cédula" y `numero_identificacion` a "1109988776".
+  4. Consultar ambos registros en PostgreSQL.
 - **Datos de prueba:**
-  - Cédula alterada: `1109988776`
-- **Resultado esperado:** No realiza la actualización, no permite modificar la cédula en frontend ni en backend, preservando la identificación única.
+  - CLI-001 (Cédula: `1104567890` -> intento RUC: `1109988776001`)
+  - CLI-002 (RUC: `1104567890001` -> intento Cédula: `1109988776`)
+- **Resultado esperado:** Para ambos clientes la UI muestra tipo y número de identificación como campos de solo lectura; la API rechaza la alteración con HTTP 400 y en PostgreSQL CLI-001 y CLI-002 conservan intactos su tipo y número de identificación originales.
 
 ### CP-183: Escenario 3 (Negativo / Valor límite) - Campos obligatorios vacíos o compuestos solo por espacios
 - **ID HU:** HU-02
 - **Prioridad:** Media
 - **Roles:** Recepcionista, Gerente, Veterinario
-- **Precondición:** Cliente registrado en BD; sesión activa de Recepcionista, Gerente o Veterinario. Formulario de edición de cliente abierto.
+- **Precondición:** Cliente CLI-001 registrado en BD ("Juan García", "+593", "0987654325", "cliente@dominio.com", "Av. Universitaria 123"); sesión activa como Recepcionista en `/clientes/CLI-001/editar`.
 - **Pasos de ejecución:**
-  1. Borrar uno o más campos obligatorios (primer nombre, primer apellido, teléfono o correo) dejándolos vacíos (`""`).
-  2. Probar con cadenas de solo espacios (`"   "`).
-  3. Presionar "Guardar Cambios".
+  1. Iteraciones 1 a 6: vaciar de forma individual cada campo obligatorio (primer_nombre, primer_apellido, codigo_pais, telefono, correo, direccion), presionar "Guardar Cambios" y restaurar su valor válido antes de pasar al siguiente.
+  2. Iteraciones 7 a 12: repetir el proceso ingresando únicamente tres espacios (`"   "`) en cada uno de los 6 campos obligatorios y presionar "Guardar Cambios".
+  3. Consultar el registro CLI-001 en PostgreSQL.
 - **Datos de prueba:**
-  - Primer nombre / Apellido / Teléfono / Correo: `""` (vacío) y `"   "` (tres espacios)
-- **Resultado esperado:** No realiza la actualización, resalta los campos vacíos y muestra `"Por favor, complete todos los campos obligatorios"`.
+  - Cliente ID: `CLI-001`
+  - Campos obligatorios: `primer_nombre`, `primer_apellido`, `codigo_pais`, `telefono`, `correo`, `direccion`
+  - Entradas: `""` y `"   "`
+- **Resultado esperado:** En las 12 ejecuciones individuales el sistema impide guardar, resalta el campo incompleto, muestra `"Por favor, complete todos los campos obligatorios"` y no altera los datos en PostgreSQL.
 
 ### CP-184: Escenario 3 (Negativo / Seguridad) - Bloqueo de edición de cliente a roles no autorizados
 - **ID HU:** HU-02
