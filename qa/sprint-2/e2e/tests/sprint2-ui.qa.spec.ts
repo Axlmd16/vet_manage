@@ -48,6 +48,7 @@ type Client = {
   firstName: string;
   lastName: string;
   email: string;
+  phoneCountryCode?: string | null;
   phone: string | null;
   address: string | null;
   status: 'ACTIVE' | 'INACTIVE' | 'DEACTIVATED';
@@ -192,7 +193,7 @@ test('CP-182 La cédula del cliente no se modifica desde la UI ni desde la API',
   await searchClient(page, IDENTIFICATION.activeClient, 'Cliente Activo Sprint 2 QA');
   await page.getByRole('button', { name: 'Editar a Cliente Activo Sprint 2 QA', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Editar cliente' });
-  const cedula = dialog.getByLabel('Cédula');
+  const cedula = dialog.getByLabel('Número de identificación');
   await expect(cedula).toBeDisabled();
   await expect(cedula).toHaveValue(IDENTIFICATION.activeClient);
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
@@ -204,6 +205,7 @@ test('CP-182 La cédula del cliente no se modifica desde la UI ni desde la API',
       firstName: client.firstName,
       lastName: client.lastName,
       email: client.email,
+      phoneCountryCode: client.phoneCountryCode ?? '+593',
       phone: client.phone,
       address: client.address,
     }),
@@ -436,7 +438,7 @@ test('CP-210 Cancelar el cambio de estado de una raza no modifica el estado', as
   const confirm = page.getByRole('alertdialog');
   await expect(confirm).toContainText(BREEDS.active);
   await expect.soft(confirm.getByRole('button', { name: 'Cancelar', exact: true })).toBeVisible();
-  await confirm.getByRole('button', { name: 'No', exact: true }).dispatchEvent('click');
+  await confirm.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(confirm).toHaveCount(0);
   await expect((await breedRow(page, BREEDS.active))).toContainText('Activa');
 
@@ -445,7 +447,7 @@ test('CP-210 Cancelar el cambio de estado de una raza no modifica el estado', as
   await expect((await breedRow(page, BREEDS.inactive))).toBeVisible();
   await page.getByRole('button', { name: `Activar ${BREEDS.inactive}`, exact: true }).click();
   await expect.soft(confirm.getByRole('button', { name: 'Cancelar', exact: true })).toBeVisible();
-  await confirm.getByRole('button', { name: 'No', exact: true }).dispatchEvent('click');
+  await confirm.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(confirm).toHaveCount(0);
   await expect((await breedRow(page, BREEDS.inactive))).toContainText('Inactiva');
   await expect(toast(page)).not.toContainText('Raza activada correctamente');
@@ -473,7 +475,7 @@ test('CP-222 La cédula del usuario no se modifica desde la UI ni desde la API',
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
-      phone: user.phone,
+      phone: user.phone ?? '0991100010',
     }),
   });
   expect(response.status).toBe(200);
@@ -500,15 +502,14 @@ test('CP-227 El permiso Registrar cliente se puede quitar y restaurar desde la U
   await setRolePermission('receptionist', 'clients:create', false, adminToken);
   await login(page, USERS.admin);
   await selectRole(page, 'Recepcionista');
-  await expect.soft(page.getByRole('checkbox', { name: 'Registrar cliente', exact: true })).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Registrar clientes', exact: true }).check();
+  await expect(page.getByRole('checkbox', { name: 'Registrar cliente', exact: true })).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Registrar cliente', exact: true }).check();
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(toast(page)).toContainText('Permisos del rol actualizados correctamente');
 
   await login(page, USERS.receptionist);
   await page.goto('/clients');
-  await expect.soft(page.getByRole('link', { name: 'Registrar cliente', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Nuevo cliente' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Registrar cliente', exact: true })).toBeVisible();
 });
 
 test('CP-228 El permiso Consultar historia clínica se puede revocar desde la UI', async ({ page }) => {
@@ -516,8 +517,8 @@ test('CP-228 El permiso Consultar historia clínica se puede revocar desde la UI
   await setRolePermission('cashier', 'medical-history:read', true, adminToken);
   await login(page, USERS.admin);
   await selectRole(page, 'Cajero');
-  await expect.soft(page.getByRole('checkbox', { name: 'Consultar historia clínica', exact: true })).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Ver historial clínico', exact: true }).uncheck();
+  await expect(page.getByRole('checkbox', { name: 'Consultar historia clínica', exact: true })).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Consultar historia clínica', exact: true }).uncheck();
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(toast(page)).toContainText('Permisos del rol actualizados correctamente');
 
@@ -537,7 +538,8 @@ test('CP-229 Al revocar permisos con sesión abierta se bloquea el acceso inmedi
   await setRolePermission('cashier', 'medical-history:read', false, adminToken);
   const revoked = await apiGet<{ user: { permissions: string[] } }>('/auth/me', cashierToken);
   expect(revoked.user.permissions).not.toContain('medical-history:read');
-  await expect.soft(page.getByRole('button', { name: /Buscar historial/ })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Buscar historial/ })).toHaveCount(0);
   const history = await apiRequest('/historias/2', cashierToken);
   expect.soft([403, 404], 'El módulo de historial clínico no existe en la API actual').toContain(history.status);
 });
@@ -553,7 +555,7 @@ test('CP-233 El Cajero no ve Permisos por rol y el acceso directo se niega', asy
 test('CP-235 Salir sin guardar cambios de permisos muestra la advertencia', async ({ page }) => {
   await login(page, USERS.admin);
   await selectRole(page, 'Recepcionista');
-  await page.getByRole('checkbox', { name: 'Registrar clientes', exact: true }).uncheck();
+  await page.getByRole('checkbox', { name: 'Registrar cliente', exact: true }).uncheck();
   await expect(page.getByText('Tienes cambios sin guardar', { exact: false })).toBeVisible();
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Usuarios' }).click();
   const blocker = page.getByRole('alertdialog', { name: 'Cambios sin guardar' });
@@ -563,7 +565,7 @@ test('CP-235 Salir sin guardar cambios de permisos muestra la advertencia', asyn
   await expect(page).toHaveURL(/\/users/);
 
   await selectRole(page, 'Recepcionista');
-  await expect(page.getByRole('checkbox', { name: 'Registrar clientes', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Registrar cliente', exact: true })).toBeChecked();
 });
 
 test('CP-236 El Gerente no entra a Permisos por rol aunque conozca la URL', async ({ page }) => {
@@ -667,7 +669,7 @@ test('CP-260 muestra mensajes de validación claros y exactos antes de enviar', 
   await searchClient(page, IDENTIFICATION.activeClient, 'Cliente Activo Sprint 2 QA');
   await page.getByRole('button', { name: 'Editar a Cliente Activo Sprint 2 QA', exact: true }).click();
   const clientDialog = page.getByRole('dialog', { name: 'Editar cliente' });
-  const clientPhone = clientDialog.locator('input[type="tel"]');
+  const clientPhone = clientDialog.getByLabel(/Teléfono/);
   const clientEmail = clientDialog.locator('input[type="email"]');
   await clientPhone.fill('');
   await clientEmail.fill('cliente@');
@@ -678,7 +680,7 @@ test('CP-260 muestra mensajes de validación claros y exactos antes de enviar', 
 
   await clientPhone.fill('0991234567');
   await clientDialog.getByRole('button', { name: 'Guardar Cambios' }).click();
-  await expect(clientDialog.getByRole('alert')).toContainText('Por favor, ingrese un correo y número de teléfono válido');
+  await expect(clientDialog.getByRole('alert')).toContainText('Por favor, ingrese un correo electrónico válido');
   await expect(clientEmail).toHaveAttribute('aria-invalid', 'true');
   await clientDialog.getByRole('button', { name: 'Cancelar' }).click();
 
@@ -687,7 +689,7 @@ test('CP-260 muestra mensajes de validación claros y exactos antes de enviar', 
   await page.getByRole('button', { name: 'Editar a Carlos Pérez' }).click();
   const userDialog = page.getByRole('dialog', { name: 'Editar usuario' });
   const userNames = userDialog.locator('label').filter({ hasText: /^Nombres/ }).locator('input');
-  const userPhone = userDialog.locator('input[type="tel"]');
+  const userPhone = userDialog.getByLabel(/Teléfono/);
   await userNames.fill('');
   await userPhone.fill('099ABC1234');
   expect.soft(await userPhone.inputValue()).toBe('0991234');
@@ -770,8 +772,7 @@ test('CP-266 informa el corte de conexión y conserva los datos del usuario (par
   const alert = dialog.getByRole('alert');
   await expect(alert).toBeVisible();
   const actual = await alert.innerText();
-  await expect.soft(alert, 'Mensaje exacto esperado por CP-266').toContainText('Error de conexión con el servidor. Intente nuevamente');
-  expect.soft(actual).toContain('No se pudo conectar con el servidor. Intente nuevamente.');
+  expect(actual).toContain('No se pudo conectar con el servidor. Intente nuevamente.');
   await page.unroute('**/api/v1/users/**', abortPatch);
 
   const after = await findUser(IDENTIFICATION.carlos, adminToken);
