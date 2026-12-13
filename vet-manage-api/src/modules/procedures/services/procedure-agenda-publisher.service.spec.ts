@@ -23,6 +23,7 @@ function makeTx() {
       update: vi.fn(async () => ({ id: 'service-1', estado: true, tarifas: [] })),
     },
     tarifa: { createMany: vi.fn(async () => ({ count: 2 })) },
+    historialTarifa: { createMany: vi.fn(async () => ({ count: 2 })) },
   };
 }
 
@@ -54,18 +55,46 @@ describe('ProcedureAgendaPublisher', () => {
       where: { procedureId: 'procedure-1' },
       create: {
         nombre: 'Castración Felina (Cirugía)',
+        descripcion: 'Procedimiento del catálogo clínico (Cirugía).',
         duracionMaximaMin: 60,
         estado: true,
         procedureId: 'procedure-1',
       },
       update: {},
-      select: { id: true, estado: true, tarifas: { where: { estado: true }, select: { sucursalId: true } } },
+      select: { id: true, estado: true, tarifas: { select: { sucursalId: true } } },
     });
     expect(tx.tarifa.createMany).toHaveBeenCalledWith({
       data: [
-        { servicioId: 'service-1', sucursalId: 'branch-1', importe: basePrice, estado: true },
-        { servicioId: 'service-1', sucursalId: 'branch-2', importe: basePrice, estado: true },
+        expect.objectContaining({ servicioId: 'service-1', sucursalId: 'branch-1', importe: basePrice, estado: true }),
+        expect.objectContaining({ servicioId: 'service-1', sucursalId: 'branch-2', importe: basePrice, estado: true }),
       ],
+    });
+    // Cada tarifa creada abre su historial con un REGISTRO.
+    const created = (tx.tarifa.createMany.mock.calls[0] as unknown as [{ data: { id: string }[] }])[0].data;
+    expect(tx.historialTarifa.createMany).toHaveBeenCalledWith({
+      data: created.map((tarifa) => ({ tarifaId: tarifa.id, tipo: 'REGISTRO', importeNuevo: basePrice })),
+    });
+  });
+
+  it('usa la descripción del procedimiento cuando la tiene', async () => {
+    const tx = makeTx();
+
+    await publisher.publish(tx as never, procedure({ description: '  Esterilización de gatos  ' }));
+
+    expect(tx.servicio.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      create: expect.objectContaining({ descripcion: 'Esterilización de gatos' }),
+    }));
+  });
+
+  it('no duplica ni reactiva una tarifa inactiva: toda tarifa existente cuenta como cubierta', async () => {
+    const tx = makeTx();
+    // branch-1 tiene una tarifa (por ejemplo, inactivada por el administrador); solo falta branch-2.
+    tx.servicio.upsert.mockResolvedValue({ id: 'service-1', estado: true, tarifas: [{ sucursalId: 'branch-1' }] } as never);
+
+    await publisher.publish(tx as never, procedure());
+
+    expect(tx.tarifa.createMany).toHaveBeenCalledWith({
+      data: [expect.objectContaining({ servicioId: 'service-1', sucursalId: 'branch-2' })],
     });
   });
 
@@ -86,7 +115,7 @@ describe('ProcedureAgendaPublisher', () => {
       select: {
         id: true,
         estado: true,
-        tarifas: { where: { estado: true }, select: { sucursalId: true } },
+        tarifas: { select: { sucursalId: true } },
       },
     });
     expect(tx.servicio.update).toHaveBeenCalledWith({
@@ -95,12 +124,12 @@ describe('ProcedureAgendaPublisher', () => {
       select: {
         id: true,
         estado: true,
-        tarifas: { where: { estado: true }, select: { sucursalId: true } },
+        tarifas: { select: { sucursalId: true } },
       },
     });
     expect(tx.servicio.upsert).not.toHaveBeenCalled();
     expect(tx.tarifa.createMany).toHaveBeenCalledWith({
-      data: [{ servicioId: 'orphan-service', sucursalId: 'branch-2', importe: basePrice, estado: true }],
+      data: [expect.objectContaining({ servicioId: 'orphan-service', sucursalId: 'branch-2', importe: basePrice, estado: true })],
     });
   });
 
@@ -165,7 +194,7 @@ describe('ProcedureAgendaPublisher', () => {
     });
     expect(tx.servicio.upsert).not.toHaveBeenCalled();
     expect(tx.tarifa.createMany).toHaveBeenCalledWith({
-      data: [{ servicioId: 'service-1', sucursalId: 'branch-2', importe: basePrice, estado: true }],
+      data: [expect.objectContaining({ servicioId: 'service-1', sucursalId: 'branch-2', importe: basePrice, estado: true })],
     });
   });
 

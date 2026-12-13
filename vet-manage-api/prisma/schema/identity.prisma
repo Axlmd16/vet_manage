@@ -107,6 +107,7 @@ model User {
   vaccinationsApplied Vaccination[] @relation("VaccinationAppliedBy")
   vaccinationsVoided Vaccination[] @relation("VaccinationVoidedBy")
   vaccinationChangesMade VaccinationChange[] @relation("VaccinationChangeChangedBy")
+  historialTarifas HistorialTarifa[] @relation("HistorialTarifaRealizadoPor")
 
   @@index([status])
   @@map("users")

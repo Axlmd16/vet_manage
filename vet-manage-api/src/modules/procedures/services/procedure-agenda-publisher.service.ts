@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import type { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../infrastructure/database/prisma/prisma.service.js';
 
@@ -8,8 +9,13 @@ export type PublishableProcedure = {
   basePrice: Prisma.Decimal;
   requiresHospitalization: boolean;
   isActive: boolean;
+  // Se usa como descripción del servicio de agenda; si falta, se genera una.
+  description?: string | null;
   procedureType: { name: string };
 };
+
+// Un servicio guarda como máximo 500 caracteres de descripción.
+const DESCRIPCION_MAX = 500;
 
 type Branch = { id: string };
 
@@ -58,15 +64,13 @@ export class ProcedureAgendaPublisher {
         basePrice: true,
         requiresHospitalization: true,
         isActive: true,
+        description: true,
         procedureType: { select: { name: true } },
         servicio: {
           select: {
             id: true,
             estado: true,
-            tarifas: {
-              where: { estado: true },
-              select: { sucursalId: true },
-            },
+            tarifas: { select: { sucursalId: true } },
           },
         },
       },
@@ -108,18 +112,30 @@ export class ProcedureAgendaPublisher {
       service = { ...service, estado: procedure.isActive };
     }
 
+    // Hay una sola tarifa por servicio y sucursal. Cualquier tarifa existente, activa o inactiva,
+    // cuenta como cubierta: así no se duplica ni se reactiva una tarifa que el administrador inactivó.
     const coveredBranches = new Set(service.tarifas.map(({ sucursalId }) => sucursalId));
     const missingBranches = branches.filter((branch) => !coveredBranches.has(branch.id));
     if (missingBranches.length === 0) return;
 
-    await tx.tarifa.createMany({
-      data: missingBranches.map((branch) => ({
-        servicioId: service.id,
-        sucursalId: branch.id,
-        importe: procedure.basePrice,
-        estado: true,
-      })),
+    const tarifas = missingBranches.map((branch) => ({
+      id: randomUUID(),
+      servicioId: service.id,
+      sucursalId: branch.id,
+      importe: procedure.basePrice,
+      estado: true,
+    }));
+    await tx.tarifa.createMany({ data: tarifas });
+    // Cada tarifa nueva empieza su historial con el registro (sin responsable: la crea el sistema).
+    await tx.historialTarifa.createMany({
+      data: tarifas.map((tarifa) => ({ tarifaId: tarifa.id, tipo: 'REGISTRO', importeNuevo: tarifa.importe })),
     });
+  }
+
+  private serviceDescription(procedure: PublishableProcedure): string {
+    const description =
+      procedure.description?.trim() || `Procedimiento del catálogo clínico (${procedure.procedureType.name}).`;
+    return description.slice(0, DESCRIPCION_MAX);
   }
 
   private async findOrCreateService(tx: Prisma.TransactionClient, procedure: PublishableProcedure) {
@@ -129,7 +145,7 @@ export class ProcedureAgendaPublisher {
       select: {
         id: true,
         estado: true,
-        tarifas: { where: { estado: true }, select: { sucursalId: true } },
+        tarifas: { select: { sucursalId: true } },
       },
     });
     if (orphan) {
@@ -142,7 +158,7 @@ export class ProcedureAgendaPublisher {
         select: {
           id: true,
           estado: true,
-          tarifas: { where: { estado: true }, select: { sucursalId: true } },
+          tarifas: { select: { sucursalId: true } },
         },
       });
     }
@@ -152,6 +168,7 @@ export class ProcedureAgendaPublisher {
       where: { procedureId: procedure.id },
       create: {
         nombre,
+        descripcion: this.serviceDescription(procedure),
         duracionMaximaMin: procedure.requiresHospitalization ? 120 : 60,
         estado: procedure.isActive,
         procedureId: procedure.id,
@@ -160,7 +177,7 @@ export class ProcedureAgendaPublisher {
       select: {
         id: true,
         estado: true,
-        tarifas: { where: { estado: true }, select: { sucursalId: true } },
+        tarifas: { select: { sucursalId: true } },
       },
     });
   }

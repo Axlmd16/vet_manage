@@ -41,8 +41,8 @@ type MockAppointment = {
 function createHarness(options: {
   patientClientId?: string;
   patientStatus?: string;
-  serviceActive?: boolean;
   serviceMaxDuration?: number;
+  serviceActive?: boolean;
   serviceProcedureActive?: boolean | null;
   blocked?: boolean;
   conflicts?: MockAppointment[];
@@ -82,8 +82,8 @@ function createHarness(options: {
       servicio: {
         findFirst: vi.fn().mockResolvedValue({
           id: ids.service,
-          estado: options.serviceActive ?? true,
           duracionMaximaMin: options.serviceMaxDuration ?? 60,
+          estado: options.serviceActive ?? true,
           procedure:
             options.serviceProcedureActive === undefined
               ? null
@@ -216,14 +216,6 @@ describe('AppointmentsRepository - HU-003', () => {
     });
   });
 
-  it('CP-003-05 rechaza un intervalo con bloqueo activo', async () => {
-    const { repository } = createHarness({ blocked: true });
-
-    await expect(repository.register(request, ids.actor)).rejects.toMatchObject({
-      message: APPOINTMENT_MESSAGES.blocked,
-    });
-  });
-
   it('rechaza un servicio cuyo procedimiento del catálogo está inactivo', async () => {
     const { repository } = createHarness({ serviceActive: false, serviceProcedureActive: false });
 
@@ -237,6 +229,14 @@ describe('AppointmentsRepository - HU-003', () => {
 
     await expect(repository.register(request, ids.actor)).resolves.toMatchObject({
       estado: 'PROGRAMADA',
+    });
+  });
+
+  it('CP-003-05 rechaza un intervalo con bloqueo activo', async () => {
+    const { repository } = createHarness({ blocked: true });
+
+    await expect(repository.register(request, ids.actor)).rejects.toMatchObject({
+      message: APPOINTMENT_MESSAGES.blocked,
     });
   });
 

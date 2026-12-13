@@ -125,7 +125,7 @@ export class AppointmentsRepository {
         }),
       ]);
 
-      if (!branch) throw ApiException.badRequest('La sucursal no está activa');
+      if (!branch) throw new ApiException(APPOINTMENT_MESSAGES.branchInactive, 422);
       if (!room) throw ApiException.badRequest('El consultorio no está disponible');
       if (!service) throw ApiException.badRequest('El servicio no está activo');
       if (service.procedure && !service.procedure.isActive) {
@@ -149,7 +149,7 @@ export class AppointmentsRepository {
         select: { importe: true },
       });
       if (!tariff) {
-        throw ApiException.badRequest('El servicio no tiene una tarifa activa');
+        throw ApiException.badRequest('El servicio no tiene una tarifa activa en esta sucursal');
       }
 
       const endMinutes = startMinutes + dto.duracionMin;
