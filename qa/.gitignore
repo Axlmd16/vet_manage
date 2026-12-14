@@ -9,3 +9,4 @@ staging/backups/*.dump
 # Archivos temporales de Office al abrir los entregables
 ~$*
 sprint-3/*.xlsx
+sprint-4/reports/
