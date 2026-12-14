@@ -16,7 +16,7 @@ describe('BranchRepository - servicios de la agenda', () => {
         OR: [{ procedureId: null }, { procedure: { isActive: true } }],
       },
       orderBy: { nombre: 'asc' },
-      select: { id: true, nombre: true, duracionMaximaMin: true },
+      select: { id: true, nombre: true, descripcion: true, duracionMaximaMin: true },
     });
   });
 });
