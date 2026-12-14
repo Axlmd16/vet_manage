@@ -66,7 +66,7 @@ const router = createBrowserRouter(
           <Route path="inventory/batches/:id" element={<RequirePermission permission="inventory:read"><BatchDetailPage /></RequirePermission>} />
           <Route path="inventory/promotions/new" element={<RequirePermission permission="inventory:configure-promotions"><PromotionCreatePage /></RequirePermission>} />
           <Route path="inventory/write-offs/new" element={<RequirePermission permission="inventory:register-write-off"><BatchWriteOffPage /></RequirePermission>} />
-          <Route path="inventory/clinical-uses/new" element={<RequirePermission permission="inventory:register-clinical-use"><ClinicalUsePage /></RequirePermission>} />
+          <Route path="inventory/clinical-uses/new" element={<RequirePermission permission="supplies-used:create"><ClinicalUsePage /></RequirePermission>} />
           <Route path="inventory/movements" element={<RequirePermission permission="inventory:read-reports"><InventoryMovementsPage /></RequirePermission>} />
           <Route path="inventory/sales/new" element={<RequirePermission permission="inventory:register-exit"><SalesPage /></RequirePermission>} />
           <Route path="inventory/sales" element={<RequirePermission permission="inventory:read"><SalesPage historyOnly /></RequirePermission>} />
