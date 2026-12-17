@@ -319,6 +319,8 @@ model Cita {
   ofertaTurno    OfertaTurno?
   // HU-07 (Tienda): productos utilizados durante la consulta.
   inventoryMovements InventoryMovement[]
+  // HU-30: atención clínica registrada para esta cita.
+  clinicalAttention  ClinicalAttention?
 
   @@index([veterinarioId, fechaHora])
   @@index([salaId, fechaHora])

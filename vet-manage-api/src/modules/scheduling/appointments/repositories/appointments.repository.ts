@@ -242,7 +242,7 @@ export class AppointmentsRepository {
         fechaHora: true,
         fechaHoraFin: true,
         paciente: {
-          select: { name: true },
+          select: { name: true, status: true },
         },
         sala: {
           select: {

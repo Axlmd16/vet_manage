@@ -7,11 +7,12 @@ export class ApiError extends Error {
   readonly code?: string;
   readonly errors: string[];
   readonly traceId?: string;
+  readonly payload?: unknown;
 
   constructor(
     message: string,
     status: number,
-    options: { code?: string; errors?: string[]; traceId?: string } = {},
+    options: { code?: string; errors?: string[]; traceId?: string; payload?: unknown } = {},
   ) {
     super(message);
     this.status = status;
@@ -19,6 +20,7 @@ export class ApiError extends Error {
     this.code = options.code;
     this.errors = options.errors ?? [];
     this.traceId = options.traceId;
+    this.payload = options.payload;
   }
 }
 
@@ -46,7 +48,7 @@ async function requestJson<T>(path: string, options: RequestInit = {}, retried =
   if (!response.ok) {
 
     if (isApiResponse(body)) {
-      throw new ApiError(body.message, response.status, body);
+      throw new ApiError(body.message, response.status, { ...body, payload: body });
     }
 
     throw new ApiError(`API request failed with status ${response.status}`, response.status);
