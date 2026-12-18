@@ -4,7 +4,7 @@ La funcionalidad de registro de clientes (HU-01) está implementada en el módul
 
 La documentación funcional impone restricciones que la corrección debe preservar:
 
-- `Persona` es única por cédula y se registra una sola vez aunque sea Cliente y empleado (`diagramas/clases.md:375, 428, 447`; HU-51 Esc. 3).
+- `Persona` es única por cédula y se registra una sola vez aunque sea Cliente y empleado (`diagramas/clases.md:375, 428, 447`; HU-52 Esc. 3).
 - `Cliente` es un rol sobre `Persona` y es dueño de cero o más `Paciente`; dar de baja un Cliente no elimina sus mascotas (`clases.md:431`).
 - Registrar un paciente exige un Cliente existente y disponible (HU-07), y HU-12 busca por cédula del Cliente asociado.
 - Backend monolítico modular con dependencia `routes → services → repositories`, DTOs estrictos, transacciones Prisma y auditoría (`architecture-vet-manage-2026-10-23.md`, `backend-structure.md`).
@@ -64,7 +64,7 @@ Entorno local: API `http://localhost:3080/api/v1`, frontend `http://localhost:51
 - **[Riesgo] Un Cliente dado de baja vuelve a registrarse y se crea un segundo `Client`.** → Mitigación: la comprobación de `Client` existente aplica a cualquier `RecordStatus`; la reactivación corresponde a HU-05, no a un nuevo registro.
 - **[Riesgo] Cambio de comportamiento para `STAFF`.** → Mitigación: está explicitado como **BREAKING** en el proposal y cubierto por escenario e2e con `1104913395`.
 - **[Riesgo] El e2e completo ya tiene un fallo preexistente ajeno en `rbac-catalog.e2e-spec.ts`.** → Mitigación: no modificar RBAC; reportar ese fallo como conocido y verificar la nueva suite de forma focalizada.
-- **[Trade-off] No unificar la validación telefónica con usuarios.** → Evita romper HU-51; deja dos regex con reglas distintas hasta que se decida un cambio separado.
+- **[Trade-off] No unificar la validación telefónica con usuarios.** → Evita romper HU-52; deja dos regex con reglas distintas hasta que se decida un cambio separado.
 
 ## Migration Plan
 

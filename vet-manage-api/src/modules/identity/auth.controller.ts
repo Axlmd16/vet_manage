@@ -72,7 +72,7 @@ export class AuthController {
     return success(null, message);
   }
 
-  // Recuperación de contraseña (HU-58): rutas públicas, sin sesión.
+  // Recuperación de contraseña (HU-59): rutas públicas, sin sesión.
   @Post('password-reset/request')
   @HttpCode(200)
   async requestPasswordReset(@Body() input: PasswordResetRequestDto) {

@@ -22,7 +22,7 @@ function renderPage(state?: { email?: string }) {
   return { email: screen.getByLabelText('Correo electrónico'), send: screen.getByRole('button', { name: 'Enviar enlace' }) };
 }
 
-describe('ForgotPasswordPage (HU-58)', () => {
+describe('ForgotPasswordPage (HU-59)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(authApi.requestPasswordReset).mockResolvedValue(null);

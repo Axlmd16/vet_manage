@@ -5,7 +5,7 @@ Qué puede hacer cada rol en el Módulo 1 – Historial Clínico y en la parte d
 - ✅ el rol puede realizar la función.
 - — el rol no tiene acceso.
 - Un usuario puede tener varios roles. Sus permisos son la suma de los permisos de cada rol (por ejemplo, Gerente + Administrador).
-- El Administrador puede cambiar estos permisos desde el sistema (HU-56). Esta matriz es la configuración inicial.
+- El Administrador puede cambiar estos permisos desde el sistema (HU-57). Esta matriz es la configuración inicial.
 
 ## Parte 1. Funciones generales (todos los usuarios)
 
@@ -13,9 +13,9 @@ Las puede usar cualquier persona con cuenta, sin importar su rol.
 
 | Función              | HU    | Administrador | Gerente | Veterinario | Técnico Veterinario | Recepcionista | Cajero | Bodeguero | Cliente |
 | -------------------- | ----- | :-----------: | :-----: | :---------: | :-----------------: | :-----------: | :----: | :-------: | :-----: |
-| Iniciar sesión       | HU-57 |      ✅       |   ✅    |     ✅      |         ✅          |      ✅       |   ✅   |    ✅     |   ✅    |
-| Recuperar contraseña | HU-58 |      ✅       |   ✅    |     ✅      |         ✅          |      ✅       |   ✅   |    ✅     |   ✅    |
-| Cambiar contraseña   | HU-59 |      ✅       |   ✅    |     ✅      |         ✅          |      ✅       |   ✅   |    ✅     |   ✅    |
+| Iniciar sesión       | HU-58 |      ✅       |   ✅    |     ✅      |         ✅          |      ✅       |   ✅   |    ✅     |   ✅    |
+| Recuperar contraseña | HU-59 |      ✅       |   ✅    |     ✅      |         ✅          |      ✅       |   ✅   |    ✅     |   ✅    |
+| Cambiar contraseña   | HU-60 |      ✅       |   ✅    |     ✅      |         ✅          |      ✅       |   ✅   |    ✅     |   ✅    |
 
 ## Parte 2. Módulo 1 – Historial Clínico
 
@@ -25,14 +25,14 @@ Funciones que dependen del rol.
 
 | Función                        | HU    | Administrador | Gerente | Veterinario | Técnico Veterinario | Recepcionista | Cajero | Bodeguero |
 | ------------------------------ | ----- | :-----------: | :-----: | :---------: | :-----------------: | :-----------: | :----: | :-------: |
-| Registrar usuario              | HU-51 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
-| Consultar usuarios             | HU-52 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
-| Actualizar datos de usuario    | HU-53 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
-| Asignar y quitar roles         | HU-54 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
-| Activar e inactivar cuenta     | HU-55 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
-| Gestionar permisos por rol     | HU-56 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
-| Consultar y exportar auditoría | HU-60 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
-| Dar de baja usuario            | HU-61 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
+| Registrar usuario              | HU-52 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
+| Consultar usuarios             | HU-53 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
+| Actualizar datos de usuario    | HU-54 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
+| Asignar y quitar roles         | HU-55 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
+| Activar e inactivar cuenta     | HU-56 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
+| Gestionar permisos por rol     | HU-57 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
+| Consultar y exportar auditoría | HU-61 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
+| Dar de baja usuario            | HU-62 |      ✅       |    —    |      —      |          —          |       —       |   —    |     —     |
 
 ### 2.2 Clientes
 
@@ -140,11 +140,11 @@ Funciones que dependen del rol.
 | Adjuntar archivo                   | HU-45        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
 | Consultar listado de archivos      | HU-46        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
 | Visualizar PDF o imagen            | HU-35 (dup.) |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
-| Visualizar imágenes DICOM          | HU-47        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
-| Descargar archivo                  | HU-48        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
-| Actualizar información del archivo | HU-49        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
+| Visualizar imágenes DICOM          | HU-48        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
+| Descargar archivo                  | HU-49        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
+| Actualizar información del archivo | HU-50        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
 | Activar e inactivar archivo        | —            |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
-| Dar de baja / retirar archivo      | HU-50        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
+| Dar de baja / retirar archivo      | HU-51        |       —       |    —    |     ✅      |         ✅          |       —       |   —    |     —     |
 
 ## Observaciones
 

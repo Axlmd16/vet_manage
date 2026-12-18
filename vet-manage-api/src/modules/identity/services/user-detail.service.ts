@@ -29,7 +29,7 @@ export const activeRolesWhere = (now: Date) => ({
   OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
 });
 
-// Lee el usuario con sus datos de contacto y roles vigentes; lo usan la consulta y la actualización (HU-53).
+// Lee el usuario con sus datos de contacto y roles vigentes; lo usan la consulta y la actualización (HU-54).
 export async function findUserDetail(client: DetailClient, id: string): Promise<UserDetail | null> {
   const user = await client.user.findUnique({
     where: { id },
@@ -69,7 +69,7 @@ export async function findUserDetail(client: DetailClient, id: string): Promise<
 export class UserDetailService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Datos de un usuario para su ficha y su formulario de edición (HU-53).
+  // Datos de un usuario para su ficha y su formulario de edición (HU-54).
   async get(id: string): Promise<UserDetail> {
     const user = await findUserDetail(this.prisma, id);
     if (!user) throw ApiException.notFound(USER_DETAIL_MESSAGES.notFound);

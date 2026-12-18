@@ -7,7 +7,7 @@ export type PasswordResetEmailInput = {
   ttlMinutes: number;
 };
 
-// Correo con el enlace de un solo uso para restablecer la contraseña (HU-58).
+// Correo con el enlace de un solo uso para restablecer la contraseña (HU-59).
 export function renderPasswordResetEmail(input: PasswordResetEmailInput): RenderedEmail {
   const subject = 'Restablezca su contraseña de VetManage';
   const validity = `${input.ttlMinutes} ${input.ttlMinutes === 1 ? 'minuto' : 'minutos'}`;

@@ -1,7 +1,7 @@
 import { isEmail } from 'class-validator';
 import { ApiException } from '../../../common/errors/api-exception.js';
 
-// Mensajes de los criterios de aceptación de HU-53.
+// Mensajes de los criterios de aceptación de HU-54.
 export const USER_CONTACT_MESSAGES = {
   missing: 'Complete los campos obligatorios',
   invalidFormat: 'Formato no válido',
@@ -11,7 +11,7 @@ const NAME_MIN = 2;
 const NAME_MAX = 100;
 const EMAIL_MAX = 255;
 
-// Teléfono del personal (HU-51 y HU-53): nacional de 10 dígitos que empieza por 0, o internacional con "+",
+// Teléfono del personal (HU-52 y HU-54): nacional de 10 dígitos que empieza por 0, o internacional con "+",
 // código de país y número (8 a 15 dígitos, E.164). Se aceptan espacios, guiones, paréntesis y puntos como separadores.
 const NATIONAL_PHONE = /^0\d{9}$/;
 const INTERNATIONAL_PHONE = /^\+[1-9]\d{7,14}$/;

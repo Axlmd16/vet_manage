@@ -67,7 +67,7 @@ export class SessionService {
     return { userId: session.userId, ...(await this.create(session.userId, meta)) };
   }
 
-  // Cierra todas las sesiones abiertas de la cuenta (HU-58: al restablecer la contraseña).
+  // Cierra todas las sesiones abiertas de la cuenta (HU-59: al restablecer la contraseña).
   async revokeAllForUser(userId: string, tx: Prisma.TransactionClient = this.prisma) {
     await tx.userSession.updateMany({
       where: { userId, revokedAt: null },

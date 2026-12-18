@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cambio de contraseña autenticado para cualquier usuario con cuenta activa (`POST /api/v1/auth/change-password`), incluyendo limpieza de `mustChangePassword` y auditoría segura (HU-59, RF-63).
+Cambio de contraseña autenticado para cualquier usuario con cuenta activa (`POST /api/v1/auth/change-password`), incluyendo limpieza de `mustChangePassword` y auditoría segura (HU-60, RF-63).
 
 ## Requirements
 

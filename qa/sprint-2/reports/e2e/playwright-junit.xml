@@ -1,0 +1,18 @@
+<testsuites id="" name="" tests="2" failures="0" skipped="0" errors="0" time="5.70961">
+<testsuite name="sprint2-ui.qa.spec.ts" timestamp="2026-12-09T19:27:13.692Z" hostname="chromium" tests="2" failures="0" skipped="0" time="2.349" errors="0">
+<testcase name="CP-200 La búsqueda de especies controla caracteres y longitud" classname="sprint2-ui.qa.spec.ts" time="1.306">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/sprint2-ui.qa-CP-200-La-bú-0600f-trola-caracteres-y-longitud-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+<testcase name="CP-201 La búsqueda de especies sin coincidencias muestra el mensaje vacío" classname="sprint2-ui.qa.spec.ts" time="1.043">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../test-results/sprint2-ui.qa-CP-201-La-bú-e61e4-as-muestra-el-mensaje-vacío-chromium/test-finished-1.png]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

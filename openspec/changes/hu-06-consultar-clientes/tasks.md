@@ -42,4 +42,4 @@
 - [x] 6.2 Ejecutar `make lint` y `make build`; sin errores de oxlint ni de TypeScript
 - [x] 6.3 Verificar manualmente con `make up` que `/clients` consulta clientes, muestra sus mascotas y ofrece «Registrar nuevo cliente» cuando no hay resultados
 - [x] 6.4 Ejecutar `openspec validate hu-06-consultar-clientes --strict` y `openspec status --change hu-06-consultar-clientes`; ambos sin errores
-- [x] 6.5 Registrar la verificación en `.work-log.md` siguiendo el formato usado por HU-52
+- [x] 6.5 Registrar la verificación en `.work-log.md` siguiendo el formato usado por HU-53

@@ -1,4 +1,4 @@
-// Reglas y mensajes de la recuperación de contraseña (HU-58).
+// Reglas y mensajes de la recuperación de contraseña (HU-59).
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Misma regla que la API (common/security/password-policy.ts).
 export const PASSWORD_POLICY = /^(?=.*\p{Ll})(?=.*\p{Lu})(?=.*\d).{8,}$/u;

@@ -12,7 +12,7 @@ import './user-edit-modal.css';
 
 type UserEditModalProps = {
   user: UserDetail;
-  // Ficha de consulta: los usuarios dados de baja se muestran sin poder editarse (HU-53, escenario 8).
+  // Ficha de consulta: los usuarios dados de baja se muestran sin poder editarse (HU-54, escenario 8).
   readOnly?: boolean;
   onSubmit?: (input: UpdateUserInput) => Promise<void>;
   onClose: () => void;
@@ -24,7 +24,7 @@ function formatDeactivatedDate(value: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('es-EC');
 }
 
-// Edición de los datos de contacto del usuario (HU-53). La cédula se muestra, pero no se puede cambiar.
+// Edición de los datos de contacto del usuario (HU-54). La cédula se muestra, pero no se puede cambiar.
 export function UserEditModal({ user, readOnly = false, onSubmit, onClose }: UserEditModalProps) {
   const [form, setForm] = useState<EditForm>(() => toEditForm(user));
   const [errors, setErrors] = useState<FieldErrors>({});

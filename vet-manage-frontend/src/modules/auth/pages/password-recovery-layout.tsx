@@ -4,7 +4,7 @@ import './login-page.css';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-// Panel con el diseño de la pantalla de inicio de sesión, para las pantallas de recuperación (HU-58).
+// Panel con el diseño de la pantalla de inicio de sesión, para las pantallas de recuperación (HU-59).
 export function PasswordRecoveryLayout({ eyebrow, title, subtitle, children }: {
   eyebrow: string;
   title: string;

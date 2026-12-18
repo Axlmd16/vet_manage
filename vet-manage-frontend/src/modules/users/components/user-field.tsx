@@ -10,7 +10,7 @@ type UserFieldProps = {
   children: ReactNode;
 };
 
-// Campo de los formularios de usuarios (registro HU-51 y edición HU-53): etiqueta, icono, ayuda y error.
+// Campo de los formularios de usuarios (registro HU-52 y edición HU-54): etiqueta, icono, ayuda y error.
 export function UserField({ label, required, hint, error, icon, className = '', children }: UserFieldProps) {
   return (
     <label className={`field ${className}`}>

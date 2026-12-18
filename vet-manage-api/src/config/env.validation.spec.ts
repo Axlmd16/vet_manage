@@ -37,7 +37,7 @@ describe('validateEnvironment', () => {
     expect(() => validateEnvironment({ ...base, MAIL_FROM: from })).toThrow(/MAIL_FROM/);
   });
 
-  it('usa 30 minutos por defecto para el enlace de recuperación y acepta otro valor (HU-58)', () => {
+  it('usa 30 minutos por defecto para el enlace de recuperación y acepta otro valor (HU-59)', () => {
     expect(validateEnvironment({ ...base }).PASSWORD_RESET_TTL_MINUTES).toBe(30);
     expect(validateEnvironment({ ...base, PASSWORD_RESET_TTL_MINUTES: '45' }).PASSWORD_RESET_TTL_MINUTES).toBe(45);
   });
