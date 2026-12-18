@@ -32,6 +32,10 @@ export const PRESCRIPTION_MESSAGES = {
   durationLength: 'La duración del tratamiento debe tener máximo 60 caracteres',
   indicationsLength: 'Las indicaciones generales deben tener máximo 100 caracteres',
   observationsLength: 'Las observaciones deben tener máximo 100 caracteres',
+  // HU-36
+  pdfIncomplete: 'La receta debe tener al menos un medicamento y sus instrucciones completas para generar el PDF',
+  pdfUnsaved: 'Guarde los cambios de la receta antes de generar el PDF',
+  pdfGenerated: 'Receta médica generada en PDF',
 } as const;
 
 export const DOSE_UNIT_LABELS: Record<DoseUnit, string> = {
@@ -164,4 +168,24 @@ export function formatDose(medication: Pick<Medication, 'doseAmount' | 'doseUnit
 export function dateTimeLabel(date: Date) {
   const pad = (value: number) => String(value).padStart(2, '0');
   return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+// Nombre del archivo PDF: receta-<paciente>-<DDMMAAAA>.pdf (HU-36).
+export function prescriptionFileName(patientName: string, issuedAtLabel: string) {
+  const slug = patientName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const date = issuedAtLabel.split(' ')[0].replace(/-/g, '');
+  return `receta-${slug || 'paciente'}-${date}.pdf`;
+}
+
+// Una receta se imprime solo si todos sus medicamentos tienen las instrucciones completas (HU-36, Esc. 2).
+export function isPrintable(items: Medication[]) {
+  return (
+    items.length > 0 &&
+    items.every((item) => item.doseAmount > 0 && item.doseUnit && item.route && item.frequency.trim() && item.duration.trim())
+  );
 }

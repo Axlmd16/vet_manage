@@ -95,3 +95,10 @@ export const NoteIcon = (props: IconProps) => (
     <path d="M14 3v5h5M8.5 13h7M8.5 17h5" />
   </Icon>
 );
+
+export const DownloadIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 4v11m0 0-4-4m4 4 4-4" />
+    <path d="M5 17v1.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V17" />
+  </Icon>
+);

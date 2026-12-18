@@ -9,8 +9,10 @@ import {
   DOSE_UNIT_LABELS,
   emptyMedicationForm,
   formatDose,
+  isPrintable,
   PRESCRIPTION_LIMITS as L,
   PRESCRIPTION_MESSAGES as M,
+  prescriptionFileName,
   PRESENTATION_SUGGESTIONS,
   ROUTE_LABELS,
   toMedicationForm,
@@ -22,6 +24,7 @@ import { prescriptionsApi } from '../services/prescriptions-api';
 import type { AdministrationRoute, DoseUnit, Medication, PrescriptionView } from '../types';
 import {
   ClockIcon,
+  DownloadIcon,
   LockIcon,
   NoteIcon,
   PencilIcon,
@@ -52,7 +55,7 @@ const stripKey = ({ key: _key, ...medication }: DraftMedication): Medication => 
 
 // Receta médica de la atención clínica (HU-34).
 export function PrescriptionModal({ appointmentId, onClose }: Props) {
-  const { session } = useAuth();
+  const { session, hasPermission } = useAuth();
   const { showToast, confirm } = useToast();
   const [view, setView] = useState<PrescriptionView | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,6 +69,7 @@ export function PrescriptionModal({ appointmentId, onClose }: Props) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [generatingPdf, setGeneratingPdf] = useState(false);
   const [openedAt] = useState(() => dateTimeLabel(new Date()));
 
   function apply(next: PrescriptionView) {
@@ -191,6 +195,39 @@ export function PrescriptionModal({ appointmentId, onClose }: Props) {
       if (cause instanceof ApiError && cause.status === 409) await reload();
     } finally {
       setSaving(false);
+    }
+  }
+
+  // HU-36: descarga la receta guardada en PDF.
+  async function generatePdf() {
+    const saved = view?.prescription;
+    if (!saved || !isPrintable(saved.items)) {
+      setError(M.pdfIncomplete);
+      showToast(M.pdfIncomplete, 'error');
+      return;
+    }
+    if (editable && (dirty || editingKey)) {
+      showToast(M.pdfUnsaved, 'warning');
+      return;
+    }
+
+    setGeneratingPdf(true);
+    try {
+      const pdf = await prescriptionsApi.downloadPdf(appointmentId);
+      const url = URL.createObjectURL(pdf);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = prescriptionFileName(view.patient.name, saved.issuedAtLabel);
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(M.pdfGenerated, 'success');
+    } catch (cause) {
+      const message = cause instanceof ApiError ? cause.message : 'No se pudo generar el PDF de la receta médica.';
+      showToast(message, 'error');
+    } finally {
+      setGeneratingPdf(false);
     }
   }
 
@@ -624,6 +661,17 @@ export function PrescriptionModal({ appointmentId, onClose }: Props) {
           <button type="button" className="button button--ghost" onClick={() => void close()}>
             Cerrar
           </button>
+          {view && hasPermission('prescriptions:export') ? (
+            <button
+              type="button"
+              className="button button--primary-soft"
+              disabled={generatingPdf || saving}
+              onClick={() => void generatePdf()}
+            >
+              <DownloadIcon size={16} />
+              {generatingPdf ? 'Generando PDF...' : 'Generar PDF'}
+            </button>
+          ) : null}
           {editable ? (
             <button type="button" className="button button--primary" disabled={saving} onClick={() => void save()}>
               <SaveIcon size={16} />
