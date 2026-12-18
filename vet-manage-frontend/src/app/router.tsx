@@ -17,6 +17,8 @@ import { BatchWriteOffPage } from '../modules/inventory/pages/batch-write-off-pa
 import { PromotionCreatePage } from '../modules/inventory/pages/promotion-create-page';
 import { ClinicalUsePage } from '../modules/inventory/pages/clinical-use-page';
 import { InventoryMovementsPage } from '../modules/inventory/pages/inventory-movements-page';
+import { PatientRecordPage } from '../modules/pets/pages/patient-record-page';
+import { PatientRegisterPage } from '../modules/pets/pages/patient-register-page';
 import { PatientsPage } from '../modules/pets/pages/patients-page';
 import { CatalogPage } from '../modules/inventory/pages/catalog-page';
 import { ProductDetailPage } from '../modules/inventory/pages/product-detail-page';
@@ -51,6 +53,8 @@ const router = createBrowserRouter(
           <Route index element={<DashboardPage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
           <Route path="pets" element={<RequirePermission permission="pets:read"><PatientsPage /></RequirePermission>} />
+          <Route path="pets/new" element={<RequirePermission permission="pets:create"><PatientRegisterPage /></RequirePermission>} />
+          <Route path="pets/:patientId" element={<RequirePermission permission="pets:read"><PatientRecordPage /></RequirePermission>} />
           <Route path="catalogs" element={<RequirePermission permission={CATALOG_PERMISSIONS}><CatalogsPage /></RequirePermission>} />
           <Route path="clients" element={<RequirePermission permission="clients:read"><ClientsPage /></RequirePermission>} />
           <Route path="clients/new" element={<RequirePermission permission="clients:create"><ClientRegisterPage /></RequirePermission>} />

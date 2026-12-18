@@ -14,6 +14,7 @@ type SidePanelProps = {
   onClose: () => void;
   ariaLabel?: string;
   ariaLabelledBy?: string;
+  className?: string;
   header: ReactNode;
   footer?: ReactNode;
   closeDisabled?: boolean;
@@ -25,6 +26,7 @@ export function SidePanel({
   onClose,
   ariaLabel,
   ariaLabelledBy,
+  className,
   header,
   footer,
   closeDisabled = false,
@@ -108,7 +110,7 @@ export function SidePanel({
     >
       <div
         ref={panelRef}
-        className="vm-panel vm-scope"
+        className={className ? `vm-panel vm-scope ${className}` : 'vm-panel vm-scope'}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
