@@ -75,6 +75,8 @@ model Patient {
   clinicalHistory   ClinicalHistory?
   // Atenciones clínicas registradas en consultas (HU-30).
   clinicalAttentions ClinicalAttention[]
+  // Recetas médicas (HU-34).
+  prescriptions      Prescription[]
 
   // Vacunaciones (HU-21)
   vaccinations Vaccination[]

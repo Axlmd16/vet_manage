@@ -91,6 +91,8 @@ model User {
   clinicalHistoriesCreated ClinicalHistory[] @relation("ClinicalHistoryCreatedBy")
   clinicalHistoryCorrectionsCreated ClinicalHistoryCorrection[] @relation("ClinicalHistoryCorrectionCreatedBy")
   clinicalAttentionsCreated ClinicalAttention[] @relation("ClinicalAttentionCreatedBy")
+  prescriptionsCreated Prescription[] @relation("PrescriptionCreatedBy")
+  prescriptionsUpdated Prescription[] @relation("PrescriptionUpdatedBy")
 
   // agendamiento de Citas
   horariosBase            HorarioBase[]    @relation("HorarioBaseVeterinario")

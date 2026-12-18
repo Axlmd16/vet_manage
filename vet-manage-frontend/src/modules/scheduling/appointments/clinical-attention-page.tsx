@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../infrastructure/api/http-client';
 import { useToast } from '../../../common/components/toast-context';
 import { useAuth } from '../../auth/auth-context';
+import { PrescriptionModal } from '../../prescriptions/components/prescription-modal';
 import { appointmentsApi } from './appointments-api';
 import type { ClinicalAttentionContext } from './types';
 import './appointments.css';
@@ -265,17 +266,23 @@ export function ClinicalAttentionPage() {
               <div className="clinical-attention-slots">
                 <p className="clinical-attention-slots__title">Secciones relacionadas</p>
                 <div className="clinical-attention-slots__actions">
-                  <button type="button" className="button button--ghost" onClick={() => setActiveSlot('prescription')}>Crear Receta</button>
+                  <button type="button" className="button button--ghost" onClick={() => setActiveSlot('prescription')}>
+                    {context.clinicalAttention || context.appointmentStatus === 'FINALIZADA' ? 'Ver Receta' : 'Crear Receta'}
+                  </button>
                   <button type="button" className="button button--ghost" onClick={() => setActiveSlot('supplies')}>Agregar Insumo</button>
                   <button type="button" className="button button--ghost" onClick={() => setActiveSlot('attachments')}>Adjuntar archivo</button>
                 </div>
               </div>
 
-              {activeSlot ? (
+              {activeSlot === 'prescription' ? (
+                <PrescriptionModal appointmentId={id} onClose={() => setActiveSlot(null)} />
+              ) : null}
+
+              {activeSlot && activeSlot !== 'prescription' ? (
                 <div className="clinical-attention-placeholder" role="dialog" aria-modal="true">
                   <div>
                     <h3>
-                      {activeSlot === 'prescription' ? 'Receta (HU-34)' : activeSlot === 'supplies' ? 'Insumos utilizados (HU-43/44)' : 'Archivos adjuntos (HU-45+)'}
+                      {activeSlot === 'supplies' ? 'Insumos utilizados (HU-43/44)' : 'Archivos adjuntos (HU-45+)'}
                     </h3>
                     <p>Sección reservada para integración futura. Esta HU-30 no implementa la lógica de negocio de este módulo.</p>
                   </div>
