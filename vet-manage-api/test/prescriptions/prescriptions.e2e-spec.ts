@@ -54,7 +54,7 @@ const appointment = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-describe('Receta médica de la atención clínica (HU-34, e2e)', () => {
+describe('Receta médica de la atención clínica (HU-34 y HU-36, e2e)', () => {
   let app: INestApplication;
   let permissions: Set<string>;
   const tx = {
@@ -204,6 +204,73 @@ describe('Receta médica de la atención clínica (HU-34, e2e)', () => {
     prisma.cita.findUnique.mockResolvedValue(null);
     const response = await get().expect(404);
     expect(response.body.message).toBe('La cita no existe');
+  });
+
+  describe('PDF de la receta (HU-36)', () => {
+    const pdfAppointment = (prescription: unknown) => ({
+      ...appointment({ estado: 'FINALIZADA', prescription }),
+      numero: 128,
+      sala: { sucursal: { nombre: 'Sucursal Centro', direccion: 'Av. Universitaria' } },
+      paciente: {
+        id: 'patient-1',
+        code: 'PAC-000001',
+        name: 'Luna',
+        gender: 'FEMALE',
+        birthDate: new Date('2024-01-15T00:00:00.000Z'),
+        weightKg: { toString: () => '4.2' },
+        species: { name: 'Felino' },
+        breed: { name: 'Mestizo' },
+        client: {
+          id: 'client-1',
+          person: {
+            identification: '1710034065',
+            firstName: 'Ana',
+            lastName: 'López',
+            phoneCountryCode: '+593',
+            phone: '0991234567',
+            address: 'Calle Sucre',
+          },
+        },
+      },
+    });
+
+    const getPdf = () =>
+      request(app.getHttpServer())
+        .get(`${PATH}/pdf`)
+        .set('Authorization', 'Bearer t')
+        .buffer(true)
+        .parse((res, done) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (chunk: Buffer) => chunks.push(chunk));
+          res.on('end', () => done(null, Buffer.concat(chunks)));
+        });
+
+    it('descarga el PDF de una receta válida (Esc. 1, 200)', async () => {
+      prisma.cita.findUnique.mockResolvedValue(pdfAppointment(storedPrescription()));
+
+      const response = await getPdf().expect(200);
+
+      expect(response.headers['content-type']).toBe('application/pdf');
+      expect(response.headers['content-disposition']).toBe('attachment; filename="receta-PAC-000001-20261217.pdf"');
+      expect((response.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+    });
+
+    it('bloquea la generación de una receta sin medicamentos (Esc. 2, 422)', async () => {
+      prisma.cita.findUnique.mockResolvedValue(pdfAppointment(storedPrescription([])));
+
+      const response = await getPdf().expect(422);
+
+      expect(JSON.parse((response.body as Buffer).toString())).toMatchObject({
+        message: 'La receta debe tener al menos un medicamento y sus instrucciones completas para generar el PDF',
+        code: 'PRESCRIPTION_PDF_INCOMPLETE',
+      });
+    });
+
+    it('niega el PDF a un rol sin prescriptions:export (403)', async () => {
+      permissions = new Set([...permissionsOf('veterinarian')].filter((key) => key !== 'prescriptions:export'));
+      await getPdf().expect(403);
+      expect(prisma.cita.findUnique).not.toHaveBeenCalled();
+    });
   });
 
   it('niega la gestión de recetas a un rol sin permiso (403)', async () => {
