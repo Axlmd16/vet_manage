@@ -48,6 +48,44 @@ const appointmentSelect = {
 
 export type AppointmentPrescription = Prisma.CitaGetPayload<{ select: typeof appointmentSelect }>;
 
+// Datos que imprime la receta en PDF (HU-36).
+const pdfSelect = {
+  id: true,
+  numero: true,
+  estado: true,
+  sala: { select: { sucursal: { select: { nombre: true, direccion: true } } } },
+  paciente: {
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      gender: true,
+      birthDate: true,
+      weightKg: true,
+      species: { select: { name: true } },
+      breed: { select: { name: true } },
+      client: {
+        select: {
+          id: true,
+          person: {
+            select: {
+              identification: true,
+              firstName: true,
+              lastName: true,
+              phoneCountryCode: true,
+              phone: true,
+              address: true,
+            },
+          },
+        },
+      },
+    },
+  },
+  prescription: { select: prescriptionSelect },
+} satisfies Prisma.CitaSelect;
+
+export type AppointmentPrescriptionPdf = Prisma.CitaGetPayload<{ select: typeof pdfSelect }>;
+
 @Injectable()
 export class PrescriptionRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -64,6 +102,10 @@ export class PrescriptionRepository {
 
   findByAppointment(id: string, db: Db | PrismaService = this.prisma) {
     return db.cita.findUnique({ where: { id }, select: appointmentSelect });
+  }
+
+  findForPdf(id: string) {
+    return this.prisma.cita.findUnique({ where: { id }, select: pdfSelect });
   }
 
   async save(

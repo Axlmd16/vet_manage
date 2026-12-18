@@ -7,6 +7,8 @@ import {
   toMedicationForm,
   validateMedicationForm,
   type MedicationForm,
+  isPrintable,
+  prescriptionFileName,
 } from './prescription-rules';
 
 const valid: MedicationForm = {
@@ -77,5 +79,32 @@ describe('utilidades de la receta', () => {
   it('muestra la dosis con su unidad y la fecha en DD-MM-AAAA HH:mm', () => {
     expect(formatDose({ doseAmount: 0.5, doseUnit: 'ML' })).toBe('0,5 ml');
     expect(dateTimeLabel(new Date(2026, 11, 17, 9, 5))).toBe('17-12-2026 09:05');
+  });
+});
+
+describe('PDF de la receta (HU-36)', () => {
+  const item = {
+    id: 'it-1',
+    position: 0,
+    medicationName: 'Amoxicilina',
+    presentation: 'Tabletas',
+    concentration: null,
+    doseAmount: 1,
+    doseUnit: 'TABLET' as const,
+    route: 'ORAL' as const,
+    frequency: 'Cada 12 horas',
+    duration: '7 días',
+  };
+
+  it('solo considera imprimible una receta con medicamentos e instrucciones completas', () => {
+    expect(isPrintable([item])).toBe(true);
+    expect(isPrintable([])).toBe(false);
+    expect(isPrintable([item, { ...item, frequency: ' ' }])).toBe(false);
+    expect(isPrintable([{ ...item, doseAmount: 0 }])).toBe(false);
+  });
+
+  it('arma el nombre del archivo con el paciente y la fecha de emisión', () => {
+    expect(prescriptionFileName('Ñoño Peña', '17-12-2026 10:30')).toBe('receta-nono-pena-17122026.pdf');
+    expect(prescriptionFileName('  ', '01-02-2026 08:00')).toBe('receta-paciente-01022026.pdf');
   });
 });

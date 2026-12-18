@@ -25,6 +25,8 @@ export const PRESCRIPTION_MESSAGES = {
   readOnly: 'La receta no se puede modificar porque la atención clínica está finalizada',
   notInCourse: "Solo se puede registrar la receta de una atención clínica en estado 'En Curso'",
   notFound: 'La cita no existe',
+  // HU-36
+  pdfIncomplete: 'La receta debe tener al menos un medicamento y sus instrucciones completas para generar el PDF',
 } as const;
 
 export const PRESCRIPTION_LIMITS = {

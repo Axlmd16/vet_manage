@@ -5,19 +5,26 @@ import { ApiError } from '../../../infrastructure/api/http-client';
 import type { PrescriptionView } from '../types';
 import { PrescriptionModal } from './prescription-modal';
 
-const { getMock, saveMock, showToastMock, confirmMock } = vi.hoisted(() => ({
+const { getMock, saveMock, downloadPdfMock, showToastMock, confirmMock, permissions } = vi.hoisted(() => ({
   getMock: vi.fn(),
   saveMock: vi.fn(),
+  downloadPdfMock: vi.fn(),
   showToastMock: vi.fn(),
   confirmMock: vi.fn(),
+  permissions: new Set<string>(),
 }));
 
-vi.mock('../services/prescriptions-api', () => ({ prescriptionsApi: { get: getMock, save: saveMock } }));
+vi.mock('../services/prescriptions-api', () => ({
+  prescriptionsApi: { get: getMock, save: saveMock, downloadPdf: downloadPdfMock },
+}));
 vi.mock('../../../common/components/toast-context', () => ({
   useToast: () => ({ showToast: showToastMock, confirm: confirmMock }),
 }));
 vi.mock('../../auth/auth-context', () => ({
-  useAuth: () => ({ session: { user: { firstName: 'Valeria', lastName: 'Vet' } } }),
+  useAuth: () => ({
+    session: { user: { firstName: 'Valeria', lastName: 'Vet' } },
+    hasPermission: (permission: string) => permissions.has(permission),
+  }),
 }));
 
 const amoxicillin = {
@@ -81,6 +88,8 @@ describe('PrescriptionModal (HU-34)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     confirmMock.mockResolvedValue(true);
+    permissions.clear();
+    ['prescriptions:read', 'prescriptions:manage', 'prescriptions:export'].forEach((key) => permissions.add(key));
   });
 
   it('agrega un medicamento al listado y muestra fecha de emisión y veterinario responsable (Esc. 2)', async () => {
@@ -249,5 +258,74 @@ describe('PrescriptionModal (HU-34)', () => {
       'Seguir editando',
     );
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  describe('PDF de la receta (HU-36)', () => {
+    const finished = (prescription: ReturnType<typeof saved> | null = saved()) =>
+      view({ appointmentStatus: 'FINALIZADA', editable: false, readOnlyReason: 'Solo lectura', prescription });
+
+    it('descarga el PDF de la receta guardada (Esc. 1)', async () => {
+      getMock.mockResolvedValue(finished());
+      downloadPdfMock.mockResolvedValue(new Blob(['%PDF-1.3'], { type: 'application/pdf' }));
+      const createObjectURL = vi.fn(() => 'blob:receta');
+      Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+      const user = userEvent.setup();
+      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+
+      await user.click(await screen.findByRole('button', { name: 'Generar PDF' }));
+
+      await waitFor(() => expect(showToastMock).toHaveBeenCalledWith('Receta médica generada en PDF', 'success'));
+      expect(downloadPdfMock).toHaveBeenCalledWith('appt-1');
+      expect(createObjectURL).toHaveBeenCalled();
+      expect(click.mock.contexts[0]).toMatchObject({ download: 'receta-luna-17122026.pdf', href: 'blob:receta' });
+      click.mockRestore();
+    });
+
+    it('bloquea el PDF de una receta sin medicamentos con el mensaje exacto (Esc. 2)', async () => {
+      getMock.mockResolvedValue(view());
+      const user = userEvent.setup();
+      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+
+      await user.click(await screen.findByRole('button', { name: 'Generar PDF' }));
+
+      const message = 'La receta debe tener al menos un medicamento y sus instrucciones completas para generar el PDF';
+      expect(showToastMock).toHaveBeenCalledWith(message, 'error');
+      expect(screen.getByText(message)).toBeInTheDocument();
+      expect(downloadPdfMock).not.toHaveBeenCalled();
+    });
+
+    it('pide guardar los cambios antes de generar el PDF', async () => {
+      getMock.mockResolvedValue(view({ prescription: saved() }));
+      const user = userEvent.setup();
+      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+      await screen.findByRole('listitem', { name: /Amoxicilina/ });
+
+      typeInto(/Indicaciones generales/, 'Reposo');
+      await user.click(screen.getByRole('button', { name: 'Generar PDF' }));
+
+      expect(showToastMock).toHaveBeenCalledWith('Guarde los cambios de la receta antes de generar el PDF', 'warning');
+      expect(downloadPdfMock).not.toHaveBeenCalled();
+    });
+
+    it('muestra el error de la API si rechaza la generación', async () => {
+      getMock.mockResolvedValue(finished());
+      downloadPdfMock.mockRejectedValue(new ApiError('La cita no existe', 404));
+      const user = userEvent.setup();
+      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+
+      await user.click(await screen.findByRole('button', { name: 'Generar PDF' }));
+
+      await waitFor(() => expect(showToastMock).toHaveBeenCalledWith('La cita no existe', 'error'));
+    });
+
+    it('oculta el botón sin el permiso prescriptions:export', async () => {
+      permissions.delete('prescriptions:export');
+      getMock.mockResolvedValue(finished());
+      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+
+      await screen.findByRole('listitem', { name: /Amoxicilina/ });
+      expect(screen.queryByRole('button', { name: 'Generar PDF' })).not.toBeInTheDocument();
+    });
   });
 });
