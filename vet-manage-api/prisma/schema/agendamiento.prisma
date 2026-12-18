@@ -321,6 +321,8 @@ model Cita {
   inventoryMovements InventoryMovement[]
   // HU-30: atención clínica registrada para esta cita.
   clinicalAttention  ClinicalAttention?
+  // HU-34: receta médica de la atención de esta cita.
+  prescription       Prescription?
 
   @@index([veterinarioId, fechaHora])
   @@index([salaId, fechaHora])
