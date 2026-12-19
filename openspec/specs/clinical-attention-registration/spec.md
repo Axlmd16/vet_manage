@@ -76,8 +76,12 @@ The system SHALL enforce authorization and concurrency control when registering 
 - **THEN** the system does not offer the action or blocks it and shows "No tiene permisos para registrar atenciones clínicas"
 
 ### Requirement: Espacios de integración para HU futuras
-The system SHALL provide UI slots and data-contract placeholders for prescription (HU-34), supplies used (HU-43/44), and clinical attachments (HU-45+) within the clinical attention flow, without implementing their business logic in HU-30.
+The clinical attention page SHALL integrate the prescription (HU-34) as a section of the same page. It SHALL remove the old non-functional placeholder modal and active buttons for supplies and attachments, and SHALL render disabled base cards labeled «Próximamente» for Procedimientos (HU-39/41), Archivos (HU-45+) and Insumos utilizados (HU-43/44) so future stories plug directly into the approved layout without opening placeholder dialogs.
 
-#### Scenario: Abrir secciones de integración
-- **WHEN** the Veterinarian presses "Crear Receta", "Agregar Insumo", or "Adjuntar archivo" in the clinical attention UI
-- **THEN** the system shows the corresponding section/modal placeholder prepared for future integration and keeps the clinical attention save flow functional for HU-30 fields
+#### Scenario: Receta integrada en la página
+- **WHEN** the Veterinarian opens the clinical attention of an `EN_CURSO` appointment
+- **THEN** the page shows the "Receta médica" section with its medications and actions, without opening a separate modal
+
+#### Scenario: Tarjetas base deshabilitadas para HU futuras
+- **WHEN** the Veterinarian opens the clinical attention page
+- **THEN** Procedimientos, Archivos and Insumos utilizados appear as disabled placeholder cards with badge «Próximamente» and no modal opens on click

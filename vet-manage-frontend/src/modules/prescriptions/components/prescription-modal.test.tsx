@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../infrastructure/api/http-client';
 import type { PrescriptionView } from '../types';
 import { PrescriptionModal } from './prescription-modal';
+import { PrescriptionSection } from './prescription-section';
 
 const { getMock, saveMock, downloadPdfMock, showToastMock, confirmMock, permissions } = vi.hoisted(() => ({
   getMock: vi.fn(),
@@ -40,7 +41,16 @@ const amoxicillin = {
   duration: '7 días',
 };
 
-const meloxicam = { ...amoxicillin, id: 'it-2', position: 1, medicationName: 'Meloxicam', presentation: 'Suspensión oral', concentration: null, doseAmount: 0.5, doseUnit: 'ML' as const };
+const meloxicam = {
+  ...amoxicillin,
+  id: 'it-2',
+  position: 1,
+  medicationName: 'Meloxicam',
+  presentation: 'Suspensión oral',
+  concentration: null,
+  doseAmount: 0.5,
+  doseUnit: 'ML' as const,
+};
 
 function view(overrides: Partial<PrescriptionView> = {}): PrescriptionView {
   return {
@@ -69,13 +79,13 @@ const saved = (items = [amoxicillin, meloxicam]) => ({
   items,
 });
 
-// fireEvent.change llena cada campo de una vez; userEvent.type escribe letra por letra y es lento.
 function typeInto(label: RegExp, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
-async function fillMedication(user: ReturnType<typeof userEvent.setup>) {
-  typeInto(/Nombre del medicamento/, 'Amoxicilina');
+async function openAndFillMedication(user: ReturnType<typeof userEvent.setup>, name = 'Amoxicilina') {
+  await user.click(await screen.findByRole('button', { name: /Agregar medicamento/i }));
+  typeInto(/Nombre del medicamento/, name);
   typeInto(/Presentación/, 'Tabletas');
   typeInto(/^Dosis/, '1');
   await user.selectOptions(screen.getByLabelText(/Unidad de medida/), 'TABLET');
@@ -84,7 +94,7 @@ async function fillMedication(user: ReturnType<typeof userEvent.setup>) {
   typeInto(/Duración del tratamiento/, '7 días');
 }
 
-describe('PrescriptionModal (HU-34)', () => {
+describe('PrescriptionSection y MedicationDialog (HU-34)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     confirmMock.mockResolvedValue(true);
@@ -92,45 +102,58 @@ describe('PrescriptionModal (HU-34)', () => {
     ['prescriptions:read', 'prescriptions:manage', 'prescriptions:export'].forEach((key) => permissions.add(key));
   });
 
-  it('agrega un medicamento al listado y muestra fecha de emisión y veterinario responsable (Esc. 2)', async () => {
+  it('agrega un medicamento mediante MedicationDialog y muestra fecha de emisión y veterinario (Esc. 2)', async () => {
     getMock.mockResolvedValue(view());
+    const onDirtyChange = vi.fn();
     const user = userEvent.setup();
-    render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+    render(<PrescriptionSection appointmentId="appt-1" onDirtyChange={onDirtyChange} />);
 
-    await screen.findByText('Aún no se han agregado medicamentos a la receta.');
+    await screen.findByRole('button', { name: /Agregar medicamento/i });
     expect(screen.getByText('Valeria Vet')).toBeInTheDocument();
     expect(screen.getByText(/^\d{2}-\d{2}-\d{4} \d{2}:\d{2}$/)).toBeInTheDocument();
 
-    await fillMedication(user);
+    await openAndFillMedication(user);
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
 
     const row = screen.getByRole('listitem', { name: /Amoxicilina/ });
     expect(within(row).getByText('1 tableta(s)')).toBeInTheDocument();
-    expect(within(row).getByText('Oral')).toBeInTheDocument();
-    expect(screen.getByLabelText(/Nombre del medicamento/)).toHaveValue('');
+    expect(within(row).getByText('Vía Oral')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Agregar medicamento' })).not.toBeInTheDocument();
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
   });
 
-  it('no agrega el medicamento si faltan datos obligatorios', async () => {
+  it('no agrega el medicamento si faltan datos obligatorios y mantiene el modal abierto', async () => {
     getMock.mockResolvedValue(view());
     const user = userEvent.setup();
-    render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
-    await screen.findByText('Aún no se han agregado medicamentos a la receta.');
+    render(<PrescriptionSection appointmentId="appt-1" />);
 
+    await user.click(await screen.findByRole('button', { name: /Agregar medicamento/i }));
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
 
     expect(screen.getByText('El nombre del medicamento es obligatorio')).toBeInTheDocument();
     expect(screen.getByText('Seleccione la vía de administración')).toBeInTheDocument();
-    expect(screen.getByText('Aún no se han agregado medicamentos a la receta.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Agregar medicamento' })).toBeInTheDocument();
+  });
+
+  it('cancela MedicationDialog sin modificar la lista', async () => {
+    getMock.mockResolvedValue(view());
+    const user = userEvent.setup();
+    render(<PrescriptionSection appointmentId="appt-1" />);
+
+    await openAndFillMedication(user);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Agregar medicamento' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('listitem', { name: /Amoxicilina/ })).not.toBeInTheDocument();
   });
 
   it('guarda la receta completa con indicaciones generales (Esc. 1)', async () => {
     getMock.mockResolvedValue(view());
     saveMock.mockResolvedValue(view({ prescription: saved([amoxicillin]) }));
     const user = userEvent.setup();
-    render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
-    await screen.findByText('Aún no se han agregado medicamentos a la receta.');
+    render(<PrescriptionSection appointmentId="appt-1" />);
 
-    await fillMedication(user);
+    await openAndFillMedication(user);
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
     typeInto(/Indicaciones generales/, 'Dar con comida');
     await user.click(screen.getByRole('button', { name: 'Guardar receta médica' }));
@@ -158,21 +181,21 @@ describe('PrescriptionModal (HU-34)', () => {
   it('no guarda una receta sin medicamentos', async () => {
     getMock.mockResolvedValue(view());
     const user = userEvent.setup();
-    render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
-    await screen.findByText('Aún no se han agregado medicamentos a la receta.');
+    render(<PrescriptionSection appointmentId="appt-1" />);
 
-    await user.click(screen.getByRole('button', { name: 'Guardar receta médica' }));
+    await user.click(await screen.findByRole('button', { name: 'Guardar receta médica' }));
 
     expect(saveMock).not.toHaveBeenCalled();
     expect(showToastMock).toHaveBeenCalledWith('Agregue al menos un medicamento a la receta', 'error');
   });
 
-  it('edita un medicamento y refleja los cambios en el listado (Esc. 3 y 5)', async () => {
+  it('edita un medicamento en MedicationDialog y refleja los cambios en el listado (Esc. 3 y 5)', async () => {
     getMock.mockResolvedValue(view({ prescription: saved() }));
     const user = userEvent.setup();
-    render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+    render(<PrescriptionSection appointmentId="appt-1" />);
 
     await user.click(await screen.findByRole('button', { name: 'Editar Amoxicilina' }));
+    expect(screen.getByRole('dialog', { name: 'Editar medicamento' })).toBeInTheDocument();
     expect(screen.getByLabelText(/Nombre del medicamento/)).toHaveValue('Amoxicilina');
     typeInto(/Frecuencia/, 'Cada 8 horas');
     await user.click(screen.getByRole('button', { name: 'Actualizar' }));
@@ -185,7 +208,7 @@ describe('PrescriptionModal (HU-34)', () => {
   it('retira solo el medicamento elegido tras confirmar (Esc. 6)', async () => {
     getMock.mockResolvedValue(view({ prescription: saved() }));
     const user = userEvent.setup();
-    render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+    render(<PrescriptionSection appointmentId="appt-1" />);
 
     await user.click(await screen.findByRole('button', { name: 'Retirar Amoxicilina' }));
 
@@ -198,7 +221,7 @@ describe('PrescriptionModal (HU-34)', () => {
     confirmMock.mockResolvedValue(false);
     getMock.mockResolvedValue(view({ prescription: saved() }));
     const user = userEvent.setup();
-    render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+    render(<PrescriptionSection appointmentId="appt-1" />);
 
     await user.click(await screen.findByRole('button', { name: 'Retirar Amoxicilina' }));
 
@@ -214,7 +237,7 @@ describe('PrescriptionModal (HU-34)', () => {
         prescription: saved(),
       }),
     );
-    render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+    render(<PrescriptionSection appointmentId="appt-1" />);
 
     expect(await screen.findByText(/La receta se muestra en modo solo lectura/)).toBeInTheDocument();
     expect(screen.getByRole('listitem', { name: /Amoxicilina/ })).toBeInTheDocument();
@@ -222,7 +245,7 @@ describe('PrescriptionModal (HU-34)', () => {
     expect(screen.queryByRole('button', { name: /Editar/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Retirar/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Guardar receta médica' })).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/Nombre del medicamento/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Agregar medicamento/i })).not.toBeInTheDocument();
   });
 
   it('recarga en solo lectura si la API rechaza el guardado por atención finalizada', async () => {
@@ -230,9 +253,9 @@ describe('PrescriptionModal (HU-34)', () => {
     getMock
       .mockResolvedValueOnce(view({ prescription: saved() }))
       .mockResolvedValueOnce(view({ editable: false, readOnlyReason: message, prescription: saved() }));
-    saveMock.mockRejectedValue(new ApiError(message, 409, { code: "PRESCRIPTION_READ_ONLY" }));
+    saveMock.mockRejectedValue(new ApiError(message, 409, { code: 'PRESCRIPTION_READ_ONLY' }));
     const user = userEvent.setup();
-    render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+    render(<PrescriptionSection appointmentId="appt-1" />);
 
     await user.click(await screen.findByRole('button', { name: 'Guardar receta médica' }));
 
@@ -240,7 +263,7 @@ describe('PrescriptionModal (HU-34)', () => {
     expect(await screen.findByText(/La receta se muestra en modo solo lectura/)).toBeInTheDocument();
   });
 
-  it('pide confirmación antes de cerrar con cambios sin guardar', async () => {
+  it('PrescriptionModal pide confirmación antes de cerrar con cambios sin guardar', async () => {
     confirmMock.mockResolvedValue(false);
     getMock.mockResolvedValue(view({ prescription: saved() }));
     const onClose = vi.fn();
@@ -271,7 +294,7 @@ describe('PrescriptionModal (HU-34)', () => {
       Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
       const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
       const user = userEvent.setup();
-      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+      render(<PrescriptionSection appointmentId="appt-1" />);
 
       await user.click(await screen.findByRole('button', { name: 'Generar PDF' }));
 
@@ -285,7 +308,7 @@ describe('PrescriptionModal (HU-34)', () => {
     it('bloquea el PDF de una receta sin medicamentos con el mensaje exacto (Esc. 2)', async () => {
       getMock.mockResolvedValue(view());
       const user = userEvent.setup();
-      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+      render(<PrescriptionSection appointmentId="appt-1" />);
 
       await user.click(await screen.findByRole('button', { name: 'Generar PDF' }));
 
@@ -298,7 +321,7 @@ describe('PrescriptionModal (HU-34)', () => {
     it('pide guardar los cambios antes de generar el PDF', async () => {
       getMock.mockResolvedValue(view({ prescription: saved() }));
       const user = userEvent.setup();
-      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+      render(<PrescriptionSection appointmentId="appt-1" />);
       await screen.findByRole('listitem', { name: /Amoxicilina/ });
 
       typeInto(/Indicaciones generales/, 'Reposo');
@@ -312,7 +335,7 @@ describe('PrescriptionModal (HU-34)', () => {
       getMock.mockResolvedValue(finished());
       downloadPdfMock.mockRejectedValue(new ApiError('La cita no existe', 404));
       const user = userEvent.setup();
-      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+      render(<PrescriptionSection appointmentId="appt-1" />);
 
       await user.click(await screen.findByRole('button', { name: 'Generar PDF' }));
 
@@ -322,7 +345,7 @@ describe('PrescriptionModal (HU-34)', () => {
     it('oculta el botón sin el permiso prescriptions:export', async () => {
       permissions.delete('prescriptions:export');
       getMock.mockResolvedValue(finished());
-      render(<PrescriptionModal appointmentId="appt-1" onClose={vi.fn()} />);
+      render(<PrescriptionSection appointmentId="appt-1" />);
 
       await screen.findByRole('listitem', { name: /Amoxicilina/ });
       expect(screen.queryByRole('button', { name: 'Generar PDF' })).not.toBeInTheDocument();
