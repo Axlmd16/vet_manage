@@ -32,11 +32,14 @@ import { UserMenu } from './user-menu';
 type NavItem = { label: string; to: string; icon: ComponentType<{ size?: number }>; permission?: string | readonly string[] };
 
 // Cada sección se muestra únicamente si el usuario tiene su permiso de lectura.
-const mainNavigation: NavItem[] = [
+const attentionNavigation: NavItem[] = [
   { label: 'Resumen', to: '/', icon: HomeIcon },
   { label: 'Pacientes', to: '/pets', icon: PawIcon, permission: 'pets:read' },
-  { label: 'Catálogos', to: '/catalogs', icon: FolderIcon, permission: CATALOG_PERMISSIONS },
   { label: 'Clientes', to: '/clients', icon: UsersIcon, permission: 'clients:read' },
+];
+
+const catalogsNavigation: NavItem[] = [
+  { label: 'Especies y razas', to: '/catalogs', icon: FolderIcon, permission: CATALOG_PERMISSIONS },
 ];
 
 const salesNavigation: NavItem[] = [
@@ -86,8 +89,8 @@ const linkClass = (base: string) => ({ isActive }: { isActive: boolean }) =>
   isActive ? `${base} ${base}--active` : base;
 
 export function AppShell() {
-  const [inventoryOpen, setInventoryOpen] = useState(true);
-  const [schedulingOpen, setSchedulingOpen] = useState(true);
+  const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [schedulingOpen, setSchedulingOpen] = useState(false);
   const { hasPermission } = useAuth();
   const allowed = (permission: NavItem['permission']) =>
     !permission || (typeof permission === 'string' ? hasPermission(permission) : permission.some(hasPermission));
@@ -106,13 +109,25 @@ export function AppShell() {
         </div>
 
         <nav className="sidebar-nav" aria-label="Navegación principal">
-          <span className="sidebar-nav__label">Principal</span>
-          {visible(mainNavigation).map(({ label, to, icon: ItemIcon }) => (
+          <span className="sidebar-nav__label">Atención</span>
+          {visible(attentionNavigation).map(({ label, to, icon: ItemIcon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={linkClass('sidebar-link')}>
               <ItemIcon size={18} />
               <span>{label}</span>
             </NavLink>
           ))}
+
+          {visible(catalogsNavigation).length > 0 && (
+            <>
+              <span className="sidebar-nav__label">Catálogos</span>
+              {visible(catalogsNavigation).map(({ label, to, icon: ItemIcon }) => (
+                <NavLink key={to} to={to} className={linkClass('sidebar-link')}>
+                  <ItemIcon size={18} />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </>
+          )}
 
           <span className="sidebar-nav__label">Operación</span>
           {visible(salesNavigation).map(({ label, to, icon: ItemIcon }) => (
