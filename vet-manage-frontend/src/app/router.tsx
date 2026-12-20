@@ -6,8 +6,9 @@ import { ChangePasswordPage } from '../modules/auth/pages/change-password-page';
 import { ForgotPasswordPage } from '../modules/auth/pages/forgot-password-page';
 import { LoginPage } from '../modules/auth/pages/login-page';
 import { ResetPasswordPage } from '../modules/auth/pages/reset-password-page';
-import { CATALOG_PERMISSIONS } from '../modules/catalogs/catalog-tabs';
-import { CatalogsPage } from '../modules/catalogs/pages/catalogs-page';
+import { CatalogsRedirect } from '../modules/catalogs/pages/catalogs-redirect';
+import { ProceduresPage } from '../modules/catalogs/pages/procedures-page';
+import { SpeciesBreedsPage } from '../modules/catalogs/pages/species-breeds-page';
 import { ClientRegisterPage } from '../modules/clients/pages/client-register-page';
 import { ClientsPage } from '../modules/clients/pages/clients-page';
 import { DashboardPage } from '../modules/dashboard/pages/dashboard-page';
@@ -55,7 +56,9 @@ const router = createBrowserRouter(
           <Route path="pets" element={<RequirePermission permission="pets:read"><PatientsPage /></RequirePermission>} />
           <Route path="pets/new" element={<RequirePermission permission="pets:create"><PatientRegisterPage /></RequirePermission>} />
           <Route path="pets/:patientId" element={<RequirePermission permission="pets:read"><PatientRecordPage /></RequirePermission>} />
-          <Route path="catalogs" element={<RequirePermission permission={CATALOG_PERMISSIONS}><CatalogsPage /></RequirePermission>} />
+          <Route path="catalogs" element={<CatalogsRedirect />} />
+          <Route path="catalogs/species" element={<RequirePermission permission={['species:read', 'breeds:read']}><SpeciesBreedsPage /></RequirePermission>} />
+          <Route path="catalogs/procedures" element={<RequirePermission permission="procedures:read"><ProceduresPage /></RequirePermission>} />
           <Route path="clients" element={<RequirePermission permission="clients:read"><ClientsPage /></RequirePermission>} />
           <Route path="clients/new" element={<RequirePermission permission="clients:create"><ClientRegisterPage /></RequirePermission>} />
           <Route path="appointments" element={<ComingSoonPage />} />

@@ -3,7 +3,6 @@ import type { ComponentType } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import logo from '../../assets/logo.jpeg';
 import { useAuth } from '../../modules/auth/auth-context';
-import { CATALOG_PERMISSIONS } from '../../modules/catalogs/catalog-tabs';
 import { SCHEDULING_SECTIONS } from '../../modules/scheduling/navigation';
 import { NotificationsBell } from '../../modules/notifications/components/notifications-bell';
 import {
@@ -38,8 +37,27 @@ const attentionNavigation: NavItem[] = [
   { label: 'Clientes', to: '/clients', icon: UsersIcon, permission: 'clients:read' },
 ];
 
+function SpeciesNavIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 4.5l3.6 3.8h6.8L19 4.5v7.8c0 4.4-3.1 7.8-7 7.8s-7-3.4-7-7.8z" />
+      <path d="M9.5 12.6h.01M14.5 12.6h.01" />
+    </svg>
+  );
+}
+
+function ProceduresNavIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="4.5" width="14" height="16.5" rx="2.5" />
+      <path d="M9 3h6v3H9zM12 10.5v6M9 13.5h6" />
+    </svg>
+  );
+}
+
 const catalogsNavigation: NavItem[] = [
-  { label: 'Especies y razas', to: '/catalogs', icon: FolderIcon, permission: CATALOG_PERMISSIONS },
+  { label: 'Especies y razas', to: '/catalogs/species', icon: SpeciesNavIcon, permission: ['species:read', 'breeds:read'] },
+  { label: 'Procedimientos', to: '/catalogs/procedures', icon: ProceduresNavIcon, permission: 'procedures:read' },
 ];
 
 const salesNavigation: NavItem[] = [
