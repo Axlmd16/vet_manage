@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Baja definitiva de cuentas de usuario del personal (`PATCH /api/v1/users/:id/deactivate`), conservando historial clínico y registros de auditoría, revocando sesiones abiertas y protegiendo cuentas con rol de Cliente (HU-61, RF-65).
+Baja definitiva de cuentas de usuario del personal (`PATCH /api/v1/users/:id/deactivate`), conservando historial clínico y registros de auditoría, revocando sesiones abiertas y protegiendo cuentas con rol de Cliente (HU-62, RF-65).
 
 ## Requirements
 

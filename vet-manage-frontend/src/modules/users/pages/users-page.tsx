@@ -109,7 +109,7 @@ export function UsersPage() {
   const [deactivationReason, setDeactivationReason] = useState('');
   const [deactivationError, setDeactivationError] = useState<string | null>(null);
   const [submittingDeactivation, setSubmittingDeactivation] = useState(false);
-  // Usuario abierto en el formulario de edición o en su ficha de solo lectura (HU-53).
+  // Usuario abierto en el formulario de edición o en su ficha de solo lectura (HU-54).
   const [openedUser, setOpenedUser] = useState<{ user: UserDetail; readOnly: boolean } | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
 

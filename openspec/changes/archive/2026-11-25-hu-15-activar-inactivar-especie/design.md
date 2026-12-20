@@ -27,7 +27,7 @@
 ## Decisions
 
 ### 1. Un endpoint de estado: `PATCH /pets/species/:id/status`
-El cuerpo es `{ isActive: boolean }` y el permiso es `species:change-status`. Un solo permiso cubre las dos acciones, igual que `users:change-status` con `PATCH /users/:id/status` (HU-55), así que no hace falta separar la ruta. Se descartaron `/activate` e `/inactivate`, como en clientes, porque allí cada acción tiene su propio permiso.
+El cuerpo es `{ isActive: boolean }` y el permiso es `species:change-status`. Un solo permiso cubre las dos acciones, igual que `users:change-status` con `PATCH /users/:id/status` (HU-56), así que no hace falta separar la ruta. Se descartaron `/activate` e `/inactivate`, como en clientes, porque allí cada acción tiene su propio permiso.
 
 `ChangeSpeciesStatusDto` valida con `@IsBoolean({ message: 'Estado de especie no válido' })`. Un `isActive` que falta o no es booleano responde 400 antes de llegar al servicio.
 

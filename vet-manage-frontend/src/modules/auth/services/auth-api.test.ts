@@ -7,7 +7,7 @@ vi.mock('../../../infrastructure/api/http-client', () => ({
   postJson: vi.fn(),
 }));
 
-describe('authApi – recuperación de contraseña (HU-58)', () => {
+describe('authApi – recuperación de contraseña (HU-59)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

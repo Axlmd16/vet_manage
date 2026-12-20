@@ -139,7 +139,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('RecoverPasswordService.request (HU-58)', () => {
+describe('RecoverPasswordService.request (HU-59)', () => {
   // Positivos
   it('crea un enlace de 30 minutos, lo envía y audita "Solicitar recuperación" sin secretos', async () => {
     const ctx = build();
@@ -292,7 +292,7 @@ describe('RecoverPasswordService.request (HU-58)', () => {
   });
 });
 
-describe('RecoverPasswordService.validate (HU-58)', () => {
+describe('RecoverPasswordService.validate (HU-59)', () => {
   // Positivos
   it('un enlace de 10 minutos es válido', async () => {
     const ctx = build();
@@ -348,7 +348,7 @@ describe('RecoverPasswordService.validate (HU-58)', () => {
   });
 });
 
-describe('RecoverPasswordService.confirm (HU-58)', () => {
+describe('RecoverPasswordService.confirm (HU-59)', () => {
   // Positivos
   it('restablece la contraseña, limpia el bloqueo, cierra las sesiones y audita sin secretos', async () => {
     const ctx = build();

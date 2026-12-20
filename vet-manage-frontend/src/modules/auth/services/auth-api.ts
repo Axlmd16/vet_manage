@@ -14,7 +14,7 @@ export const authApi = {
   changePassword(input: ChangePasswordInput) {
     return postJson<null, ChangePasswordInput>('/auth/change-password', input);
   },
-  // Recuperación de contraseña (HU-58): rutas públicas, sin sesión.
+  // Recuperación de contraseña (HU-59): rutas públicas, sin sesión.
   requestPasswordReset(email: string) {
     return postJson<null, { email: string }>('/auth/password-reset/request', { email });
   },

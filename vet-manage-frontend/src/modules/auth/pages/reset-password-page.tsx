@@ -20,7 +20,7 @@ function linkStateFrom(cause: unknown): LinkState | null {
   return null;
 }
 
-// Restablecimiento con el enlace recibido por correo (HU-58).
+// Restablecimiento con el enlace recibido por correo (HU-59).
 export function ResetPasswordPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();

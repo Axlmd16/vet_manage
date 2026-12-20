@@ -1,0 +1,96 @@
+{
+  "cp": "CP-178",
+  "testName": "HU-02 · Gestión y edición de clientes > CP-178 rechaza nombre y apellido de cliente con 2 caracteres",
+  "generatedAt": "2026-12-10T02:59:07.231Z",
+  "checks": [],
+  "calls": [
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "durationMs": 151,
+      "request": {
+        "body": {
+          "email": "qa.recepcion@vetmanage.test",
+          "password": "[REDACTED]"
+        }
+      },
+      "response": {
+        "body": {
+          "statusCode": 200,
+          "success": true,
+          "message": "Sesión iniciada correctamente",
+          "data": {
+            "accessToken": "[REDACTED]",
+            "mustChangePassword": false,
+            "user": {
+              "id": "ac72a820-f15b-4114-a452-01f3035f7896",
+              "firstName": "Rebeca",
+              "lastName": "Recepcionista QA",
+              "email": "qa.recepcion@vetmanage.test",
+              "roles": [
+                {
+                  "name": "receptionist",
+                  "displayName": "Recepcionista"
+                }
+              ],
+              "permissions": [
+                "appointments:cancel",
+                "appointments:create",
+                "appointments:read",
+                "appointments:update",
+                "branches:read",
+                "breeds:read",
+                "calendar:read",
+                "clients:activate",
+                "clients:create",
+                "clients:inactivate",
+                "clients:read",
+                "clients:update",
+                "pets:activate",
+                "pets:create",
+                "pets:inactivate",
+                "pets:read",
+                "pets:update",
+                "rates:read",
+                "resources:read-availability",
+                "schedule-blocks:read",
+                "species:read",
+                "work-schedules:read"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/clients/f8a1eb8f-55e3-4d5f-935e-b05b4c786801",
+      "status": 400,
+      "durationMs": 12,
+      "request": {
+        "body": {
+          "firstName": "Ab",
+          "lastName": "Cd",
+          "email": "cliente@dominio.com",
+          "phoneCountryCode": "+593",
+          "phone": "0987654321",
+          "address": "Av. Universitaria 123"
+        }
+      },
+      "response": {
+        "body": {
+          "statusCode": 400,
+          "success": false,
+          "message": "El primer nombre y el primer apellido deben tener entre 3 y 100 caracteres",
+          "errors": [
+            "firstName",
+            "lastName"
+          ],
+          "code": "CLIENT_INVALID_NAME",
+          "traceId": "defa579c-fcfa-4cd0-aba3-9226aeeb8e1b"
+        }
+      }
+    }
+  ]
+}

@@ -18,7 +18,7 @@ import { PasswordResetTokenRepository, type PasswordResetTokenRow } from '../rep
 import { PasswordHasher } from './password-hasher.service.js';
 import { SessionService } from './session.service.js';
 
-// HU-58 Esc. 8: como máximo 3 solicitudes por correo en una ventana de 15 minutos.
+// HU-59 Esc. 8: como máximo 3 solicitudes por correo en una ventana de 15 minutos.
 export const PASSWORD_RESET_MAX_REQUESTS = 3;
 export const PASSWORD_RESET_WINDOW_MINUTES = 15;
 
@@ -41,7 +41,7 @@ type ActiveAccount = {
   person: { identification: string; firstName: string; lastName: string; email: string };
 };
 
-// Recuperación de contraseña por enlace de un solo uso (HU-58).
+// Recuperación de contraseña por enlace de un solo uso (HU-59).
 @Injectable()
 export class RecoverPasswordService {
   private readonly logger = new Logger(RecoverPasswordService.name);

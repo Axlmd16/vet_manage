@@ -15,7 +15,7 @@ describe('durationToMs', () => {
   });
 });
 
-describe('SessionService.revokeAllForUser (HU-58)', () => {
+describe('SessionService.revokeAllForUser (HU-59)', () => {
   it('revoca solo las sesiones abiertas de la cuenta, con el cliente de la transacción', async () => {
     const { SessionService } = await import('./session.service.js');
     const prisma = { userSession: { updateMany: vi.fn() } };

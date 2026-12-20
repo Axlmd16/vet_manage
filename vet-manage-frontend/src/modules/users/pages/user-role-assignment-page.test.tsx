@@ -128,7 +128,7 @@ describe('UserRoleAssignmentPage', () => {
     expect(screen.queryByRole('button', { name: 'Guardar cambios' })).not.toBeInTheDocument();
   });
 
-  it('impide guardar sin roles y muestra el mensaje de HU-54', async () => {
+  it('impide guardar sin roles y muestra el mensaje de HU-55', async () => {
     renderPage();
     await screen.findByText('Carlos Pérez');
 

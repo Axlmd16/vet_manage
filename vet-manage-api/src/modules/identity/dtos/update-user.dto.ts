@@ -1,6 +1,6 @@
 import { IsOptional } from 'class-validator';
 
-// Datos editables del usuario (HU-53). El servicio valida y normaliza; aquí solo se declaran para el ValidationPipe.
+// Datos editables del usuario (HU-54). El servicio valida y normaliza; aquí solo se declaran para el ValidationPipe.
 export class UpdateUserDto {
   @IsOptional()
   firstName?: unknown;

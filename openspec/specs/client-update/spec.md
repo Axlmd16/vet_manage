@@ -69,7 +69,7 @@ El sistema SHALL aplicar las mismas reglas y mensajes del registro de clientes (
 - **AND** responde HTTP `409` con `"El correo ya se encuentra registrado"`
 
 ### Requirement: Proteger el correo de acceso del personal
-El correo del cliente es también el correo con el que su persona inicia sesión. Si la persona tiene asignado un rol vigente que no es de la categoría de cliente (personal o sistema), el sistema MUST NOT cambiar su correo desde la actualización de clientes; solo el Administrador lo cambia desde la gestión de usuarios (HU-53).
+El correo del cliente es también el correo con el que su persona inicia sesión. Si la persona tiene asignado un rol vigente que no es de la categoría de cliente (personal o sistema), el sistema MUST NOT cambiar su correo desde la actualización de clientes; solo el Administrador lo cambia desde la gestión de usuarios (HU-54).
 
 #### Scenario: Cambio de correo de un cliente que también es personal
 - **WHEN** una Recepcionista envía un correo distinto para un cliente cuya persona también tiene el rol de Gerente

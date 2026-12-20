@@ -19,9 +19,9 @@
 - Modal «Editar cliente» en el listado, con la cédula en solo lectura.
 
 **Non-Goals:**
-- Avisar por correo del cambio al correo anterior: HU-02 no lo pide (sí lo pide HU-53).
+- Avisar por correo del cambio al correo anterior: HU-02 no lo pide (sí lo pide HU-54).
 - Cambiar el estado del cliente (HU-04 y HU-05) o darlo de baja (HU-03).
-- Editar los datos de usuarios del personal (HU-53).
+- Editar los datos de usuarios del personal (HU-54).
 - Un endpoint de consulta individual: el formulario se llena con los datos que ya trae el listado.
 
 ## Decisions
@@ -32,7 +32,7 @@ Se crea `clients/services/update-client.service.ts` (`UpdateClientService`), sig
 
 ### 2. Reglas de validación compartidas en `clients`
 Se crea `clients/services/client-contact-rules.ts`, una función pura que normaliza (recorta espacios y pasa el correo a minúsculas) y valida nombre, apellido, correo, teléfono y dirección. Lanza `ApiException` con los mensajes de `CLIENT_MESSAGES`, importado de HU-01 para que los textos sean idénticos, y con los campos rechazados.
-- No se modifica la validación privada de HU-01 para no tocar su código en este cambio. HU-53 podrá reutilizar esta función.
+- No se modifica la validación privada de HU-01 para no tocar su código en este cambio. HU-54 podrá reutilizar esta función.
 - *Alternativa:* extraer la validación de HU-01 a `common/`. Implica tocar código compartido y de otro integrante; se deja como mejora posterior.
 
 ### 3. Cédula inmutable
@@ -51,7 +51,7 @@ Antes de actualizar se busca otra persona con el mismo correo (`mode: 'insensiti
 
 ### 6. Estado del cliente
 - Inexistente: 404 «Cliente no encontrado».
-- `DEACTIVATED`: 409 `CLIENT_DEACTIVATED`, «No se puede actualizar un cliente dado de baja» (igual que el escenario 8 de HU-53).
+- `DEACTIVATED`: 409 `CLIENT_DEACTIVATED`, «No se puede actualizar un cliente dado de baja» (igual que el escenario 8 de HU-54).
 - `INACTIVE`: se permite, porque la HU no lo prohíbe y los datos de contacto pueden necesitarse para reactivarlo.
 
 ### 7. Transacción y auditoría
@@ -72,7 +72,7 @@ La lectura del cliente, las validaciones contra la base, la actualización de `P
 
 - [Reglas de validación duplicadas con HU-01] → HU-02 importa de HU-01 los mensajes y los límites (`CLIENT_MESSAGES`, `CLIENT_CONTACT_LIMITS`), así que solo se repite el orden de las comprobaciones. Unificar la función completa cambiaría el comportamiento del registro (HU-01, de otro integrante); se propone al grupo después.
 - [El frontend decide el bloqueo del correo por el nombre del rol, no por su categoría] → La API es la que bloquea; en el peor caso el usuario recibe el 409 con el mensaje en el campo.
-- [Cambiar el correo cambia el correo de inicio de sesión del cliente sin avisarle] → Es lo que pide la HU. Se documenta, y el aviso al correo anterior queda como mejora junto con HU-53.
+- [Cambiar el correo cambia el correo de inicio de sesión del cliente sin avisarle] → Es lo que pide la HU. Se documenta, y el aviso al correo anterior queda como mejora junto con HU-54.
 - [Dos usuarios editan el mismo cliente a la vez] → Gana el último guardado. La auditoría deja ambos cambios; no se agrega control de versión.
 
 ## Migration Plan
@@ -83,4 +83,4 @@ Sin migraciones ni cambios de permisos. Basta con desplegar el backend y el fron
 
 - El cambio de la inactivación a toasts toca la interfaz de HU-04: avisar a su responsable.
 
-- ¿Se extrae la validación de contacto a `common/` para que HU-01, HU-02 y HU-53 usen la misma? Requiere acuerdo con el responsable de HU-01.
+- ¿Se extrae la validación de contacto a `common/` para que HU-01, HU-02 y HU-54 usen la misma? Requiere acuerdo con el responsable de HU-01.

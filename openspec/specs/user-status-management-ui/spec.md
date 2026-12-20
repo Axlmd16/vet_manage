@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Interfaz en el listado de usuarios (`UsersPage`) para activar e inactivar cuentas de usuario con confirmación y control de acceso por permiso `users:change-status` (HU-55).
+Interfaz en el listado de usuarios (`UsersPage`) para activar e inactivar cuentas de usuario con confirmación y control de acceso por permiso `users:change-status` (HU-56).
 ## Requirements
 ### Requirement: Permission-gated status actions in users table
 The users management page (`UsersPage`) SHALL display an `"Inactivar"` action for `ACTIVE` users and an `"Activar"` action for `INACTIVE` users only when the authenticated user has the `users:change-status` permission. It SHALL NOT display either action for `DEACTIVATED` users.

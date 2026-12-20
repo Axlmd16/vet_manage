@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Pantalla `/change-password` (`ChangePasswordPage`), acceso desde el menú de usuario y guardia obligatoria en primer ingreso cuando `mustChangePassword` está activo (HU-59).
+Pantalla `/change-password` (`ChangePasswordPage`), acceso desde el menú de usuario y guardia obligatoria en primer ingreso cuando `mustChangePassword` está activo (HU-60).
 
 ## Requirements
 
@@ -16,7 +16,7 @@ The frontend SHALL provide a `/change-password` page (`ChangePasswordPage`) acce
 
 #### Scenario: Client-side validation errors displayed
 - **WHEN** the user submits a weak password (`"clave1"`), mismatched confirmation, or a new password equal to the current password
-- **THEN** the UI blocks submission and displays the corresponding HU-59 error message
+- **THEN** the UI blocks submission and displays the corresponding HU-60 error message
 
 #### Scenario: Backend error displayed
 - **WHEN** the backend rejects the request with `"La contraseña actual no es correcta"`

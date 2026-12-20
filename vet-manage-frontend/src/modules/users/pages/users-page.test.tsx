@@ -298,7 +298,7 @@ describe('UsersPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  describe('Actualizar datos de usuario (HU-53)', () => {
+  describe('Actualizar datos de usuario (HU-54)', () => {
     const detail = (overrides: Partial<UserDetail> = {}): UserDetail => ({
       id: '2',
       identification: '1710034065',
@@ -432,7 +432,7 @@ describe('UsersPage', () => {
     });
   });
 
-  describe('Dar de baja usuario (HU-61)', () => {
+  describe('Dar de baja usuario (HU-62)', () => {
     it('muestra Dar de baja en activos e inactivos y oculta Dar de baja y Gestionar roles en dados de baja', async () => {
       vi.mocked(usersApi.list).mockResolvedValue({
         items: [
