@@ -168,7 +168,7 @@ describe('SpeciesBreedsPage & CatalogsRedirect', () => {
     expect(within(panel).queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
   });
 
-  it('permite filtrar razas por especie e inactivar una raza desde su panel de detalle', async () => {
+  it('permite filtrar razas por especie e inactivar una raza desde su fila', async () => {
     const user = userEvent.setup();
     inactivateBreedMock.mockResolvedValue({ id: 'br-1', isActive: false, updatedAt: '2026-12-20T12:00:00Z' });
 
@@ -183,13 +183,34 @@ describe('SpeciesBreedsPage & CatalogsRedirect', () => {
     expect(screen.getByText('Labrador Retriever')).toBeInTheDocument();
     expect(screen.queryByText('Tortuga de orejas rojas')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Ver Labrador Retriever' }));
-    const panel = screen.getByRole('dialog', { name: 'Detalle de la raza' });
-    await user.click(within(panel).getByRole('button', { name: 'Inactivar' }));
+    expect(screen.queryByRole('button', { name: 'Ver Labrador Retriever' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Inactivar Labrador Retriever' }));
     await user.click(screen.getByRole('button', { name: 'Sí, inactivar' }));
 
     await waitFor(() => expect(inactivateBreedMock).toHaveBeenCalledWith('br-1'));
     expect(showToastMock).toHaveBeenCalledWith('Raza inactivada correctamente', 'success');
+  });
+
+  it('edita una raza desde su fila y desde la lista del panel de especie, según el permiso', async () => {
+    const user = userEvent.setup();
+    render(<SpeciesBreedsPage />);
+    await screen.findByText('Canino');
+
+    await user.click(screen.getByRole('button', { name: 'Ver Canino' }));
+    const panel = screen.getByRole('dialog', { name: 'Detalle de la especie' });
+    await user.click(within(panel).getByRole('button', { name: 'Editar Labrador Retriever' }));
+    expect(screen.getByRole('dialog', { name: /raza/i })).toBeInTheDocument();
+  });
+
+  it('sin breeds:update no muestra Editar en las filas de razas', async () => {
+    const user = userEvent.setup();
+    permissions.delete('breeds:update');
+    render(<SpeciesBreedsPage />);
+    await screen.findByText('Canino');
+
+    await user.click(screen.getByRole('tab', { name: /Razas/i }));
+    expect(screen.queryByRole('button', { name: 'Editar Labrador Retriever' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Inactivar Labrador Retriever' })).toBeInTheDocument();
   });
 
   it('valida el nombre obligatorio al registrar una nueva especie', async () => {

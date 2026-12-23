@@ -1,4 +1,5 @@
-import { SidePanel, StatusTag } from '../../../common/ui';
+import { PencilIcon } from '../../../common/components/icons';
+import { IconButton, SidePanel, StatusTag } from '../../../common/ui';
 import type { Breed, Species } from '../../pets/types';
 import { formatCatalogDate, getCatalogTone } from '../catalog-tone';
 import { SpeciesIcon } from './species-icon';
@@ -10,6 +11,8 @@ type Props = {
   canUpdate: boolean;
   canChangeStatus: boolean;
   canCreateBreed: boolean;
+  canUpdateBreed: boolean;
+  onEditBreed: (breed: Breed) => void;
   onEdit: (species: Species) => void;
   onRequestToggle: (species: Species) => void;
   onAddBreed: (species: Species) => void;
@@ -22,6 +25,8 @@ export function SpeciesDetailPanel({
   canUpdate,
   canChangeStatus,
   canCreateBreed,
+  canUpdateBreed,
+  onEditBreed,
   onEdit,
   onRequestToggle,
   onAddBreed,
@@ -111,9 +116,19 @@ export function SpeciesDetailPanel({
                 <span className="cat-nm" style={{ fontSize: 13 }}>{breed.name}</span>
                 <span className="cat-sub">{breed.description || 'Sin descripción'}</span>
               </span>
-              <StatusTag tone={breed.isActive ? 'success' : 'warning'}>
-                {breed.isActive ? 'Activa' : 'Inactiva'}
-              </StatusTag>
+              <span className="cat-item__end">
+                <StatusTag tone={breed.isActive ? 'success' : 'warning'}>
+                  {breed.isActive ? 'Activa' : 'Inactiva'}
+                </StatusTag>
+                {canUpdateBreed && (
+                  <IconButton
+                    tone="primary"
+                    icon={<PencilIcon size={15} />}
+                    label={`Editar ${breed.name}`}
+                    onClick={() => onEditBreed(breed)}
+                  />
+                )}
+              </span>
             </div>
           ))
         ) : (
