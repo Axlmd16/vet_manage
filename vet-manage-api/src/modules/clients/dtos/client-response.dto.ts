@@ -17,6 +17,8 @@ export class ClientResponseDto {
   address: string | null;
   status: ClientStatus;
   roles: ClientRole[];
+  // Nombres de las mascotas activas; solo viene en el listado.
+  petNames?: string[];
   createdAt: string;
   // Datos de la baja (HU-03); nulos si el cliente no está de baja.
   deactivatedAt: string | null;

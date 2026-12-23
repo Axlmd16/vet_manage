@@ -72,6 +72,8 @@ export type ClientListItem = {
   address: string | null;
   status: ClientStatus;
   roles: { name: string; displayName: string }[];
+  // Nombres de las mascotas activas; solo viene en el listado.
+  petNames?: string[];
   createdAt: string;
   // Datos de la baja (HU-03); nulos si el cliente no está de baja.
   deactivatedAt?: string | null;

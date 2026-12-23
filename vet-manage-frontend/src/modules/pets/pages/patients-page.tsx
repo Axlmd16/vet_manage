@@ -175,7 +175,7 @@ export function PatientsPage() {
                             setSelectedPatient(patient);
                           }}
                         >
-                          Ver
+                          Ver detalle
                         </button>
                       </td>
                     </tr>

@@ -41,6 +41,19 @@ describe('ClientsService', () => {
     ctx = build();
   });
 
+  it('incluye los nombres de las mascotas activas solo cuando el listado los carga', async () => {
+    ctx.findClients.mockResolvedValueOnce({
+      clients: [{ ...clientRecord(), patients: [{ name: 'Luna' }, { name: 'Toby' }] }],
+      total: 1,
+    });
+
+    const { items } = await ctx.service.list({ page: 1, pageSize: 20 });
+    expect(items[0].petNames).toEqual(['Luna', 'Toby']);
+
+    const { items: plain } = await ctx.service.list({ page: 1, pageSize: 20 });
+    expect(plain[0]).not.toHaveProperty('petNames');
+  });
+
   it('mapea el registro completo sin exponer datos de autenticación', async () => {
     const result = await ctx.service.list({ page: 1, pageSize: 20 });
 

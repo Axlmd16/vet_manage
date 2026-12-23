@@ -1,5 +1,9 @@
 /* Listado de pacientes, panel de resumen, edición y diálogos (Módulo 1) */
 
+.main-content:has(.patients-page) {
+  padding: 24px clamp(16px, 2.2vw, 32px) 40px;
+}
+
 .patients-page {
   display: flex;
   flex-direction: column;
@@ -185,9 +189,6 @@
   border-radius: 999px;
 }
 
-.patient-panel__open-record {
-  width: 100%;
-}
 
 .patient-panel__metrics {
   display: grid;
@@ -216,6 +217,33 @@
   font-weight: 700;
   color: var(--color-vm-ink, #1c2536);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .patient-panel__deactivation-card {
   padding: 13px 15px;
@@ -258,144 +286,6 @@
 .patient-panel__deactivation dd {
   margin: 0;
   color: var(--color-vm-ink, #1c2536);
-}
-
-.patient-panel__notice {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--color-vm-warning-bg, #fff4e5);
-  color: var(--color-vm-warning-ink, #96600f);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-
-.patient-panel__section {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.patient-panel__section-title {
-  margin: 0;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-vm-ink-muted, #5f6b7a);
-}
-
-.patient-panel__info-list {
-  margin: 0;
-}
-
-.patient-panel__info-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--color-vm-border-subtle, #eef1f6);
-}
-
-.patient-panel__info-row:first-child {
-  padding-top: 2px;
-}
-
-.patient-panel__info-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.patient-panel__info-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--color-vm-primary-50, #edf2ff);
-  color: var(--color-vm-primary, #3d6ce9);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-
-.patient-panel__info-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.patient-panel__info-copy dt {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--color-vm-ink-muted, #5f6b7a);
-}
-
-.patient-panel__info-copy dd {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--color-vm-ink, #1c2536);
-  word-break: break-word;
-}
-
-.patient-panel__owner-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0 0;
-}
-
-.patient-panel__owner-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-
-.patient-panel__owner-copy strong {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-vm-ink, #1c2536);
-}
-
-.patient-panel__owner-copy span {
-  font-size: 11.5px;
-  color: var(--color-vm-ink-muted, #5f6b7a);
-}
-
-.patient-panel__footer-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: 100%;
-}
-
-.patient-panel__footer-actions .vm-btn {
-  flex: 1 1 auto;
-}
-
-.patient-panel__btn-edit {
-  background: var(--color-vm-primary-50, #edf2ff);
-  color: var(--color-vm-primary-hover, #2f57c8);
-  border-color: var(--color-vm-primary-100, #dce7ff);
-}
-
-.patient-panel__btn-edit:hover:not(:disabled) {
-  background: var(--color-vm-primary-100, #dce7ff);
-  color: var(--color-vm-primary-hover, #2f57c8);
-}
-
-.patient-panel__btn-inactivate {
-  background: var(--color-vm-warning-bg, #fff4e5);
-  color: var(--color-vm-warning-ink, #96600f);
-  border-color: #f3dec0;
-}
-
-.patient-panel__btn-inactivate:hover:not(:disabled) {
-  background: #ffe9cc;
-  color: var(--color-vm-warning-ink, #96600f);
 }
 
 /* Diálogos de estado y baja */

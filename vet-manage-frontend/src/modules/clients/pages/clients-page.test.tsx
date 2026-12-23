@@ -31,7 +31,7 @@ function makeClient(id: string, firstName: string, lastName: string, status: Cli
     lastName,
     email: `${id}@example.test`,
     phoneCountryCode: '+593',
-    phone: '0991111111',
+    phone: '991111111',
     address: 'Av. Universitaria 100',
     status,
     roles: [{ name: 'client', displayName: 'Cliente' }],
@@ -50,7 +50,7 @@ function makePage(page: number, total: number): ClientPage {
   };
 }
 
-function renderPage(overrides: Partial<AuthContextValue> = {}) {
+function renderPage(overrides: Partial<AuthContextValue> = {}, initialEntry?: { pathname: string; state?: unknown }) {
   const auth: AuthContextValue = {
     status: 'authenticated',
     session: null,
@@ -66,7 +66,7 @@ function renderPage(overrides: Partial<AuthContextValue> = {}) {
   return render(
     <AuthContext.Provider value={auth}>
       <ToastProvider>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={initialEntry ? [initialEntry] : undefined}>
           <RequirePermission permission="clients:read">
             <ClientsPage />
           </RequirePermission>
@@ -89,16 +89,40 @@ describe('ClientsPage', () => {
     });
   });
 
-  it('muestra la tabla de cinco columnas sin botones de acción en las filas', async () => {
+  it('muestra los nombres de las mascotas activas de cada cliente', async () => {
+    vi.mocked(clientsApi.list).mockResolvedValue({
+      items: [{ ...makeClient('c1', 'Ana', 'Aguilar'), petNames: ['Luna', 'Toby'] }],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+      totalPages: 1,
+    });
+    renderPage();
+
+    const table = await screen.findByRole('table', { name: 'Clientes' });
+    expect(within(table).getByText('Luna, Toby')).toBeInTheDocument();
+  });
+
+  it('al llegar desde un paciente busca al propietario por cédula y abre su detalle', async () => {
+    const owner = makeClient('c1', 'Ana', 'Aguilar');
+    vi.mocked(clientsApi.list).mockResolvedValue({ items: [owner], total: 1, page: 1, pageSize: 20, totalPages: 1 });
+    renderPage({}, { pathname: '/clients', state: { openIdentification: owner.identification } });
+
+    expect(await screen.findByRole('dialog', { name: 'Detalle de Ana Aguilar' })).toBeInTheDocument();
+    expect(clientsApi.list).toHaveBeenCalledWith(expect.objectContaining({ search: owner.identification }));
+  });
+
+  it('muestra la tabla de seis columnas sin botones de acción en las filas', async () => {
     renderPage();
 
     const table = await screen.findByRole('table', { name: 'Clientes' });
     const headers = within(table).getAllByRole('columnheader').map((th) => th.textContent);
-    expect(headers).toEqual(['Cliente', 'Identificación', 'Teléfono', 'Estado', 'Acciones']);
+    expect(headers).toEqual(['Cliente', 'Identificación', 'Teléfono', 'Mascotas', 'Estado', 'Acciones']);
 
     expect(within(table).getByText('Ana Aguilar')).toBeInTheDocument();
     expect(within(table).getByText('1@example.test')).toBeInTheDocument();
     expect(within(table).getByText('Inactivo')).toBeInTheDocument();
+    expect(within(table).getAllByText('Sin mascotas activas').length).toBeGreaterThan(0);
     expect(within(table).getByRole('button', { name: 'Ver detalle de Ana Aguilar' })).toBeInTheDocument();
     expect(within(table).queryByRole('button', { name: 'Inactivar' })).not.toBeInTheDocument();
     expect(within(table).queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
@@ -175,7 +199,7 @@ describe('ClientsPage', () => {
     const panel = screen.getByRole('dialog', { name: 'Detalle de Ana Aguilar' });
     expect(within(panel).getByText('Av. Universitaria 100')).toBeInTheDocument();
     expect(await within(panel).findByText('Firulais')).toBeInTheDocument();
-    expect(within(panel).getByText('PAC-000001')).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'Ver ficha de Firulais' })).toHaveAttribute('href', '/pets/pet1');
     expect(within(panel).getByText('Canino · Labrador')).toBeInTheDocument();
     expect(clientsApi.pets).toHaveBeenCalledWith('1');
 
@@ -216,7 +240,7 @@ describe('ClientsPage', () => {
         lastName: 'Mena',
         email: '2@example.test',
         phoneCountryCode: '+593',
-        phone: '0992222222',
+        phone: '992222222',
         address: 'Av. Amazonas 123',
         status: 'ACTIVE',
       });
@@ -224,11 +248,11 @@ describe('ClientsPage', () => {
       await userEvent.click(await screen.findByRole('button', { name: 'Ver detalle de Luis Mena' }));
 
       const panel = screen.getByRole('dialog', { name: 'Detalle de Luis Mena' });
-      await userEvent.click(within(panel).getByRole('button', { name: 'Editar' }));
+      await userEvent.click(within(panel).getByRole('button', { name: 'Editar datos' }));
       await userEvent.clear(within(panel).getByLabelText(/nombres/i));
       await userEvent.type(within(panel).getByLabelText(/nombres/i), 'Luis Alberto');
       await userEvent.clear(within(panel).getByLabelText(/teléfono/i));
-      await userEvent.type(within(panel).getByLabelText(/teléfono/i), '0992222222');
+      await userEvent.type(within(panel).getByLabelText(/teléfono/i), '992222222');
       await userEvent.clear(within(panel).getByLabelText(/dirección/i));
       await userEvent.type(within(panel).getByLabelText(/dirección/i), 'Av. Amazonas 123');
       await userEvent.click(within(panel).getByRole('button', { name: 'Guardar Cambios' }));
@@ -239,7 +263,7 @@ describe('ClientsPage', () => {
           lastName: 'Mena',
           email: '2@example.test',
           phoneCountryCode: '+593',
-          phone: '0992222222',
+          phone: '992222222',
           address: 'Av. Amazonas 123',
         }),
       );
@@ -253,13 +277,13 @@ describe('ClientsPage', () => {
       await userEvent.click(await screen.findByRole('button', { name: 'Ver detalle de Luis Mena' }));
 
       const panel = screen.getByRole('dialog', { name: 'Detalle de Luis Mena' });
-      await userEvent.click(within(panel).getByRole('button', { name: 'Editar' }));
+      await userEvent.click(within(panel).getByRole('button', { name: 'Editar datos' }));
       await userEvent.clear(within(panel).getByLabelText(/nombres/i));
       await userEvent.type(within(panel).getByLabelText(/nombres/i), 'Otro Nombre');
       await userEvent.click(within(panel).getByRole('button', { name: 'Cancelar' }));
 
       expect(clientsApi.update).not.toHaveBeenCalled();
-      expect(within(panel).getByRole('button', { name: 'Editar' })).toBeInTheDocument();
+      expect(within(panel).getByRole('button', { name: 'Editar datos' })).toBeInTheDocument();
       expect(within(screen.getByRole('table', { name: 'Clientes' })).getByText('Luis Mena')).toBeInTheDocument();
     });
   });
@@ -370,7 +394,7 @@ describe('ClientsPage', () => {
       expect(data).toHaveTextContent('Gabriel Gerente');
       expect(data).toHaveTextContent('Se mudó');
       expect(within(panel).queryByRole('button', { name: 'Dar de baja' })).not.toBeInTheDocument();
-      expect(within(panel).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+      expect(within(panel).queryByRole('button', { name: 'Editar datos' })).not.toBeInTheDocument();
     });
 
     it('si la API rechaza la baja, el diálogo muestra el error y sigue abierto', async () => {
