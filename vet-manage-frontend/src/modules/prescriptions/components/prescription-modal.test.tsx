@@ -115,9 +115,9 @@ describe('PrescriptionSection y MedicationDialog (HU-34)', () => {
     await openAndFillMedication(user);
     await user.click(screen.getByRole('button', { name: 'Agregar' }));
 
-    const row = screen.getByRole('listitem', { name: /Amoxicilina/ });
+    const row = screen.getByRole('row', { name: /Amoxicilina/ });
     expect(within(row).getByText('1 tableta(s)')).toBeInTheDocument();
-    expect(within(row).getByText('Vía Oral')).toBeInTheDocument();
+    expect(within(row).getByText('Oral')).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Agregar medicamento' })).not.toBeInTheDocument();
     expect(onDirtyChange).toHaveBeenLastCalledWith(true);
   });
@@ -144,7 +144,7 @@ describe('PrescriptionSection y MedicationDialog (HU-34)', () => {
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
 
     expect(screen.queryByRole('dialog', { name: 'Agregar medicamento' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('listitem', { name: /Amoxicilina/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /Amoxicilina/ })).not.toBeInTheDocument();
   });
 
   it('guarda la receta completa con indicaciones generales (Esc. 1)', async () => {
@@ -200,9 +200,9 @@ describe('PrescriptionSection y MedicationDialog (HU-34)', () => {
     typeInto(/Frecuencia/, 'Cada 8 horas');
     await user.click(screen.getByRole('button', { name: 'Actualizar' }));
 
-    const row = screen.getByRole('listitem', { name: /Amoxicilina/ });
+    const row = screen.getByRole('row', { name: /Amoxicilina/ });
     expect(within(row).getByText('Cada 8 horas')).toBeInTheDocument();
-    expect(screen.getByRole('listitem', { name: /Meloxicam/ })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /Meloxicam/ })).toBeInTheDocument();
   });
 
   it('retira solo el medicamento elegido tras confirmar (Esc. 6)', async () => {
@@ -213,8 +213,8 @@ describe('PrescriptionSection y MedicationDialog (HU-34)', () => {
     await user.click(await screen.findByRole('button', { name: 'Retirar Amoxicilina' }));
 
     expect(confirmMock).toHaveBeenCalledWith('¿Desea retirar "Amoxicilina" de la receta?', 'Retirar', 'danger');
-    await waitFor(() => expect(screen.queryByRole('listitem', { name: /Amoxicilina/ })).not.toBeInTheDocument());
-    expect(screen.getByRole('listitem', { name: /Meloxicam/ })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('row', { name: /Amoxicilina/ })).not.toBeInTheDocument());
+    expect(screen.getByRole('row', { name: /Meloxicam/ })).toBeInTheDocument();
   });
 
   it('conserva el medicamento si se cancela la confirmación', async () => {
@@ -225,7 +225,7 @@ describe('PrescriptionSection y MedicationDialog (HU-34)', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Retirar Amoxicilina' }));
 
-    expect(screen.getByRole('listitem', { name: /Amoxicilina/ })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /Amoxicilina/ })).toBeInTheDocument();
   });
 
   it('muestra la receta en solo lectura si la atención está finalizada (Esc. 4)', async () => {
@@ -240,7 +240,7 @@ describe('PrescriptionSection y MedicationDialog (HU-34)', () => {
     render(<PrescriptionSection appointmentId="appt-1" />);
 
     expect(await screen.findByText(/La receta se muestra en modo solo lectura/)).toBeInTheDocument();
-    expect(screen.getByRole('listitem', { name: /Amoxicilina/ })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /Amoxicilina/ })).toBeInTheDocument();
     expect(screen.getByText('Dar con comida')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Editar/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Retirar/ })).not.toBeInTheDocument();
@@ -322,7 +322,7 @@ describe('PrescriptionSection y MedicationDialog (HU-34)', () => {
       getMock.mockResolvedValue(view({ prescription: saved() }));
       const user = userEvent.setup();
       render(<PrescriptionSection appointmentId="appt-1" />);
-      await screen.findByRole('listitem', { name: /Amoxicilina/ });
+      await screen.findByRole('row', { name: /Amoxicilina/ });
 
       typeInto(/Indicaciones generales/, 'Reposo');
       await user.click(screen.getByRole('button', { name: 'Generar PDF' }));
@@ -347,7 +347,7 @@ describe('PrescriptionSection y MedicationDialog (HU-34)', () => {
       getMock.mockResolvedValue(finished());
       render(<PrescriptionSection appointmentId="appt-1" />);
 
-      await screen.findByRole('listitem', { name: /Amoxicilina/ });
+      await screen.findByRole('row', { name: /Amoxicilina/ });
       expect(screen.queryByRole('button', { name: 'Generar PDF' })).not.toBeInTheDocument();
     });
   });
