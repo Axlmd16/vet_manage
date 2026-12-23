@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { SidePanel, StatusTag } from '../../../common/ui';
+import { PauseIcon, PencilIcon, PlayIcon } from '../../../common/components/icons';
+import { IconButton, SidePanel, StatusTag } from '../../../common/ui';
 import { getCatalogInitials, getCatalogTone, pluralize } from '../catalog-tone';
 import type { ProcedureType } from '../procedure-types.service';
 
@@ -9,8 +10,10 @@ type Props = {
   types: ProcedureType[];
   procedureCountByType: Record<string, number>;
   canCreate: boolean;
+  canUpdate: boolean;
   canToggleStatus: boolean;
   onCreateType: (draft: { name: string; description?: string }) => Promise<ProcedureType>;
+  onUpdateType: (id: string, draft: { name: string; description?: string }) => Promise<void>;
   onRequestToggle: (type: ProcedureType) => void;
 };
 
@@ -20,11 +23,14 @@ export function ProcedureTypesPanel({
   types,
   procedureCountByType,
   canCreate,
+  canUpdate,
   canToggleStatus,
   onCreateType,
+  onUpdateType,
   onRequestToggle,
 }: Props) {
   const [creating, setCreating] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -32,6 +38,7 @@ export function ProcedureTypesPanel({
 
   const resetForm = () => {
     setCreating(false);
+    setEditingId(null);
     setName('');
     setDescription('');
     setError(null);
@@ -48,7 +55,7 @@ export function ProcedureTypesPanel({
       setError('El nombre es obligatorio');
       return;
     }
-    if (types.some((t) => t.name.toLowerCase() === trimmed.toLowerCase())) {
+    if (types.some((t) => t.id !== editingId && t.name.toLowerCase() === trimmed.toLowerCase())) {
       setError('Ya existe un tipo de procedimiento con ese nombre');
       return;
     }
@@ -56,10 +63,12 @@ export function ProcedureTypesPanel({
     setSaving(true);
     setError(null);
     try {
-      await onCreateType({ name: trimmed, description: description.trim() || undefined });
+      const draft = { name: trimmed, description: description.trim() || undefined };
+      if (editingId) await onUpdateType(editingId, draft);
+      else await onCreateType(draft);
       resetForm();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo registrar el tipo');
+      setError(cause instanceof Error ? cause.message : editingId ? 'No se pudo actualizar el tipo' : 'No se pudo registrar el tipo');
     } finally {
       setSaving(false);
     }
@@ -89,7 +98,7 @@ export function ProcedureTypesPanel({
       )}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {canCreate && creating && (
+        {(creating || editingId) && (
           <div className="cat-inline-create">
             <div>
               <label className="proc-label" htmlFor="panel-type-name">
@@ -129,13 +138,13 @@ export function ProcedureTypesPanel({
                 disabled={saving}
                 onClick={() => void handleSave()}
               >
-                {saving ? 'Guardando…' : 'Guardar tipo'}
+                {saving ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Guardar tipo'}
               </button>
             </div>
           </div>
         )}
 
-        {canCreate && !creating && (
+        {canCreate && !creating && !editingId && (
           <button
             type="button"
             className="cat-add-dashed"
@@ -166,14 +175,27 @@ export function ProcedureTypesPanel({
                 <StatusTag tone={type.isActive ? 'success' : 'warning'}>
                   {type.isActive ? 'Activo' : 'Inactivo'}
                 </StatusTag>
+                {canUpdate && (
+                  <IconButton
+                    tone="primary"
+                    icon={<PencilIcon size={16} />}
+                    label={`Editar ${type.name}`}
+                    onClick={() => {
+                      setCreating(false);
+                      setEditingId(type.id);
+                      setName(type.name);
+                      setDescription(type.description ?? '');
+                      setError(null);
+                    }}
+                  />
+                )}
                 {canToggleStatus && (
-                  <button
-                    type="button"
-                    className="vm-btn vm-btn--secondary vm-btn--sm"
+                  <IconButton
+                    tone={type.isActive ? 'warning' : 'success'}
+                    icon={type.isActive ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
+                    label={`${type.isActive ? 'Inactivar' : 'Activar'} ${type.name}`}
                     onClick={() => onRequestToggle(type)}
-                  >
-                    {type.isActive ? 'Inactivar' : 'Activar'}
-                  </button>
+                  />
                 )}
               </span>
             </div>

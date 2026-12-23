@@ -41,6 +41,7 @@ export const CLINICAL_PERMISSIONS = define([
   ['deworming:void', 'Anular desparasitaciones'],
   ['procedure-types:create', 'Registrar tipos de procedimiento'],
   ['procedure-types:read', 'Consultar tipos de procedimiento'],
+  ['procedure-types:update', 'Editar tipos de procedimiento'],
   ['procedure-types:inactivate', 'Inactivar tipos de procedimiento'],
   ['procedures:create', 'Registrar procedimientos del catálogo'],
   ['procedures:read', 'Consultar procedimientos del catálogo'],

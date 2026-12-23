@@ -137,6 +137,14 @@ describe('Catálogos de permisos y roles', () => {
     expect(keysOf('administrator').has('procedure-types:create')).toBe(false);
   });
 
+  it('permite solo a Gerente y Veterinario editar tipos de procedimiento', () => {
+    for (const role of ['manager', 'veterinarian']) {
+      expect(keysOf(role).has('procedure-types:update')).toBe(true);
+    }
+    expect(keysOf('veterinary_technician').has('procedure-types:update')).toBe(false);
+    expect(keysOf('administrator').has('procedure-types:update')).toBe(false);
+  });
+
   it('permite solo a Gerente y Veterinario inactivar tipos de procedimiento (HU-38)', () => {
     for (const role of ['manager', 'veterinarian']) {
       expect(keysOf(role).has('procedure-types:inactivate')).toBe(true);

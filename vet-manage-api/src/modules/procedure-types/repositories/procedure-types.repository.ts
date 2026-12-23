@@ -54,6 +54,14 @@ export class ProcedureTypesRepository {
     });
   }
 
+  update(
+    id: string,
+    data: { name: string; description: string | null },
+    tx?: Prisma.TransactionClient,
+  ): Promise<ProcedureType> {
+    return (tx ?? this.prisma).procedureType.update({ where: { id }, data });
+  }
+
   create(
     data: { name: string; description?: string | null },
     tx?: Prisma.TransactionClient,
