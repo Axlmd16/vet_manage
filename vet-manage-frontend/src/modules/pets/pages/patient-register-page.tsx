@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { PlusIcon } from '../../../common/components/icons';
 import { useToast } from '../../../common/components/toast-context';
 import { PageHeader, SidePanel } from '../../../common/ui';
@@ -69,6 +69,7 @@ const REPRODUCTIVE_STATUSES: readonly ReproductiveStatus[] = ['STERILIZED', 'NOT
 
 export function PatientRegisterPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { hasPermission } = useAuth();
   const { showToast } = useToast();
 
@@ -77,8 +78,15 @@ export function PatientRegisterPage() {
   const canCreateClient = hasPermission('clients:create');
   const canReadPets = hasPermission('pets:read');
 
-  const [form, setForm] = useState<PatientFormInput>(emptyPatientForm);
-  const [client, setClient] = useState<ClientOption | null>(null);
+  // Al llegar desde la ficha de un cliente, el propietario ya viene elegido.
+  const [prefilledClient] = useState<ClientOption | null>(
+    () => (location.state as { client?: ClientOption } | null)?.client ?? null,
+  );
+  const [form, setForm] = useState<PatientFormInput>(() => ({
+    ...emptyPatientForm,
+    clientId: prefilledClient?.id ?? '',
+  }));
+  const [client, setClient] = useState<ClientOption | null>(prefilledClient);
   const [species, setSpecies] = useState<SpeciesOption[]>([]);
   const [speciesLoading, setSpeciesLoading] = useState(true);
   const [breeds, setBreeds] = useState<SpeciesOption[]>([]);

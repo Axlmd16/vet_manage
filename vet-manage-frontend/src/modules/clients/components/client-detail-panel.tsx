@@ -1,15 +1,18 @@
 import { useEffect, useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  CalendarIcon,
   CheckIcon,
   HomeIcon,
   IdCardIcon,
   InfoIcon,
   MailIcon,
-  PawIcon,
+  PauseIcon,
+  PencilIcon,
   PhoneIcon,
+  PlayIcon,
+  PlusIcon,
 } from '../../../common/components/icons';
-import { Avatar, SidePanel } from '../../../common/ui';
+import { ActionTile, CopyButton, PanelDangerCard, SidePanel } from '../../../common/ui';
 import { formatPhone, IDENTIFICATION_LABELS } from '../form-rules';
 import { clientsApi } from '../services/clients-api';
 import type { ClientListItem, ClientPet, UpdateClientInput } from '../types';
@@ -18,6 +21,8 @@ import { ClientStatusTag } from './client-status-tag';
 
 export type ClientDetailPermissions = {
   canUpdate: boolean;
+  canCreatePet?: boolean;
+  canReadPets?: boolean;
   canInactivate: boolean;
   canActivate: boolean;
   canDeactivate: boolean;
@@ -32,45 +37,6 @@ type ClientDetailPanelProps = {
   onClose: () => void;
 };
 
-function EditActionIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-    </svg>
-  );
-}
-
-function InactivateActionIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.5 9v6M14.5 9v6" />
-    </svg>
-  );
-}
-
-function ActivateActionIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="m8.5 12.2 2.4 2.4 4.8-5" />
-    </svg>
-  );
-}
-
-function DeactivateActionIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 6h18" />
-      <path d="M8 6V4h8v2" />
-      <path d="M19 6l-1 14H6L5 6" />
-      <line x1="10" y1="11" x2="10" y2="17" />
-      <line x1="14" y1="11" x2="14" y2="17" />
-    </svg>
-  );
-}
-
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   const date = new Date(iso);
@@ -83,6 +49,15 @@ function formatDate(iso: string | null | undefined): string {
     minute: '2-digit',
   }).format(date);
 }
+
+// Colores de la inicial de cada mascota, como en el prototipo.
+const PET_TONES = [
+  ['#ffede3', '#b4552a'],
+  ['#e6f1ff', '#2f5fd0'],
+  ['#efeaff', '#6b4fc8'],
+  ['#e6f7ef', '#1e7a52'],
+  ['#fff4dc', '#96600f'],
+] as const;
 
 type PetsState =
   | { status: 'loading' }
@@ -132,10 +107,11 @@ function ClientDetailPanelContent({
   const fullName = `${client.firstName} ${client.lastName}`;
   const isDeactivated = client.status === 'DEACTIVATED';
   const canEdit = permissions.canUpdate && !isDeactivated;
+  const canCreatePet = Boolean(permissions.canCreatePet) && client.status === 'ACTIVE';
   const canInactivate = permissions.canInactivate && client.status === 'ACTIVE';
   const canActivate = permissions.canActivate && client.status === 'INACTIVE';
   const canDeactivate = permissions.canDeactivate && !isDeactivated;
-  const hasViewActions = canEdit || canInactivate || canActivate || canDeactivate;
+  const hasViewActions = canEdit || canCreatePet || canInactivate || canActivate;
 
   async function handleSaveEdit(input: UpdateClientInput) {
     await onEdit(client.id, input);
@@ -143,22 +119,23 @@ function ClientDetailPanelContent({
     setMode('view');
   }
 
+  const initials = `${client.firstName.trim()[0] ?? ''}${client.lastName.trim()[0] ?? ''}`.toUpperCase();
   const header = (
-    <div className="client-panel__header-main">
-      <div className="client-panel__avatar-ring">
-        <Avatar name={fullName} size="lg" muted={isDeactivated} />
-      </div>
-      <div className="client-panel__identity">
-        <span className="client-panel__eyebrow">
-          {mode === 'edit' ? 'Editando cliente' : 'Ficha del cliente'}
+    <div className="vm-detail-head">
+      <span
+        className={`vm-detail-head__avatar vm-detail-head__avatar--round${isDeactivated ? ' vm-detail-head__avatar--muted' : ''}`}
+        aria-hidden="true"
+      >
+        {initials}
+      </span>
+      <div className="vm-detail-head__text">
+        <h2 className="vm-detail-head__name">{fullName}</h2>
+        <span className="vm-detail-head__sub">
+          {mode === 'edit'
+            ? `${IDENTIFICATION_LABELS[client.identificationType]} ${client.identification}`
+            : client.email}
         </span>
-        <h2 className="client-panel__name">{fullName}</h2>
-        <div className="client-panel__meta">
-          <ClientStatusTag status={client.status} />
-          <span className="client-panel__doc">
-            {IDENTIFICATION_LABELS[client.identificationType]} · {client.identification}
-          </span>
-        </div>
+        <ClientStatusTag status={client.status} />
       </div>
     </div>
   );
@@ -183,80 +160,91 @@ function ClientDetailPanelContent({
         {savingEdit ? 'Guardando…' : 'Guardar Cambios'}
       </button>
     </div>
-  ) : hasViewActions ? (
-    <div className="client-panel__footer-actions">
-      {canEdit && (
-        <button
-          type="button"
-          className="vm-btn client-panel__btn-edit"
-          onClick={() => setMode('edit')}
-        >
-          <EditActionIcon />
-          Editar
-        </button>
-      )}
-      {canInactivate && (
-        <button
-          type="button"
-          className="vm-btn client-panel__btn-inactivate"
-          onClick={() => onStatusChange(client, 'INACTIVE')}
-        >
-          <InactivateActionIcon />
-          Inactivar
-        </button>
-      )}
-      {canActivate && (
-        <button
-          type="button"
-          className="vm-btn vm-btn--primary"
-          onClick={() => onStatusChange(client, 'ACTIVE')}
-        >
-          <ActivateActionIcon />
-          Activar
-        </button>
-      )}
-      {canDeactivate && (
-        <button
-          type="button"
-          className="vm-btn vm-btn--danger"
-          onClick={() => onDeactivate(client)}
-        >
-          <DeactivateActionIcon />
-          Dar de baja
-        </button>
-      )}
-    </div>
   ) : undefined;
+
+  const contactRows = [
+    { key: 'id', label: IDENTIFICATION_LABELS[client.identificationType], value: client.identification, icon: <IdCardIcon size={17} />, num: true },
+    { key: 'email', label: 'Correo', value: client.email, icon: <MailIcon size={17} /> },
+    { key: 'phone', label: 'Teléfono', value: formatPhone(client), icon: <PhoneIcon size={17} />, num: true },
+    { key: 'address', label: 'Dirección', value: client.address ?? '', icon: <HomeIcon size={17} />, empty: 'Sin dirección registrada' },
+  ];
 
   return (
     <SidePanel
       open
       onClose={onClose}
       ariaLabel={`Detalle de ${fullName}`}
+      className="vm-panel--wide"
       closeDisabled={savingEdit}
       header={header}
       footer={footer}
     >
+      {mode === 'view' && hasViewActions && (
+        <div className="vm-tiles" role="group" aria-label="Acciones del cliente">
+          {canEdit && (
+            <ActionTile
+              icon={<PencilIcon size={18} />}
+              tone="primary"
+              label="Editar datos"
+              hint="Contacto y dirección"
+              onClick={() => setMode('edit')}
+            />
+          )}
+          {canCreatePet && (
+            <ActionTile
+              icon={<PlusIcon size={18} />}
+              tone="success"
+              label="Nueva mascota"
+              hint="Para este cliente"
+              to="/pets/new"
+              linkState={{
+                client: {
+                  id: client.id,
+                  identification: client.identification,
+                  firstName: client.firstName,
+                  lastName: client.lastName,
+                },
+              }}
+            />
+          )}
+          {canInactivate && (
+            <ActionTile
+              icon={<PauseIcon size={18} />}
+              tone="warning"
+              label="Inactivar"
+              hint="Deja de ser elegible"
+              onClick={() => onStatusChange(client, 'INACTIVE')}
+            />
+          )}
+          {canActivate && (
+            <ActionTile
+              icon={<PlayIcon size={18} />}
+              tone="success"
+              label="Activar"
+              hint="Vuelve a citas y ventas"
+              onClick={() => onStatusChange(client, 'ACTIVE')}
+            />
+          )}
+        </div>
+      )}
+
       {isDeactivated && (
-        <div className="client-panel__deactivation-card">
-          <div className="client-panel__deactivation-title">
-            <InfoIcon size={16} />
-            <span>Cliente dado de baja</span>
+        <div className="vm-callout vm-callout--muted" role="group" aria-label="Datos de la baja">
+          <span className="vm-callout__icon"><InfoIcon size={16} /></span>
+          <div className="vm-callout__copy">
+            <strong>Cliente dado de baja el {formatDate(client.deactivatedAt)}</strong>
+            <span>Por {client.deactivatedBy ?? '—'}. Motivo: {client.deactivationReason ?? '—'}.</span>
           </div>
-          <dl className="client-panel__deactivation" aria-label="Datos de la baja">
-            <div>
-              <dt>Dado de baja</dt>
-              <dd>{formatDate(client.deactivatedAt)}</dd>
-            </div>
-            <div>
-              <dt>Responsable</dt>
-              <dd>{client.deactivatedBy ?? '—'}</dd>
-            </div>
-            <div>
-              <dt>Motivo</dt>
-              <dd>{client.deactivationReason ?? '—'}</dd>
-            </div>
-          </dl>
+        </div>
+      )}
+
+      {client.status === 'INACTIVE' && mode === 'view' && (
+        <div className="vm-callout">
+          <span className="vm-callout__icon"><PauseIcon size={16} /></span>
+          <div className="vm-callout__copy">
+            <strong>Cliente inactivo</strong>
+            <span>No se puede elegir en citas ni ventas.</span>
+          </div>
         </div>
       )}
 
@@ -269,86 +257,83 @@ function ClientDetailPanelContent({
           onSavingChange={setSavingEdit}
         />
       ) : (
-        <section className="client-panel__section" aria-label="Información de contacto">
-          <h3 className="client-panel__section-title">Información de contacto</h3>
-          <dl className="client-panel__info-card">
-            <div className="client-panel__info-row">
-              <span className="client-panel__info-icon"><IdCardIcon size={16} /></span>
-              <div className="client-panel__info-copy">
-                <dt>{IDENTIFICATION_LABELS[client.identificationType]}</dt>
-                <dd className="vm-table__num">{client.identification}</dd>
-              </div>
-            </div>
-            <div className="client-panel__info-row">
-              <span className="client-panel__info-icon"><MailIcon size={16} /></span>
-              <div className="client-panel__info-copy">
-                <dt>Correo</dt>
-                <dd>{client.email}</dd>
-              </div>
-            </div>
-            <div className="client-panel__info-row">
-              <span className="client-panel__info-icon"><PhoneIcon size={16} /></span>
-              <div className="client-panel__info-copy">
-                <dt>Teléfono</dt>
-                <dd className="vm-table__num">{formatPhone(client)}</dd>
-              </div>
-            </div>
-            <div className="client-panel__info-row">
-              <span className="client-panel__info-icon"><HomeIcon size={16} /></span>
-              <div className="client-panel__info-copy">
-                <dt>Dirección</dt>
-                <dd>{client.address || 'Sin dirección registrada'}</dd>
-              </div>
-            </div>
-            <div className="client-panel__info-row">
-              <span className="client-panel__info-icon"><CalendarIcon size={16} /></span>
-              <div className="client-panel__info-copy">
-                <dt>Registrado</dt>
-                <dd>{formatDate(client.createdAt)}</dd>
-              </div>
-            </div>
+        <section className="vm-box" aria-label="Información de contacto">
+          <h3 className="vm-box__head">
+            Información de contacto
+            <span className="vm-box__head-aside">Registrado el {formatDate(client.createdAt)}</span>
+          </h3>
+          <dl style={{ margin: 0 }}>
+            {contactRows.map((row) => {
+              const value = row.value || row.empty || '—';
+              return (
+                <div className="vm-box__row" key={row.key}>
+                  <span className="vm-box__row-icon">{row.icon}</span>
+                  <div className="vm-box__row-copy">
+                    <dt>{row.label}</dt>
+                    <dd className={row.num ? 'vm-table__num' : undefined}>{value}</dd>
+                  </div>
+                  {row.value && <CopyButton value={row.value} label={row.label.toLowerCase()} />}
+                </div>
+              );
+            })}
           </dl>
         </section>
       )}
 
-      <section className="client-panel__section" aria-label="Mascotas del cliente">
-        <div className="client-panel__section-head">
-          <h3 className="client-panel__section-title">Mascotas</h3>
-          {petsState.status === 'ready' && (
-            <span className="client-panel__count">{petsState.items.length}</span>
-          )}
-        </div>
+      <section className="vm-box" aria-label="Mascotas del cliente">
+        <h3 className="vm-box__head">
+          Mascotas
+          {petsState.status === 'ready' && <span className="vm-box__count">{petsState.items.length}</span>}
+        </h3>
         {petsState.status === 'loading' ? (
-          <div className="client-panel__pets-empty">
-            <p className="client-panel__muted">Cargando mascotas…</p>
-          </div>
+          <div className="vm-box__row vm-box__row--empty">Cargando mascotas…</div>
         ) : petsState.status === 'error' ? (
-          <div className="clients-alert" role="alert">{petsState.message}</div>
+          <div className="vm-box__row vm-box__row--empty" role="alert">{petsState.message}</div>
         ) : petsState.items.length > 0 ? (
-          <ul className="client-panel__pets-list">
-            {petsState.items.map((pet) => (
-              <li key={pet.id} className="client-panel__pet-card">
-                <span className="client-panel__pet-icon" aria-hidden="true">
-                  <PawIcon size={16} />
+          petsState.items.map((pet, index) => {
+            const tone = PET_TONES[index % PET_TONES.length];
+            const content = (
+              <>
+                <span
+                  className="vm-box__row-icon vm-box__row-icon--letter"
+                  style={{ background: tone[0], color: tone[1] }}
+                  aria-hidden="true"
+                >
+                  {pet.name.trim()[0]?.toUpperCase()}
                 </span>
-                <div className="client-panel__pet-main">
-                  <strong>{pet.name}</strong>
-                  <span className="client-panel__pet-detail">{pet.species} · {pet.breed}</span>
-                </div>
-                <span className="client-panel__pet-code vm-table__num">{pet.code}</span>
-              </li>
-            ))}
-          </ul>
+                <span className="vm-box__row-copy">
+                  <span className="vm-box__row-value">{pet.name}</span>
+                  <span className="vm-box__row-label">{pet.species} · {pet.breed}</span>
+                </span>
+                {permissions.canReadPets && <span className="vm-box__row-link">Ver ficha</span>}
+              </>
+            );
+            return permissions.canReadPets ? (
+              <Link
+                key={pet.id}
+                className="vm-box__row"
+                to={`/pets/${pet.id}`}
+                aria-label={`Ver ficha de ${pet.name}`}
+              >
+                {content}
+              </Link>
+            ) : (
+              <div key={pet.id} className="vm-box__row">{content}</div>
+            );
+          })
         ) : (
-          <div className="client-panel__pets-empty">
-            <span className="client-panel__pets-empty-icon" aria-hidden="true">
-              <PawIcon size={18} />
-            </span>
-            <strong>Sin mascotas vinculadas</strong>
-            <span>Las mascotas registradas para este cliente aparecerán aquí.</span>
-          </div>
+          <div className="vm-box__row vm-box__row--empty">Sin mascotas registradas</div>
         )}
       </section>
+
+      {mode === 'view' && canDeactivate && (
+        <PanelDangerCard
+          title="Dar de baja"
+          description="Es definitivo: el cliente no podrá reactivarse. Facturas e historial se conservan."
+          actionLabel="Dar de baja"
+          onAction={() => onDeactivate(client)}
+        />
+      )}
     </SidePanel>
   );
 }

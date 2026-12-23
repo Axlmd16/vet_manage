@@ -57,7 +57,7 @@ async function openSummary(name = 'Firulais') {
 async function openEdit(patient: PatientSearchItem = firulais) {
   renderWith(patient, ['pets:read', 'pets:update']);
   const panel = await openSummary(patient.name);
-  await userEvent.click(within(panel).getByRole('button', { name: 'Editar' }));
+  await userEvent.click(within(panel).getByRole('button', { name: 'Editar datos' }));
   const editPanel = screen.getByRole('dialog', { name: `Editar a ${patient.name}` });
   await waitFor(() => expect(within(editPanel).getByLabelText(/Raza/)).toBeEnabled());
   return editPanel;
@@ -77,14 +77,14 @@ describe('PatientsPage – editar paciente en SidePanel (HU-08)', () => {
     async (_, status) => {
       renderWith({ ...firulais, status }, ['pets:read', 'pets:update']);
       const panel = await openSummary();
-      expect(within(panel).getByRole('button', { name: 'Editar' })).toBeInTheDocument();
+      expect(within(panel).getByRole('button', { name: 'Editar datos' })).toBeInTheDocument();
     },
   );
 
   it('no muestra «Editar» para un paciente dado de baja ni sin permiso ni con cliente de baja', async () => {
     renderWith({ ...firulais, status: 'DEACTIVATED' }, ['pets:read', 'pets:update']);
     const panel = await openSummary();
-    expect(within(panel).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: 'Editar datos' })).not.toBeInTheDocument();
   });
 
   it('precarga los datos y muestra código y propietario en solo lectura', async () => {

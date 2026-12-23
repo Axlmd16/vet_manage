@@ -95,7 +95,7 @@ describe('PatientsPage', () => {
     expect(within(table).queryByRole('button', { name: /activar/i })).not.toBeInTheDocument();
   });
 
-  it('abre el panel de resumen con cifras, propietario y enlace «Abrir ficha clínica» y cierra con Esc', async () => {
+  it('abre el panel de resumen con cifras, propietario y acción «Ficha clínica» y cierra con Esc', async () => {
     renderPage();
     const viewBtn = await screen.findByRole('button', { name: 'Ver resumen de Firulais' });
 
@@ -104,7 +104,8 @@ describe('PatientsPage', () => {
     expect(within(panel).getByText('12.5 kg')).toBeInTheDocument();
     expect(within(panel).getByText('45 cm')).toBeInTheDocument();
     expect(within(panel).getByText('Ana Pérez')).toBeInTheDocument();
-    expect(within(panel).getByRole('link', { name: /abrir ficha clínica/i })).toHaveAttribute('href', '/pets/pt-1');
+    expect(within(panel).getByRole('link', { name: /ficha clínica/i })).toHaveAttribute('href', '/pets/pt-1');
+    expect(within(panel).getByRole('link', { name: 'Ver cliente Ana Pérez' })).toHaveAttribute('href', '/clients');
 
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Avatar, EmptyState, PageHeader, SearchInput, SegmentedTabs, StatusTag } from './index';
+import { ActionTile, Avatar, CopyButton, EmptyState, IconButton, PageHeader, SearchInput, SegmentedTabs, StatusTag } from './index';
 
 describe('common/ui primitives', () => {
   it('renderiza PageHeader con breadcrumb, título, descripción y acciones', () => {
@@ -91,5 +91,47 @@ describe('common/ui primitives', () => {
     expect(screen.getByText('Sin resultados')).toBeInTheDocument();
     expect(screen.getByText('Intenta con otro criterio.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Registrar nuevo cliente' })).toBeInTheDocument();
+  });
+});
+
+describe('ActionTile y CopyButton', () => {
+  it('ActionTile expone solo su etiqueta como nombre y no dispara onClick si está deshabilitado', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(<ActionTile label="Activar" hint="Primero activa al propietario" disabled onClick={onClick} icon={<span />} />);
+
+    const tile = screen.getByRole('button', { name: 'Activar' });
+    expect(tile).toHaveAttribute('aria-disabled', 'true');
+    expect(tile).toHaveAccessibleDescription('Primero activa al propietario');
+    await user.click(tile);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('CopyButton copia el valor y confirma con «Copiado»', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<CopyButton value="a@b.com" label="correo" />);
+
+    await user.click(screen.getByRole('button', { name: 'Copiar correo' }));
+    expect(writeText).toHaveBeenCalledWith('a@b.com');
+    expect(await screen.findByText('Copiado')).toBeInTheDocument();
+  });
+});
+
+describe('IconButton', () => {
+  it('usa la etiqueta como nombre accesible y tooltip, y respeta disabled', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const { rerender } = render(<IconButton icon={<span />} label="Editar Beagle" onClick={onClick} />);
+
+    const button = screen.getByRole('button', { name: 'Editar Beagle' });
+    expect(button).toHaveAttribute('data-tooltip', 'Editar Beagle');
+    await user.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    rerender(<IconButton icon={<span />} label="Editar Beagle" disabled onClick={onClick} />);
+    await user.click(screen.getByRole('button', { name: 'Editar Beagle' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

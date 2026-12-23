@@ -66,7 +66,7 @@ describe('PatientsPage – activar paciente desde el panel (HU-11)', () => {
 
     await waitFor(() => expect(patientApi.activatePatient).toHaveBeenCalledWith('pt-11'));
     expect(showToast).toHaveBeenCalledWith('Paciente activado exitosamente', 'success');
-    await waitFor(() => expect(within(panel).getAllByText('Activo')).toHaveLength(2));
+    await waitFor(() => expect(within(panel).getAllByText('Activo')).toHaveLength(1));
     expect(within(panel).queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
     expect(within(screen.getByRole('table', { name: 'Pacientes' })).getByText('Activo')).toBeInTheDocument();
   });
@@ -110,10 +110,10 @@ describe('PatientsPage – activar paciente desde el panel (HU-11)', () => {
   it.each([
     ['dado de baja', 'DEACTIVATED', 'El cliente está dado de baja: este paciente no se puede activar.'],
     ['inactivo', 'INACTIVE', 'Active primero al cliente para poder activar a este paciente.'],
-  ] as const)('con el cliente %s no muestra «Activar» y explica por qué', async (_, clientStatus, notice) => {
+  ] as const)('con el cliente %s deja «Activar» deshabilitado y explica por qué', async (_, clientStatus, notice) => {
     const panel = await openSummary({ ...nube, client: { ...nube.client, status: clientStatus } }, RECEPTIONIST);
 
-    expect(within(panel).queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: 'Activar' })).toHaveAttribute('aria-disabled', 'true');
     expect(within(panel).getByRole('note')).toHaveTextContent(notice);
   });
 });
