@@ -76,3 +76,24 @@ export function appointmentStatusLabel(status: string): string {
   };
   return labels[status] ?? status;
 }
+
+export function formatAppointmentDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat('es-EC', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
+export type ProgressState = 'done' | 'warn' | 'idle';
+
+export type ProgressStep = {
+  key: 'consultation' | 'prescription' | 'procedures' | 'supplies' | 'files';
+  label: string;
+  detail: string;
+  state: ProgressState;
+};

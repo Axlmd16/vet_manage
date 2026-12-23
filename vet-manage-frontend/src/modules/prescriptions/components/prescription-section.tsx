@@ -17,6 +17,7 @@ import {
   DownloadIcon,
   LockIcon,
   PencilIcon,
+  PillIcon,
   TrashIcon,
 } from './prescription-icons';
 import './prescription-section.css';
@@ -35,17 +36,6 @@ const PILL_TINTS: readonly { color: string; tint: string }[] = [
   { color: '#6B4FC8', tint: '#EFEAFF' },
   { color: '#D07A1F', tint: '#FFF4E5' },
 ];
-
-function CapsuleSvg({ color }: { color: string }) {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <g transform="rotate(-40 12 12)">
-        <rect x="3" y="8.5" width="18" height="7" rx="3.5" fill="#FFFFFF" stroke={color} strokeWidth="1.6" />
-        <path d="M12 8.5h5.5a3.5 3.5 0 0 1 0 7H12z" fill={color} />
-      </g>
-    </svg>
-  );
-}
 
 export function PrescriptionSection({
   appointmentId,
@@ -155,79 +145,79 @@ export function PrescriptionSection({
             ) : null}
 
             {rx.items.length > 0 ? (
-              <ul className="rx-pad__list" aria-label="Medicamentos de la receta">
-                {rx.items.map((item, index) => {
-                  const palette = PILL_TINTS[index % PILL_TINTS.length];
-                  return (
-                    <li key={item.key} aria-label={item.medicationName} className="rx-med-card">
-                      <span
-                        className="rx-med-card__pill"
-                        style={{ background: palette.tint }}
-                        aria-hidden="true"
-                      >
-                        <CapsuleSvg color={palette.color} />
-                      </span>
-                      <div className="rx-med-card__main">
-                        <div className="rx-med-card__top">
-                          <strong>{item.medicationName}</strong>
-                          <span className="rx-med-card__sub">
-                            {item.presentation}
-                            {item.concentration ? ` · ${item.concentration}` : ''}
-                          </span>
-                        </div>
-                        <div className="rx-med-card__tags">
-                          <span className="rx-med-tag">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                              <circle cx="12" cy="12" r="7" />
-                              <path d="M7 12h10" />
-                            </svg>
-                            {formatDose(item)}
-                          </span>
-                          <span className="rx-med-tag">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                              <circle cx="12" cy="12" r="8" />
-                              <path d="M12 8v4l2.5 2.5" />
-                            </svg>
-                            {item.frequency}
-                          </span>
-                          <span className="rx-med-tag">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                              <rect x="4" y="5.5" width="16" height="14" rx="2.5" />
-                              <path d="M4 10h16M9 3.5v4M15 3.5v4" />
-                            </svg>
-                            {item.duration}
-                          </span>
-                          <span className="rx-med-tag rx-med-tag--route">
-                            Vía {ROUTE_LABELS[item.route]}
-                          </span>
-                        </div>
-                      </div>
+              <div className="rx-table-wrap">
+                <table className="rx-table" aria-label="Medicamentos de la receta">
+                  <thead>
+                    <tr>
+                      <th scope="col">Medicamento</th>
+                      <th scope="col">Dosis</th>
+                      <th scope="col">Frecuencia</th>
+                      <th scope="col">Duración</th>
+                      <th scope="col">Vía</th>
                       {editable ? (
-                        <div className="rx-med-card__actions">
-                          <button
-                            type="button"
-                            className="rx-med-card__btn"
-                            aria-label={`Editar ${item.medicationName}`}
-                            title="Editar"
-                            onClick={() => openEditDialog(item)}
-                          >
-                            <PencilIcon size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            className="rx-med-card__btn rx-med-card__btn--danger"
-                            aria-label={`Retirar ${item.medicationName}`}
-                            title="Retirar"
-                            onClick={() => void rx.removeMedication(item)}
-                          >
-                            <TrashIcon size={15} />
-                          </button>
-                        </div>
+                        <th scope="col" className="rx-table__actions">
+                          <span className="vm-sr-only">Acciones</span>
+                        </th>
                       ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rx.items.map((item, index) => {
+                      const palette = PILL_TINTS[index % PILL_TINTS.length];
+                      return (
+                        <tr key={item.key} aria-label={item.medicationName}>
+                          <td>
+                            <div className="rx-med">
+                              <span
+                                className="rx-med__pill"
+                                style={{ background: palette.tint, color: palette.color }}
+                                aria-hidden="true"
+                              >
+                                <PillIcon size={16} />
+                              </span>
+                              <div className="rx-med__copy">
+                                <strong>{item.medicationName}</strong>
+                                <span>
+                                  {item.presentation}
+                                  {item.concentration ? ` · ${item.concentration}` : ''}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+                          <td>{formatDose(item)}</td>
+                          <td>{item.frequency}</td>
+                          <td>{item.duration}</td>
+                          <td>{ROUTE_LABELS[item.route]}</td>
+                          {editable ? (
+                            <td className="rx-table__actions">
+                              <div className="rx-table__buttons">
+                                <button
+                                  type="button"
+                                  className="rx-icon-btn"
+                                  aria-label={`Editar ${item.medicationName}`}
+                                  title="Editar"
+                                  onClick={() => openEditDialog(item)}
+                                >
+                                  <PencilIcon size={15} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="rx-icon-btn rx-icon-btn--danger"
+                                  aria-label={`Retirar ${item.medicationName}`}
+                                  title="Retirar"
+                                  onClick={() => void rx.removeMedication(item)}
+                                >
+                                  <TrashIcon size={15} />
+                                </button>
+                              </div>
+                            </td>
+                          ) : null}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             ) : !editable ? (
               <p className="rx-pad__empty">No hay medicamentos registrados en esta receta.</p>
             ) : null}

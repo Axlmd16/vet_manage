@@ -5,9 +5,11 @@ import {
   EmptyState,
   PageHeader,
   SearchInput,
+  IconButton,
   SegmentedTabs,
   StatusTag,
 } from '../../../common/ui';
+import { PauseIcon, PencilIcon, PlayIcon } from '../../../common/components/icons';
 import { useAuth } from '../../auth/auth-context';
 import { breedApi } from '../../pets/services/breed.service';
 import { speciesApi } from '../../pets/services/species.service';
@@ -25,7 +27,6 @@ import {
   pluralize,
 } from '../catalog-tone';
 import '../catalogs.css';
-import { BreedDetailPanel } from '../components/breed-detail-panel';
 import { BreedFormDialog } from '../components/breed-form-dialog';
 import { SpeciesDetailPanel } from '../components/species-detail-panel';
 import { SpeciesFormDialog } from '../components/species-form-dialog';
@@ -78,7 +79,6 @@ export function SpeciesBreedsPage() {
   const [page, setPage] = useState(1);
 
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<string | null>(null);
-  const [selectedBreedId, setSelectedBreedId] = useState<string | null>(null);
 
   const [speciesDialog, setSpeciesDialog] = useState<{ open: boolean; editing: Species | null }>({
     open: false,
@@ -133,7 +133,6 @@ export function SpeciesBreedsPage() {
     setStatusFilter('ALL');
     setPage(1);
     setSelectedSpeciesId(null);
-    setSelectedBreedId(null);
   };
 
   const speciesNameMap = useMemo(() => {
@@ -206,11 +205,6 @@ export function SpeciesBreedsPage() {
   const selectedSpecies = useMemo(
     () => (selectedSpeciesId ? speciesList.find((sp) => sp.id === selectedSpeciesId) ?? null : null),
     [speciesList, selectedSpeciesId],
-  );
-
-  const selectedBreed = useMemo(
-    () => (selectedBreedId ? breedsList.find((br) => br.id === selectedBreedId) ?? null : null),
-    [breedsList, selectedBreedId],
   );
 
   const handleSaveSpecies = async (draft: RegisterSpeciesDraft) => {
@@ -541,7 +535,7 @@ export function SpeciesBreedsPage() {
                   <th scope="col">Descripción</th>
                   <th scope="col" style={{ width: '13%' }}>Actualizada</th>
                   <th scope="col" style={{ width: '11%' }}>Estado</th>
-                  <th scope="col" style={{ width: '9%', textAlign: 'right' }}>Acciones</th>
+                  <th scope="col" style={{ width: '11%', textAlign: 'right' }}>Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -549,7 +543,7 @@ export function SpeciesBreedsPage() {
                   const [bg, fg] = getCatalogTone(br.name, br.isActive);
                   const speciesLabel = br.species?.name ?? speciesNameMap.get(br.speciesId) ?? '—';
                   return (
-                    <tr key={br.id} onClick={() => setSelectedBreedId(br.id)}>
+                    <tr key={br.id}>
                       <th scope="row">
                         <div className="cat-cell">
                           <span className="cat-av" style={{ background: bg, color: fg }}>
@@ -573,17 +567,24 @@ export function SpeciesBreedsPage() {
                         </StatusTag>
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          className="vm-btn vm-btn--secondary vm-btn--sm"
-                          aria-label={`Ver ${br.name}`}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            setSelectedBreedId(br.id);
-                          }}
-                        >
-                          Ver
-                        </button>
+                        <div className="vm-icon-actions">
+                          {canUpdateBreed && (
+                            <IconButton
+                              tone="primary"
+                              icon={<PencilIcon size={16} />}
+                              label={`Editar ${br.name}`}
+                              onClick={() => setBreedDialog({ open: true, editing: br })}
+                            />
+                          )}
+                          {canChangeBreedStatus && (
+                            <IconButton
+                              tone={br.isActive ? 'warning' : 'success'}
+                              icon={br.isActive ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
+                              label={`${br.isActive ? 'Inactivar' : 'Activar'} ${br.name}`}
+                              onClick={() => setConfirmTarget({ kind: 'breed', item: br })}
+                            />
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -645,26 +646,13 @@ export function SpeciesBreedsPage() {
         canUpdate={canUpdateSpecies}
         canChangeStatus={canChangeSpeciesStatus}
         canCreateBreed={canCreateBreed}
+        canUpdateBreed={canUpdateBreed}
+        onEditBreed={(br) => setBreedDialog({ open: true, editing: br })}
         onEdit={(sp) => setSpeciesDialog({ open: true, editing: sp })}
         onRequestToggle={(sp) => setConfirmTarget({ kind: 'species', item: sp })}
         onAddBreed={(sp) => {
           setBreedDialog({ open: true, editing: null, defaultSpeciesId: sp.id });
         }}
-      />
-
-      {/* Panel de detalle de raza */}
-      <BreedDetailPanel
-        breed={selectedBreed}
-        speciesName={
-          selectedBreed
-            ? (selectedBreed.species?.name ?? speciesNameMap.get(selectedBreed.speciesId) ?? '')
-            : ''
-        }
-        onClose={() => setSelectedBreedId(null)}
-        canUpdate={canUpdateBreed}
-        canChangeStatus={canChangeBreedStatus}
-        onEdit={(br) => setBreedDialog({ open: true, editing: br })}
-        onRequestToggle={(br) => setConfirmTarget({ kind: 'breed', item: br })}
       />
 
       {/* Diálogo de alta / edición de especie */}

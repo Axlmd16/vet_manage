@@ -40,8 +40,8 @@ export function AttentionConsultationSection({
   return (
     <AttentionCard
       id="ca-consultation-title"
-      icon={<StethoscopeIcon size={20} />}
-      tone="blue"
+      sectionId="ca-consultation"
+      icon={<StethoscopeIcon size={16} />}
       title="Consulta"
       headerRight={metaLabel ? <span className="ca-card__meta vm-table__num">{metaLabel}</span> : null}
     >
@@ -51,13 +51,15 @@ export function AttentionConsultationSection({
             <span className="ca-field-label">Motivo de la consulta</span>
             <div className="ca-ro-box">{reasonForVisit}</div>
           </div>
-          <div>
-            <span className="ca-field-label">Diagnóstico</span>
-            <div className="ca-ro-box">{diagnosis}</div>
-          </div>
-          <div>
-            <span className="ca-field-label">Observaciones</span>
-            <div className="ca-ro-box">{observations.trim() || 'Sin observaciones adicionales.'}</div>
+          <div className="ca-fgrid">
+            <div>
+              <span className="ca-field-label">Diagnóstico</span>
+              <div className="ca-ro-box">{diagnosis}</div>
+            </div>
+            <div>
+              <span className="ca-field-label">Observaciones</span>
+              <div className="ca-ro-box">{observations.trim() || 'Sin observaciones adicionales.'}</div>
+            </div>
           </div>
         </div>
       ) : (
@@ -87,54 +89,56 @@ export function AttentionConsultationSection({
             {errors.reasonForVisit ? <small className="vm-field__error">{errors.reasonForVisit}</small> : null}
           </div>
 
-          <div className="vm-field">
-            <label className="ca-field-label" htmlFor="ca-diagnosis">
-              Diagnóstico <span className="vm-field__required">*</span>
-            </label>
-            <div className="ca-textarea-wrap">
-              <textarea
-                id="ca-diagnosis"
-                value={diagnosis}
-                rows={4}
-                maxLength={720}
-                disabled={disabled}
-                aria-invalid={Boolean(errors.diagnosis)}
-                placeholder="Ingrese el diagnóstico"
-                onChange={(event) => onChangeDiagnosis?.(event.target.value)}
-                onBlur={() => onBlurDiagnosis?.()}
-              />
-              <span
-                className={`ca-textarea-counter vm-table__num${diagnosis.trim().length > L.diagnosisMax ? ' is-error' : ''}`}
-              >
-                {diagnosis.trim().length}/{L.diagnosisMax}
-              </span>
+          <div className="ca-fgrid">
+            <div className="vm-field">
+              <label className="ca-field-label" htmlFor="ca-diagnosis">
+                Diagnóstico <span className="vm-field__required">*</span>
+              </label>
+              <div className="ca-textarea-wrap">
+                <textarea
+                  id="ca-diagnosis"
+                  value={diagnosis}
+                  rows={5}
+                  maxLength={720}
+                  disabled={disabled}
+                  aria-invalid={Boolean(errors.diagnosis)}
+                  placeholder="Ingrese el diagnóstico"
+                  onChange={(event) => onChangeDiagnosis?.(event.target.value)}
+                  onBlur={() => onBlurDiagnosis?.()}
+                />
+                <span
+                  className={`ca-textarea-counter vm-table__num${diagnosis.trim().length > L.diagnosisMax ? ' is-error' : ''}`}
+                >
+                  {diagnosis.trim().length}/{L.diagnosisMax}
+                </span>
+              </div>
+              {errors.diagnosis ? <small className="vm-field__error">{errors.diagnosis}</small> : null}
             </div>
-            {errors.diagnosis ? <small className="vm-field__error">{errors.diagnosis}</small> : null}
-          </div>
 
-          <div className="vm-field">
-            <label className="ca-field-label" htmlFor="ca-observations">
-              Observaciones
-            </label>
-            <div className="ca-textarea-wrap">
-              <textarea
-                id="ca-observations"
-                value={observations}
-                rows={2}
-                maxLength={220}
-                disabled={disabled}
-                aria-invalid={Boolean(errors.observations)}
-                placeholder="Opcional"
-                onChange={(event) => onChangeObservations?.(event.target.value)}
-                onBlur={() => onBlurObservations?.()}
-              />
-              <span
-                className={`ca-textarea-counter vm-table__num${countWords(observations) > L.observationsWordsMax || observations.trim().length > L.observationsMax ? ' is-error' : ''}`}
-              >
-                {countWords(observations)}/{L.observationsWordsMax} palabras
-              </span>
+            <div className="vm-field">
+              <label className="ca-field-label" htmlFor="ca-observations">
+                Observaciones
+              </label>
+              <div className="ca-textarea-wrap">
+                <textarea
+                  id="ca-observations"
+                  value={observations}
+                  rows={5}
+                  maxLength={220}
+                  disabled={disabled}
+                  aria-invalid={Boolean(errors.observations)}
+                  placeholder="Opcional"
+                  onChange={(event) => onChangeObservations?.(event.target.value)}
+                  onBlur={() => onBlurObservations?.()}
+                />
+                <span
+                  className={`ca-textarea-counter vm-table__num${countWords(observations) > L.observationsWordsMax || observations.trim().length > L.observationsMax ? ' is-error' : ''}`}
+                >
+                  {countWords(observations)}/{L.observationsWordsMax} palabras
+                </span>
+              </div>
+              {errors.observations ? <small className="vm-field__error">{errors.observations}</small> : null}
             </div>
-            {errors.observations ? <small className="vm-field__error">{errors.observations}</small> : null}
           </div>
         </div>
       )}

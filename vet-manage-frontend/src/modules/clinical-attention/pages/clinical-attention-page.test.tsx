@@ -154,11 +154,39 @@ describe('ClinicalAttentionPage', () => {
     expect(startMock).toHaveBeenCalledWith('appt-1');
     expect(await screen.findByText('24.5 kg')).toBeInTheDocument();
     expect(screen.getByText(/Canino · Labrador · Hembra/)).toBeInTheDocument();
-    expect(screen.getByText('HC-000001')).toHaveAttribute('href', '/pets/p1?tab=historia');
+    expect(screen.getByRole('link', { name: /HC-000001/ })).toHaveAttribute('href', '/pets/p1?tab=historia');
+    expect(screen.getByText(/^\d+ año/)).toBeInTheDocument();
     expect(await screen.findByText(/Alergia a penicilina/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver historia' })).toHaveAttribute('href', '/pets/p1?tab=historia');
     expect(screen.queryByRole('button', { name: 'Agregar Insumo' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Adjuntar archivo' })).not.toBeInTheDocument();
+  });
+
+  it('muestra el progreso de la atención y cambia de pestaña al elegir un complemento', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Luna' });
+    const progress = screen.getByRole('navigation', { name: 'Progreso de la atención' });
+    expect(within(progress).getByRole('button', { name: /Consulta\s*Pendiente/ })).toBeInTheDocument();
+    expect(within(progress).getByRole('button', { name: /Receta\s*Opcional/ })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText('Describa la razón de la cita'), { target: { value: 'Malestar desde ayer' } });
+    fireEvent.change(screen.getByPlaceholderText('Ingrese el diagnóstico'), { target: { value: 'Gastroenteritis aguda probable' } });
+    expect(within(progress).getByRole('button', { name: /Consulta\s*Completa/ })).toBeInTheDocument();
+
+    expect(screen.getByRole('tab', { name: /Procedimientos/ })).toHaveAttribute('aria-selected', 'true');
+    await user.click(within(progress).getByRole('button', { name: /Insumos/ }));
+    expect(screen.getByRole('tab', { name: /Insumos/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Agregar insumo' })).toBeDisabled();
+  });
+
+  it('enlaza al propietario cuando el usuario puede consultar clientes', async () => {
+    permissions.add('clients:read');
+    renderPage();
+
+    await screen.findByRole('heading', { level: 1, name: 'Luna' });
+    expect(await screen.findByRole('link', { name: 'Ver propietario Ana Lopez' })).toHaveAttribute('href', '/clients');
   });
 
   it('muestra aviso y enlace «Registrar historia clínica» cuando falta la historia', async () => {

@@ -147,3 +147,27 @@ export const BuildingIcon = (props: IconProps) => (
 export const DoorIcon = (props: IconProps) => (
   <Icon {...props}><path d="M6 20.5V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 5v15.5M4 20.5h16M14.5 12.5v.5" /></Icon>
 );
+
+export const PencilIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></Icon>
+);
+
+export const PauseIcon = (props: IconProps) => (
+  <Icon {...props}><circle cx="12" cy="12" r="8.5" /><path d="M10 9v6M14 9v6" /></Icon>
+);
+
+export const PlayIcon = (props: IconProps) => (
+  <Icon {...props}><circle cx="12" cy="12" r="8.5" /><path d="m10.5 8.8 4.5 3.2-4.5 3.2V8.8Z" /></Icon>
+);
+
+export const TrashIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></Icon>
+);
+
+export const CopyIcon = (props: IconProps) => (
+  <Icon {...props}><rect x="9" y="9" width="10.5" height="11" rx="2" /><path d="M5.5 15V6A1.5 1.5 0 0 1 7 4.5h8" /></Icon>
+);
+
+export const FileTextIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20V3.5Z" /><path d="M14 3.5v4h4M10 12.5h5M10 16h5" /></Icon>
+);

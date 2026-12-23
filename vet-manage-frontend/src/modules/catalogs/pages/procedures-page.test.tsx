@@ -10,6 +10,7 @@ const {
   changeProcedureStatusMock,
   listTypesMock,
   registerTypeMock,
+  updateTypeMock,
   changeTypeStatusMock,
   listProductsMock,
   showToastMock,
@@ -21,6 +22,7 @@ const {
   changeProcedureStatusMock: vi.fn(),
   listTypesMock: vi.fn(),
   registerTypeMock: vi.fn(),
+  updateTypeMock: vi.fn(),
   changeTypeStatusMock: vi.fn(),
   listProductsMock: vi.fn(),
   showToastMock: vi.fn(),
@@ -41,6 +43,7 @@ vi.mock('../procedure-types.service', () => ({
     list: listTypesMock,
     listActive: vi.fn(async () => []),
     register: registerTypeMock,
+    update: updateTypeMock,
     changeStatus: changeTypeStatusMock,
   },
 }));
@@ -169,6 +172,56 @@ describe('ProceduresPage', () => {
     await user.click(within(panel).getByRole('button', { name: 'Guardar tipo' }));
 
     expect(within(panel).getByText('Ya existe un tipo de procedimiento con ese nombre')).toBeInTheDocument();
+  });
+
+  it('edita un tipo desde el panel, permite conservar su nombre y refleja el cambio en la tabla', async () => {
+    const user = userEvent.setup();
+    permissions.add('procedure-types:update');
+    updateTypeMock.mockResolvedValue({ ...sampleTypes[0], name: 'Cirugía mayor', description: 'Con anestesia' });
+    render(<ProceduresPage />);
+
+    await screen.findByText('Esterilización canina');
+    await user.click(screen.getByRole('button', { name: /Tipos/i }));
+    const panel = screen.getByRole('dialog', { name: 'Tipos de procedimiento' });
+
+    await user.click(within(panel).getByRole('button', { name: 'Editar Cirugía' }));
+    const name = within(panel).getByLabelText(/Nombre del tipo/i);
+    expect(name).toHaveValue('Cirugía');
+    await user.clear(name);
+    await user.type(name, 'Cirugía mayor');
+    await user.click(within(panel).getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(updateTypeMock).toHaveBeenCalledWith('t1', { name: 'Cirugía mayor', description: 'Cirugías' }));
+    expect(showToastMock).toHaveBeenCalledWith('Tipo de procedimiento actualizado exitosamente', 'success');
+    expect(within(panel).getByText('Cirugía mayor')).toBeInTheDocument();
+  });
+
+  it('al editar un tipo rechaza el nombre de otro tipo y oculta el lápiz sin permiso', async () => {
+    const user = userEvent.setup();
+    permissions.add('procedure-types:update');
+    render(<ProceduresPage />);
+
+    await screen.findByText('Esterilización canina');
+    await user.click(screen.getByRole('button', { name: /Tipos/i }));
+    const panel = screen.getByRole('dialog', { name: 'Tipos de procedimiento' });
+
+    await user.click(within(panel).getByRole('button', { name: 'Editar Cirugía' }));
+    const name = within(panel).getByLabelText(/Nombre del tipo/i);
+    await user.clear(name);
+    await user.type(name, 'cuidados clínicos');
+    await user.click(within(panel).getByRole('button', { name: 'Guardar cambios' }));
+    expect(within(panel).getByText('Ya existe un tipo de procedimiento con ese nombre')).toBeInTheDocument();
+    expect(updateTypeMock).not.toHaveBeenCalled();
+  });
+
+  it('sin procedure-types:update no muestra el lápiz de los tipos', async () => {
+    const user = userEvent.setup();
+    render(<ProceduresPage />);
+
+    await screen.findByText('Esterilización canina');
+    await user.click(screen.getByRole('button', { name: /Tipos/i }));
+    const panel = screen.getByRole('dialog', { name: 'Tipos de procedimiento' });
+    expect(within(panel).queryByRole('button', { name: 'Editar Cirugía' })).not.toBeInTheDocument();
   });
 
   it('valida obligatorios, crea tipo en línea, elige servicio, agrega insumo y registra el procedimiento', async () => {

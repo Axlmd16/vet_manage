@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { ApiError } from '../../../infrastructure/api/http-client';
 import { clientsApi } from '../services/clients-api';
 import type { ClientListItem, ClientPet, UpdateClientInput } from '../types';
@@ -21,7 +22,7 @@ const baseClient = (overrides: Partial<ClientListItem> = {}): ClientListItem => 
   lastName: 'Pérez',
   email: 'cperez@correo.com',
   phoneCountryCode: '+593',
-  phone: '0991111111',
+  phone: '991111111',
   address: 'Av. Amazonas 123',
   status: 'ACTIVE',
   roles: [{ name: 'client', displayName: 'Cliente' }],
@@ -74,10 +75,10 @@ describe('ClientDetailPanel', () => {
 
     expect(screen.getByRole('heading', { name: 'Carlos Pérez' })).toBeInTheDocument();
     expect(screen.getByText('Activo')).toBeInTheDocument();
-    expect(screen.getByText('cperez@correo.com')).toBeInTheDocument();
-    expect(screen.getByText('+593 0991111111')).toBeInTheDocument();
+    expect(screen.getAllByText('cperez@correo.com')).toHaveLength(2);
+    expect(screen.getByText('+593 99 111 1111')).toBeInTheDocument();
     expect(screen.getByText('Av. Amazonas 123')).toBeInTheDocument();
-    expect(await screen.findByText('Sin mascotas vinculadas')).toBeInTheDocument();
+    expect(await screen.findByText('Sin mascotas registradas')).toBeInTheDocument();
     expect(clientsApi.pets).toHaveBeenCalledWith('c1');
   });
 
@@ -94,7 +95,6 @@ describe('ClientDetailPanel', () => {
     ]);
 
     expect(await screen.findByText('Luna')).toBeInTheDocument();
-    expect(screen.getByText('PAC-000001')).toBeInTheDocument();
     expect(screen.getByText('Canino · Labrador')).toBeInTheDocument();
     expect(screen.getByText('Milo')).toBeInTheDocument();
   });
@@ -119,17 +119,17 @@ describe('ClientDetailPanel', () => {
     const data = screen.getByLabelText('Datos de la baja');
     expect(data).toHaveTextContent('Dra. Ana Torres');
     expect(data).toHaveTextContent('Se mudó de ciudad');
-    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Editar datos' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Inactivar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Dar de baja' })).not.toBeInTheDocument();
-    await screen.findByText('Sin mascotas vinculadas');
+    await screen.findByText('Sin mascotas registradas');
   });
 
   it('muestra Editar, Inactivar y Dar de baja para un cliente ACTIVE con todos los permisos', async () => {
     const { onStatusChange, onDeactivate } = setup({ client: { status: 'ACTIVE' } });
 
-    expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Editar datos' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Inactivar' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Dar de baja' })).toBeInTheDocument();
@@ -157,17 +157,17 @@ describe('ClientDetailPanel', () => {
       permissions: { canUpdate: false, canInactivate: false, canActivate: false, canDeactivate: false },
     });
 
-    expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Editar datos' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Inactivar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Dar de baja' })).not.toBeInTheDocument();
-    await screen.findByText('Sin mascotas vinculadas');
+    await screen.findByText('Sin mascotas registradas');
   });
 
   describe('Edición dentro del panel (HU-02)', () => {
     it('precarga los datos actuales y bloquea tipo y número de identificación', async () => {
       setup();
-      await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Editar datos' }));
 
       expect(screen.getByLabelText(/tipo de identificación/i)).toHaveValue('Cédula');
       expect(screen.getByLabelText(/tipo de identificación/i)).toBeDisabled();
@@ -175,7 +175,7 @@ describe('ClientDetailPanel', () => {
       expect(screen.getByLabelText(/número de identificación/i)).toBeDisabled();
       expect(screen.getByLabelText(/nombres/i)).toHaveValue('Carlos');
       expect(screen.getByLabelText('Código de país')).toHaveValue('+593');
-      expect(screen.getByLabelText(/teléfono/i)).toHaveValue('0991111111');
+      expect(screen.getByLabelText(/teléfono/i)).toHaveValue('991111111');
       expect(screen.getByLabelText(/dirección/i)).toHaveValue('Av. Amazonas 123');
       expect(screen.getByLabelText(/correo electrónico/i)).toBeEnabled();
     });
@@ -184,7 +184,7 @@ describe('ClientDetailPanel', () => {
       setup({
         client: { roles: [{ name: 'client', displayName: 'Cliente' }, { name: 'manager', displayName: 'Gerente' }] },
       });
-      await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Editar datos' }));
 
       expect(screen.getByLabelText(/correo electrónico/i)).toBeDisabled();
       expect(screen.getByText(/solo el Administrador puede cambiar su correo/i)).toBeInTheDocument();
@@ -192,7 +192,7 @@ describe('ClientDetailPanel', () => {
 
     it('impide guardar con obligatorios vacíos y los resalta', async () => {
       const { onEdit } = setup();
-      await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Editar datos' }));
 
       await userEvent.clear(screen.getByLabelText(/nombres/i));
       await userEvent.clear(screen.getByLabelText(/teléfono/i));
@@ -206,7 +206,7 @@ describe('ClientDetailPanel', () => {
 
     it('rechaza correo inválido, teléfono corto, nombres de 2 caracteres y dirección vacía', async () => {
       const { onEdit } = setup();
-      await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Editar datos' }));
 
       await userEvent.clear(screen.getByLabelText(/correo electrónico/i));
       await userEvent.type(screen.getByLabelText(/correo electrónico/i), 'carlos@');
@@ -216,12 +216,12 @@ describe('ClientDetailPanel', () => {
       await userEvent.clear(screen.getByLabelText(/correo electrónico/i));
       await userEvent.type(screen.getByLabelText(/correo electrónico/i), 'cperez@correo.com');
       await userEvent.clear(screen.getByLabelText(/teléfono/i));
-      await userEvent.type(screen.getByLabelText(/teléfono/i), '099123');
+      await userEvent.type(screen.getByLabelText(/teléfono/i), '99123');
       await userEvent.click(screen.getByRole('button', { name: 'Guardar Cambios' }));
       expect(screen.getByRole('alert')).toHaveTextContent('Por favor, ingrese un teléfono de contacto válido');
 
       await userEvent.clear(screen.getByLabelText(/teléfono/i));
-      await userEvent.type(screen.getByLabelText(/teléfono/i), '0991111111');
+      await userEvent.type(screen.getByLabelText(/teléfono/i), '991111111');
       await userEvent.clear(screen.getByLabelText(/nombres/i));
       await userEvent.type(screen.getByLabelText(/nombres/i), 'Al');
       await userEvent.click(screen.getByRole('button', { name: 'Guardar Cambios' }));
@@ -237,7 +237,7 @@ describe('ClientDetailPanel', () => {
 
     it('envía los datos editados sin identificación y vuelve al detalle al guardar', async () => {
       const { onEdit } = setup();
-      await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Editar datos' }));
 
       await userEvent.clear(screen.getByLabelText('Código de país'));
       await userEvent.type(screen.getByLabelText('Código de país'), '57');
@@ -255,7 +255,7 @@ describe('ClientDetailPanel', () => {
           address: 'Av. Amazonas 123',
         }),
       );
-      expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Editar datos' })).toBeInTheDocument();
     });
 
     it('deshabilita los botones mientras guarda', async () => {
@@ -263,14 +263,14 @@ describe('ClientDetailPanel', () => {
       const pending = new Promise<void>((resolve) => { finish = resolve; });
       setup({ onEdit: vi.fn(() => pending) });
 
-      await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Editar datos' }));
       await userEvent.click(screen.getByRole('button', { name: 'Guardar Cambios' }));
 
       expect(screen.getByRole('button', { name: 'Guardando…' })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Cerrar' })).toBeDisabled();
       finish();
-      await waitFor(() => expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Editar datos' })).toBeInTheDocument());
     });
 
     it('muestra el error de la API en el campo del correo', async () => {
@@ -282,7 +282,7 @@ describe('ClientDetailPanel', () => {
       });
       setup({ onEdit });
 
-      await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Editar datos' }));
       await userEvent.click(screen.getByRole('button', { name: 'Guardar Cambios' }));
 
       expect(await screen.findByRole('alert')).toHaveTextContent('El correo de este cliente también es el de su cuenta del personal');
@@ -292,14 +292,75 @@ describe('ClientDetailPanel', () => {
 
     it('Cancelar vuelve al detalle sin llamar a la API', async () => {
       const { onEdit } = setup();
-      await userEvent.click(screen.getByRole('button', { name: 'Editar' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Editar datos' }));
 
       await userEvent.clear(screen.getByLabelText(/nombres/i));
       await userEvent.type(screen.getByLabelText(/nombres/i), 'Otro');
       await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
 
       expect(onEdit).not.toHaveBeenCalled();
-      expect(screen.getByRole('button', { name: 'Editar' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Editar datos' })).toBeInTheDocument();
     });
+  });
+});
+
+describe('ClientDetailPanel – nueva mascota', () => {
+  it('ofrece «Nueva mascota» solo con permiso y para un cliente activo', async () => {
+    vi.mocked(clientsApi.pets).mockResolvedValue([]);
+    const { rerender } = render(
+      <MemoryRouter>
+        <ClientDetailPanel
+          client={baseClient()}
+          permissions={{ ...allPermissions, canCreatePet: true }}
+          onEdit={vi.fn()}
+          onStatusChange={vi.fn()}
+          onDeactivate={vi.fn()}
+          onClose={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Nueva mascota' })).toHaveAttribute('href', '/pets/new');
+    await screen.findByText('Sin mascotas registradas');
+
+    rerender(
+      <MemoryRouter>
+        <ClientDetailPanel
+          client={baseClient()}
+          permissions={allPermissions}
+          onEdit={vi.fn()}
+          onStatusChange={vi.fn()}
+          onDeactivate={vi.fn()}
+          onClose={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('link', { name: 'Nueva mascota' })).not.toBeInTheDocument();
+  });
+});
+
+describe('ClientDetailPanel – ficha de mascotas', () => {
+  it('cada mascota abre su ficha solo con permiso de lectura de pacientes', async () => {
+    vi.mocked(clientsApi.pets).mockResolvedValue([
+      { id: 'pet1', code: 'PAC-000001', name: 'Luna', species: 'Canino', breed: 'Labrador', status: 'ACTIVE' },
+    ]);
+    const renderPanel = (canReadPets: boolean) => (
+      <MemoryRouter>
+        <ClientDetailPanel
+          client={baseClient()}
+          permissions={{ ...allPermissions, canReadPets }}
+          onEdit={vi.fn()}
+          onStatusChange={vi.fn()}
+          onDeactivate={vi.fn()}
+          onClose={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+    const { rerender } = render(renderPanel(true));
+
+    expect(await screen.findByRole('link', { name: 'Ver ficha de Luna' })).toHaveAttribute('href', '/pets/pet1');
+
+    rerender(renderPanel(false));
+    expect(screen.queryByRole('link', { name: 'Ver ficha de Luna' })).not.toBeInTheDocument();
+    expect(screen.getByText('Luna')).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useToast } from '../../../common/components/toast-context';
 import {
   Avatar,
@@ -70,11 +70,23 @@ export function ClientsPage() {
   const canInactivate = hasPermission('clients:inactivate');
   const canActivate = hasPermission('clients:activate');
   const canUpdate = hasPermission('clients:update');
+  const canCreatePet = hasPermission('pets:create');
+  const canReadPets = hasPermission('pets:read');
   const canDeactivate = hasPermission('clients:deactivate');
   const { showToast } = useToast();
+  const location = useLocation();
+  // Al llegar desde la ficha de un paciente, se busca al propietario y se abre su detalle.
+  const [incomingIdentification] = useState(
+    () => (location.state as { openIdentification?: string } | null)?.openIdentification ?? '',
+  );
+  const pendingOpen = useRef(incomingIdentification);
 
-  const [search, setSearch] = useState('');
-  const [query, setQuery] = useState<ClientQuery>({ page: 1, pageSize: 20 });
+  const [search, setSearch] = useState(incomingIdentification);
+  const [query, setQuery] = useState<ClientQuery>({
+    page: 1,
+    pageSize: 20,
+    ...(incomingIdentification ? { search: incomingIdentification } : {}),
+  });
   const [result, setResult] = useState<ClientPage>(emptyPage(1, 20));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -106,6 +118,13 @@ export function ClientsPage() {
       cancelled = true;
     };
   }, [query]);
+
+  useEffect(() => {
+    if (!pendingOpen.current || loading) return;
+    const match = result.items.find((item) => item.identification === pendingOpen.current);
+    if (match) setSelectedClientId(match.id);
+    pendingOpen.current = '';
+  }, [result, loading]);
 
   const totalPages = Math.max(1, result.totalPages || Math.ceil(result.total / result.pageSize));
   const selectedClient = selectedClientId
@@ -312,6 +331,7 @@ export function ClientsPage() {
                   <th scope="col">Cliente</th>
                   <th scope="col">Identificación</th>
                   <th scope="col">Teléfono</th>
+                  <th scope="col">Mascotas</th>
                   <th scope="col">Estado</th>
                   <th scope="col" className="vm-table__actions-col">Acciones</th>
                 </tr>
@@ -345,6 +365,13 @@ export function ClientsPage() {
                       </td>
                       <td className="vm-table__num">{formatPhone(client)}</td>
                       <td>
+                        {client.petNames && client.petNames.length > 0 ? (
+                          client.petNames.join(', ')
+                        ) : (
+                          <span className="clients-cell__sub">Sin mascotas activas</span>
+                        )}
+                      </td>
+                      <td>
                         <ClientStatusTag status={client.status} />
                       </td>
                       <td className="vm-table__actions-col">
@@ -357,7 +384,7 @@ export function ClientsPage() {
                             setSelectedClientId(client.id);
                           }}
                         >
-                          Ver
+                          Ver detalle
                         </button>
                       </td>
                     </tr>
@@ -396,7 +423,7 @@ export function ClientsPage() {
 
       <ClientDetailPanel
         client={selectedClient}
-        permissions={{ canUpdate, canInactivate, canActivate, canDeactivate }}
+        permissions={{ canUpdate, canCreatePet, canReadPets, canInactivate, canActivate, canDeactivate }}
         onEdit={saveClient}
         onStatusChange={(client, targetStatus) => setPendingAction({ client, targetStatus })}
         onDeactivate={(client) => setDeactivatingClient(client)}

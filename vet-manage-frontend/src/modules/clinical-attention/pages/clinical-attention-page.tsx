@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useToast } from '../../../common/components/toast-context';
+import { InfoIcon } from '../../../common/components/icons';
 import { ConfirmDialog } from '../../../common/ui';
 import { ApiError } from '../../../infrastructure/api/http-client';
 import { useAuth } from '../../auth/auth-context';
@@ -18,12 +19,13 @@ import {
   reasonError,
   validateAttentionFields,
   type AttentionFieldErrors,
+  type ProgressStep,
 } from '../attention-rules';
-import { AttentionActionDock } from '../components/attention-action-dock';
-import { AttentionCard } from '../components/attention-card';
 import { AttentionConsultationSection } from '../components/attention-consultation-section';
+import { AttentionExtras, type ExtraKey } from '../components/attention-extras';
 import { AttentionFinishedView } from '../components/attention-finished-view';
-import { AttentionPatientHeader } from '../components/attention-patient-header';
+import { AttentionPatientRail } from '../components/attention-patient-rail';
+import { AttentionTopbar } from '../components/attention-topbar';
 import { FinishAttentionDialog } from '../components/finish-attention-dialog';
 import '../clinical-attention.css';
 
@@ -48,9 +50,11 @@ export function ClinicalAttentionPage() {
   const [prescriptionReloadKey, setPrescriptionReloadKey] = useState(0);
   const [confirmFinishOpen, setConfirmFinishOpen] = useState(false);
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
+  const [extrasTab, setExtrasTab] = useState<ExtraKey>('procedures');
 
   const canRegister = hasPermission('consultations:create');
   const canReadHistory = hasPermission('medical-history:read');
+  const canReadClients = hasPermission('clients:read');
 
   useEffect(() => {
     if (!id) return;
@@ -184,6 +188,39 @@ export function ClinicalAttentionPage() {
     setPrescriptionSnapshot(snapshot);
   }, []);
 
+  const progressSteps = useMemo<ProgressStep[]>(() => {
+    const consultation: ProgressStep = isFinished
+      ? { key: 'consultation', label: 'Consulta', detail: 'Registrada', state: 'done' }
+      : consultationReady
+        ? { key: 'consultation', label: 'Consulta', detail: 'Completa', state: 'done' }
+        : { key: 'consultation', label: 'Consulta', detail: 'Pendiente', state: 'warn' };
+    const count = prescriptionSnapshot?.itemsCount ?? 0;
+    const prescription: ProgressStep = prescriptionSnapshot?.dirty
+      ? { key: 'prescription', label: 'Receta', detail: 'Sin guardar', state: 'warn' }
+      : prescriptionSnapshot?.hasSavedPrescription
+        ? {
+            key: 'prescription',
+            label: 'Receta',
+            detail: `${count} ${count === 1 ? 'medicamento' : 'medicamentos'}`,
+            state: 'done',
+          }
+        : { key: 'prescription', label: 'Receta', detail: 'Opcional', state: 'idle' };
+    return [
+      consultation,
+      prescription,
+      { key: 'procedures', label: 'Procedimientos', detail: '0', state: 'idle' },
+      { key: 'supplies', label: 'Insumos', detail: '0', state: 'idle' },
+      { key: 'files', label: 'Archivos', detail: '0', state: 'idle' },
+    ];
+  }, [isFinished, consultationReady, prescriptionSnapshot]);
+
+  function selectStep(key: ProgressStep['key']) {
+    const target =
+      key === 'consultation' ? 'ca-consultation' : key === 'prescription' ? 'ca-prescription' : 'ca-extras';
+    if (key === 'procedures' || key === 'supplies' || key === 'files') setExtrasTab(key);
+    document.getElementById(target)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }
+
   function requestLeave() {
     if (hasUnsavedWork) {
       setConfirmLeaveOpen(true);
@@ -288,34 +325,71 @@ export function ClinicalAttentionPage() {
         </div>
       ) : (
         <>
-          <AttentionPatientHeader
-            context={context}
-            patientDetail={patientDetail}
-            antecedents={antecedents}
-            canReadHistory={canReadHistory}
-            blockedReason={blockedReason}
-            onBackClick={requestLeave}
-          />
-
-          {error && error !== blockedReason ? (
-            <div className="ca-alert" role="alert">
-              {error}
-            </div>
-          ) : null}
-
           {isFinished ? (
-            <AttentionFinishedView
-              context={context}
-              prescriptionReloadKey={prescriptionReloadKey}
-              prescriptionSnapshot={prescriptionSnapshot}
+            <AttentionTopbar
+              mode="finished"
+              appointmentStatus={context.appointmentStatus}
+              appointmentDate={context.appointmentDate}
+              historyUrl={`/pets/${context.patient.id}?tab=historia`}
               canReadHistory={canReadHistory}
-              onPrescriptionSnapshot={handleSnapshotChange}
+              canExportPdf={Boolean(prescriptionSnapshot?.canExportPdf && prescriptionSnapshot?.hasSavedPrescription)}
+              generatingPdf={Boolean(prescriptionSnapshot?.generatingPdf)}
               onCorrect={() => showToast('La corrección se gestiona en HU-32.', 'info')}
+              onGeneratePdf={() => {
+                void prescriptionSnapshot?.generatePdf();
+              }}
             />
           ) : (
-            <>
-              <div className="ca-workspace">
-                <div className="ca-workspace__left">
+            <AttentionTopbar
+              mode="active"
+              appointmentStatus={context.appointmentStatus}
+              appointmentDate={context.appointmentDate}
+              consultationReady={consultationReady}
+              prescriptionDirty={prescriptionDirty}
+              saving={saving}
+              blocked={Boolean(blockedReason)}
+              onBack={requestLeave}
+              onCancel={requestLeave}
+              onSave={requestSave}
+            />
+          )}
+
+          <div className="ca-work">
+            <aside className="ca-rail">
+              <AttentionPatientRail
+                context={context}
+                patientDetail={patientDetail}
+                antecedents={antecedents}
+                canReadHistory={canReadHistory}
+                canReadClients={canReadClients}
+                blockedReason={blockedReason}
+                steps={progressSteps}
+                onSelectStep={selectStep}
+              />
+            </aside>
+
+            <div className="ca-main">
+              {error && error !== blockedReason ? (
+                <div className="ca-alert" role="alert">
+                  {error}
+                </div>
+              ) : null}
+
+              {!isFinished && prescriptionDirty ? (
+                <div className="ca-warning" role="status">
+                  <InfoIcon size={15} />
+                  <span>{ATTENTION_MESSAGES.prescriptionUnsavedBlock}</span>
+                </div>
+              ) : null}
+
+              {isFinished ? (
+                <AttentionFinishedView
+                  context={context}
+                  prescriptionReloadKey={prescriptionReloadKey}
+                  onPrescriptionSnapshot={handleSnapshotChange}
+                />
+              ) : (
+                <>
                   <AttentionConsultationSection
                     reasonForVisit={reasonForVisit}
                     diagnosis={diagnosis}
@@ -345,97 +419,22 @@ export function ClinicalAttentionPage() {
                     }}
                   />
 
-                  {/* TODO(sprint-4): reemplazar con módulos de Procedimientos (HU-39/41) y Archivos (HU-45+) */}
-                  <div className="ca-pair">
-                    <AttentionCard
-                      id="ca-procedures-title"
-                      tone="violet"
-                      title="Procedimientos"
-                      count={0}
-                      headerRight={<span className="ca-soon-tag">Próximamente</span>}
-                      icon={
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M8 4h8v3H8z" />
-                          <path d="M6 6H5v15h14V6h-1" />
-                          <path d="M9 13l2 2 4-4" />
-                        </svg>
-                      }
-                    >
-                      <button type="button" className="ca-addtile ca-addtile--violet" disabled>
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                          <path d="M12 5v14M5 12h14" />
-                        </svg>
-                        Agregar procedimiento
-                      </button>
-                    </AttentionCard>
-
-                    <AttentionCard
-                      id="ca-files-title"
-                      tone="amber"
-                      title="Archivos"
-                      count={0}
-                      headerRight={<span className="ca-soon-tag">Próximamente</span>}
-                      icon={
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M20 11.5 12.2 19.3a5 5 0 0 1-7-7l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3" />
-                        </svg>
-                      }
-                    >
-                      <button type="button" className="ca-addtile ca-addtile--amber" disabled>
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M12 16V5M7 9.5l5-5 5 5M5 19h14" />
-                        </svg>
-                        Adjuntar examen o imagen
-                      </button>
-                    </AttentionCard>
+                  <div id="ca-prescription">
+                    <PrescriptionSection
+                      appointmentId={context.appointmentId}
+                      reloadKey={prescriptionReloadKey}
+                      readOnly={Boolean(blockedReason)}
+                      onDirtyChange={setPrescriptionDirty}
+                      onSnapshotChange={handleSnapshotChange}
+                    />
                   </div>
-                </div>
 
-                <div className="ca-workspace__right">
-                  <PrescriptionSection
-                    appointmentId={context.appointmentId}
-                    reloadKey={prescriptionReloadKey}
-                    readOnly={Boolean(blockedReason)}
-                    onDirtyChange={setPrescriptionDirty}
-                    onSnapshotChange={handleSnapshotChange}
-                  />
-
-                  {/* TODO(sprint-4): reemplazar con módulo de Insumos utilizados (HU-43/44) */}
-                  <AttentionCard
-                    id="ca-supplies-title"
-                    tone="mint"
-                    title="Insumos utilizados"
-                    count={0}
-                    headerRight={<span className="ca-soon-tag">Próximamente</span>}
-                    icon={
-                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z" />
-                        <path d="M3.5 8 12 12.5 20.5 8M12 12.5v8" />
-                      </svg>
-                    }
-                  >
-                    <button type="button" className="ca-addtile ca-addtile--mint" disabled>
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                        <path d="M12 5v14M5 12h14" />
-                      </svg>
-                      Agregar insumo
-                    </button>
-                  </AttentionCard>
-                </div>
-              </div>
-
-              <AttentionActionDock
-                mode="active"
-                consultationReady={consultationReady}
-                prescriptionSaved={Boolean(prescriptionSnapshot?.hasSavedPrescription)}
-                prescriptionDirty={prescriptionDirty}
-                saving={saving}
-                blocked={Boolean(blockedReason)}
-                onCancel={requestLeave}
-                onSave={requestSave}
-              />
-            </>
-          )}
+                  {/* TODO(sprint-4): reemplazar con los módulos de Procedimientos, Insumos y Archivos */}
+                  <AttentionExtras tab={extrasTab} onTabChange={setExtrasTab} />
+                </>
+              )}
+            </div>
+          </div>
 
           <FinishAttentionDialog
             open={confirmFinishOpen}

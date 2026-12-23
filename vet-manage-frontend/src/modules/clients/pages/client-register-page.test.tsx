@@ -24,7 +24,7 @@ const registeredClient: RegisteredClient = {
   lastName: 'López',
   email: 'maria@clinica.com',
   phoneCountryCode: '+593',
-  phone: '0991234567',
+  phone: '991234567',
   address: 'Av. Amazonas 123',
   status: 'ACTIVE',
   roles: [{ name: 'client', displayName: 'Cliente' }],
@@ -51,7 +51,7 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/Nombres/), 'María');
   await user.type(screen.getByLabelText(/Apellidos/), 'López');
   await user.type(screen.getByLabelText(/Correo electrónico/), 'maria@clinica.com');
-  await user.type(screen.getByLabelText(/Teléfono/), '0991234567');
+  await user.type(screen.getByLabelText(/Teléfono/), '991234567');
   await user.type(screen.getByLabelText(/Dirección/), 'Av. Amazonas 123');
 }
 
@@ -85,6 +85,15 @@ describe('ClientRegisterPage', () => {
     expect(screen.getByLabelText(/Teléfono/)).toHaveValue('0991234567');
   });
 
+  it('con +593 quita el 0 inicial del teléfono al salir del campo', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(screen.getByLabelText(/Teléfono/), '0985001169');
+    await user.tab();
+    expect(screen.getByLabelText(/Teléfono/)).toHaveValue('985001169');
+  });
+
   it('resalta todos los obligatorios vacíos con el mensaje de la HU', async () => {
     const user = userEvent.setup();
     renderPage();
@@ -98,7 +107,7 @@ describe('ClientRegisterPage', () => {
     expect(clientsApi.register).not.toHaveBeenCalled();
   });
 
-  it.each(['099123', '09912'])('resalta el teléfono inválido %s y muestra el mensaje de la HU', async (phone) => {
+  it.each(['99123', '99912'])('resalta el teléfono inválido %s y muestra el mensaje de la HU', async (phone) => {
     const user = userEvent.setup();
     renderPage();
 
@@ -161,7 +170,7 @@ describe('ClientRegisterPage', () => {
         lastName: 'López',
         email: 'maria@clinica.com',
         phoneCountryCode: '+57',
-        phone: '0991234567',
+        phone: '991234567',
         address: 'Av. Amazonas 123',
         roles: ['client'],
       }),

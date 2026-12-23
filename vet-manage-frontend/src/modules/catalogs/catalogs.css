@@ -585,6 +585,13 @@
   font-size: 13px;
 }
 
+.cat-item__end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
 .cat-item--empty {
   justify-content: center;
   color: #5F6B7A;

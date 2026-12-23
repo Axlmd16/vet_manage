@@ -36,6 +36,7 @@ export function ProceduresPage() {
   const canDeactivateProcedure = hasPermission('procedures:deactivate');
   const canReadTypes = hasPermission('procedure-types:read');
   const canCreateType = hasPermission('procedure-types:create');
+  const canUpdateType = hasPermission('procedure-types:update');
   const canToggleTypeStatus = hasPermission('procedure-types:inactivate');
 
   const [procedures, setProcedures] = useState<ClinicalProcedure[]>([]);
@@ -144,6 +145,21 @@ export function ProceduresPage() {
     setTypes((current) => [...current, created].sort((a, b) => a.name.localeCompare(b.name, 'es')));
     showToast('Tipo de procedimiento registrado exitosamente', 'success');
     return created;
+  };
+
+  const handleUpdateType = async (id: string, draft: { name: string; description?: string }) => {
+    const updated = await procedureTypesApi.update(id, draft);
+    setTypes((current) =>
+      current.map((type) => (type.id === id ? updated : type)).sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    );
+    setProcedures((current) =>
+      current.map((procedure) =>
+        procedure.procedureTypeId === id
+          ? { ...procedure, procedureType: { ...procedure.procedureType, name: updated.name } }
+          : procedure,
+      ),
+    );
+    showToast('Tipo de procedimiento actualizado exitosamente', 'success');
   };
 
   const handleRegisterProcedure = async (draft: RegisterClinicalProcedureDraft) => {
@@ -508,8 +524,10 @@ export function ProceduresPage() {
         types={types}
         procedureCountByType={procedureCountByType}
         canCreate={canCreateType}
+        canUpdate={canUpdateType}
         canToggleStatus={canToggleTypeStatus}
         onCreateType={handleCreateType}
+        onUpdateType={handleUpdateType}
         onRequestToggle={(type) => setConfirmTarget({ kind: 'type', item: type })}
       />
 

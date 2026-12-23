@@ -24,6 +24,9 @@ export const procedureTypesApi = {
   register(draft: RegisterProcedureTypeDraft) {
     return postJson<ProcedureType, RegisterProcedureTypeDraft>('/procedure-types', draft);
   },
+  update(id: string, draft: RegisterProcedureTypeDraft) {
+    return patchJson<ProcedureType, RegisterProcedureTypeDraft>(`/procedure-types/${id}`, draft);
+  },
   changeStatus(id: string, isActive: boolean) {
     return patchJson<ProcedureType, { isActive: boolean }>(`/procedure-types/${id}/status`, { isActive });
   },

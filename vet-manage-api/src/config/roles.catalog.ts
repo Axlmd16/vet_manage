@@ -28,7 +28,7 @@ const preventiveCare: PermissionKey[] = [
 ];
 
 const procedureCatalog: PermissionKey[] = [
-  'procedure-types:create', 'procedure-types:read', 'procedure-types:inactivate',
+  'procedure-types:create', 'procedure-types:read', 'procedure-types:update', 'procedure-types:inactivate',
   'procedures:create', 'procedures:read', 'procedures:deactivate',
 ];
 

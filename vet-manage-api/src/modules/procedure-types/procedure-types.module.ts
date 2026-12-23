@@ -6,10 +6,16 @@ import { ProcedureTypesController } from './routes/procedure-types.controller.js
 import { ProcedureTypesRepository } from './repositories/procedure-types.repository.js';
 import { ChangeProcedureTypeStatusService } from './services/change-procedure-type-status.service.js';
 import { RegisterProcedureTypeService } from './services/register-procedure-type.service.js';
+import { UpdateProcedureTypeService } from './services/update-procedure-type.service.js';
 
 @Module({
   imports: [PrismaModule, AuditModule, IdentityModule],
   controllers: [ProcedureTypesController],
-  providers: [ProcedureTypesRepository, RegisterProcedureTypeService, ChangeProcedureTypeStatusService],
+  providers: [
+    ProcedureTypesRepository,
+    RegisterProcedureTypeService,
+    UpdateProcedureTypeService,
+    ChangeProcedureTypeStatusService,
+  ],
 })
 export class ProcedureTypesModule {}

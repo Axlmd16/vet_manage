@@ -5,15 +5,18 @@ import { RequirePermissions } from '../../identity/decorators/require-permission
 import type { AuthenticatedRequest } from '../../identity/types/authenticated-request.js';
 import { ChangeProcedureTypeStatusDto } from '../dtos/change-procedure-type-status.dto.js';
 import { RegisterProcedureTypeDto } from '../dtos/register-procedure-type.dto.js';
+import { UpdateProcedureTypeDto } from '../dtos/update-procedure-type.dto.js';
 import { ProcedureTypesRepository } from '../repositories/procedure-types.repository.js';
 import { ChangeProcedureTypeStatusService } from '../services/change-procedure-type-status.service.js';
 import { RegisterProcedureTypeService } from '../services/register-procedure-type.service.js';
+import { UpdateProcedureTypeService } from '../services/update-procedure-type.service.js';
 
 @Controller('procedure-types')
 export class ProcedureTypesController {
   constructor(
     private readonly procedureTypesRepository: ProcedureTypesRepository,
     private readonly registerProcedureTypeService: RegisterProcedureTypeService,
+    private readonly updateProcedureTypeService: UpdateProcedureTypeService,
     private readonly changeProcedureTypeStatusService: ChangeProcedureTypeStatusService,
   ) {}
 
@@ -36,6 +39,18 @@ export class ProcedureTypesController {
     if (!request.user) throw ApiException.unauthorized();
     const created = await this.registerProcedureTypeService.execute(dto, request.user.id);
     return success(created, 'Tipo de procedimiento registrado exitosamente', HttpStatus.CREATED);
+  }
+
+  @Patch(':id')
+  @RequirePermissions('procedure-types:update')
+  async updateProcedureType(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateProcedureTypeDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    if (!request.user) throw ApiException.unauthorized();
+    const updated = await this.updateProcedureTypeService.execute(id, dto, request.user.id);
+    return success(updated, 'Tipo de procedimiento actualizado exitosamente');
   }
 
   @Patch(':id/status')

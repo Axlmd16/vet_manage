@@ -12,6 +12,8 @@ export type ClientWithPerson = {
   deactivatedAt: Date | null;
   deactivationReason: string | null;
   deactivatedBy: { person: { firstName: string; lastName: string } } | null;
+  // Nombres de las mascotas activas; solo se carga en el listado.
+  patients?: { name: string }[];
   person: {
     identificationType: IdentificationType;
     identification: string;
@@ -111,6 +113,7 @@ export class ClientsRepository {
         where,
         include: {
           deactivatedBy: { select: { person: { select: { firstName: true, lastName: true } } } },
+          patients: { where: { status: 'ACTIVE' }, select: { name: true }, orderBy: { name: 'asc' } },
           person: {
             include: {
               user: {

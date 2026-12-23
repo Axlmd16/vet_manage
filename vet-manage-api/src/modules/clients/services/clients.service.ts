@@ -68,6 +68,7 @@ export class ClientsService {
       address: client.person.address,
       status: client.status,
       roles: [...roles.values()].sort((a, b) => a.displayName.localeCompare(b.displayName, 'es')),
+      ...(client.patients ? { petNames: client.patients.map((patient) => patient.name) } : {}),
       createdAt: client.createdAt.toISOString(),
       deactivatedAt: client.deactivatedAt?.toISOString() ?? null,
       deactivationReason: client.deactivationReason,

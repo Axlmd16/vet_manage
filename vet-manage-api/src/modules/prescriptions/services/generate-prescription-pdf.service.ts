@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { readFile } from 'node:fs/promises';
 import { ApiException } from '../../../common/errors/api-exception.js';
+import { normalizeClientPhone } from '../../identity/services/client-rules.js';
 import { PrescriptionRepository, type AppointmentPrescriptionPdf } from '../repositories/prescription.repository.js';
 import { appointmentNotFound, assertAppointmentId } from './appointment-id.js';
 import { renderPrescriptionPdf, type PrescriptionPdfData } from './prescription-pdf.js';
@@ -90,7 +91,9 @@ export class GeneratePrescriptionPdfService {
     const patient = appointment.paciente;
     const person = patient.client.person;
     const branch = appointment.sala?.sucursal;
-    const phone = [person?.phoneCountryCode, person?.phone].filter(Boolean).join(' ');
+    const phone = [person?.phoneCountryCode, person?.phone && normalizeClientPhone(person.phoneCountryCode, person.phone)]
+      .filter(Boolean)
+      .join(' ');
 
     return {
       appointmentNumber: appointment.numero,

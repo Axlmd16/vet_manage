@@ -117,7 +117,7 @@ describe('ProcedureTypesController status change (HU-38)', () => {
     const changeStatusService = {
       execute: vi.fn(async () => ({ message: PROCEDURE_TYPE_STATUS_MESSAGES.inactivated, procedureType })),
     };
-    const instance = new ProcedureTypesController({} as never, {} as never, changeStatusService as never);
+    const instance = new ProcedureTypesController({} as never, {} as never, {} as never, changeStatusService as never);
     return { instance, changeStatusService };
   }
 
