@@ -30,7 +30,7 @@ describe('validateClientContact (HU-01 y HU-02)', () => {
       lastName: 'López',
       email: 'mlopez@correo.com',
       phoneCountryCode: '+593',
-      phone: '0991234567',
+      phone: '991234567',
       address: 'Av. Principal 123',
     });
   });
@@ -58,11 +58,11 @@ describe('validateClientContact (HU-01 y HU-02)', () => {
     expect(error).toMatchObject({ message: 'Por favor, ingrese un correo electrónico válido', code: 'CLIENT_INVALID_EMAIL', errors: ['email'] });
   });
 
-  it.each([['0991234'], ['0991234567'], ['099123456789'], ['3001234567']])('acepta el teléfono de 7 a 12 dígitos %s', (phone) => {
+  it.each([['9912345'], ['991234567'], ['991234567890'], ['3001234567']])('acepta el teléfono de 7 a 12 dígitos %s', (phone) => {
     expect(validateClientContact(valid({ phone })).phone).toBe(phone);
   });
 
-  it.each([['099123'], ['0991234567890'], ['099222222a'], ['099-222-2222'], ['+593991234567']])(
+  it.each([['99123'], ['9912345678901'], ['099222222a'], ['099-222-2222'], ['+593991234567']])(
     'rechaza el teléfono %s',
     (phone) => {
       const error = rejection(() => validateClientContact(valid({ phone })));
@@ -70,6 +70,12 @@ describe('validateClientContact (HU-01 y HU-02)', () => {
       expect(error).toMatchObject({ message: 'Por favor, ingrese un teléfono de contacto válido', code: 'CLIENT_INVALID_PHONE', errors: ['phone'] });
     },
   );
+
+  it('con +593 guarda el número sin el 0 inicial, y con otro país lo deja como llegó', () => {
+    expect(validateClientContact(valid({ phone: '0985001169' })).phone).toBe('985001169');
+    expect(validateClientContact(valid({ phone: '985001169' })).phone).toBe('985001169');
+    expect(validateClientContact(valid({ phoneCountryCode: '+39', phone: '0612345678' })).phone).toBe('0612345678');
+  });
 
   it.each([['+1'], ['+34'], ['+593']])('acepta el código de país %s', (phoneCountryCode) => {
     expect(validateClientContact(valid({ phoneCountryCode })).phoneCountryCode).toBe(phoneCountryCode);

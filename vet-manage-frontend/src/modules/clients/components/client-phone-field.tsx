@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { PHONE_MAX, sanitizePhone, sanitizePhoneCode } from '../form-rules';
+import { normalizePhoneNumber, PHONE_MAX, sanitizePhone, sanitizePhoneCode } from '../form-rules';
 
 type ClientPhoneFieldProps = {
   code: string;
@@ -12,6 +12,7 @@ type ClientPhoneFieldProps = {
 };
 
 // Teléfono del cliente (HU-01 y HU-02): código de país editable (por defecto +593, Ecuador) y número de 7 a 12 dígitos.
+// Con +593 el número va sin el 0 inicial (0991234567 se escribe 991234567).
 export function ClientPhoneField({
   code,
   number,
@@ -49,14 +50,19 @@ export function ClientPhoneField({
           inputMode="numeric"
           value={number}
           maxLength={PHONE_MAX}
-          placeholder="0991234567"
+          placeholder="991234567"
           autoComplete="off"
           disabled={disabled}
           aria-invalid={Boolean(numberError)}
           onChange={(event) => onNumberChange(sanitizePhone(event.target.value))}
+          onBlur={() => onNumberChange(normalizePhoneNumber(code, number))}
         />
       </div>
-      {error && <small className="vm-field__error">{error}</small>}
+      {error ? (
+        <small className="vm-field__error">{error}</small>
+      ) : (
+        code === '+593' && <small className="vm-field__hint">Sin el 0 inicial: 0991234567 se escribe 991234567</small>
+      )}
     </div>
   );
 }

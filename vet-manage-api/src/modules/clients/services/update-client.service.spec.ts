@@ -16,7 +16,7 @@ const person = (categories: Category[] = ['CLIENT']) => ({
   lastName: 'Pérez',
   email: 'cperez@correo.com',
   phoneCountryCode: '+593',
-  phone: '0991111111',
+  phone: '991111111',
   address: 'Av. Amazonas 123',
   user: { userRoles: categories.map((category) => ({ role: { category } })) },
 });
@@ -28,7 +28,7 @@ const input = (overrides: Record<string, unknown> = {}) => ({
   lastName: 'Pérez',
   email: 'cperez@correo.com',
   phoneCountryCode: '+593',
-  phone: '0991111111',
+  phone: '991111111',
   address: 'Av. Amazonas 123',
   ...overrides,
 });
@@ -65,9 +65,9 @@ describe('UpdateClientService', () => {
   });
 
   it('guarda solo el campo cambiado y devuelve el cliente actualizado', async () => {
-    const result = await ctx.service.update(CLIENT_ID, input({ phone: '0992222222' }), 'actor-1');
+    const result = await ctx.service.update(CLIENT_ID, input({ phone: '992222222' }), 'actor-1');
 
-    expect(ctx.tx.person.update).toHaveBeenCalledWith({ where: { id: PERSON_ID }, data: { phone: '0992222222' } });
+    expect(ctx.tx.person.update).toHaveBeenCalledWith({ where: { id: PERSON_ID }, data: { phone: '992222222' } });
     expect(result).toEqual({
       message: CLIENT_UPDATE_MESSAGES.updated,
       client: {
@@ -78,7 +78,7 @@ describe('UpdateClientService', () => {
         lastName: 'Pérez',
         email: 'cperez@correo.com',
         phoneCountryCode: '+593',
-        phone: '0992222222',
+        phone: '992222222',
         address: 'Av. Amazonas 123',
         status: 'ACTIVE',
       },
@@ -93,7 +93,7 @@ describe('UpdateClientService', () => {
       action: 'Actualizar',
       module: 'Clientes',
       affectedRecord: '1710034065 - Carlos Pérez',
-      previousValue: { phoneCountryCode: '+593', phone: '0991111111', address: 'Av. Amazonas 123' },
+      previousValue: { phoneCountryCode: '+593', phone: '991111111', address: 'Av. Amazonas 123' },
       newValue: { phoneCountryCode: '+57', phone: '3001234567', address: 'Calle 10' },
     });
   });
@@ -112,9 +112,9 @@ describe('UpdateClientService', () => {
   });
 
   it('ignora el tipo y el número de identificación enviados', async () => {
-    await ctx.service.update(CLIENT_ID, { ...input({ phone: '0992222222' }), identificationType: 'RUC', identification: '1790011674001' }, 'actor-1');
+    await ctx.service.update(CLIENT_ID, { ...input({ phone: '992222222' }), identificationType: 'RUC', identification: '1790011674001' }, 'actor-1');
 
-    expect(ctx.tx.person.update).toHaveBeenCalledWith({ where: { id: PERSON_ID }, data: { phone: '0992222222' } });
+    expect(ctx.tx.person.update).toHaveBeenCalledWith({ where: { id: PERSON_ID }, data: { phone: '992222222' } });
   });
 
   it('actualiza un cliente inactivo y conserva su estado', async () => {
@@ -126,9 +126,9 @@ describe('UpdateClientService', () => {
   });
 
   it('ignora la cédula enviada', async () => {
-    await ctx.service.update(CLIENT_ID, input({ identification: '0102030405', phone: '0992222222' }), 'actor-1');
+    await ctx.service.update(CLIENT_ID, input({ identification: '0102030405', phone: '992222222' }), 'actor-1');
 
-    expect(ctx.tx.person.update).toHaveBeenCalledWith({ where: { id: PERSON_ID }, data: { phone: '0992222222' } });
+    expect(ctx.tx.person.update).toHaveBeenCalledWith({ where: { id: PERSON_ID }, data: { phone: '992222222' } });
   });
 
   it('responde éxito sin escribir ni auditar cuando nada cambia', async () => {
@@ -159,7 +159,7 @@ describe('UpdateClientService', () => {
   it('rechaza un cliente dado de baja', async () => {
     ctx = build(record('DEACTIVATED'));
 
-    const error = await rejection(ctx.service.update(CLIENT_ID, input({ phone: '0992222222' }), 'actor-1'));
+    const error = await rejection(ctx.service.update(CLIENT_ID, input({ phone: '992222222' }), 'actor-1'));
 
     expect(error).toMatchObject({ statusCode: 409, code: 'CLIENT_DEACTIVATED', message: CLIENT_UPDATE_MESSAGES.deactivated });
     expect(ctx.tx.person.update).not.toHaveBeenCalled();
@@ -190,9 +190,9 @@ describe('UpdateClientService', () => {
   it('cambia el teléfono de un cliente del personal si conserva su correo', async () => {
     ctx = build(record('ACTIVE', ['CLIENT', 'STAFF']));
 
-    const result = await ctx.service.update(CLIENT_ID, input({ phone: '0992222222' }), 'actor-1');
+    const result = await ctx.service.update(CLIENT_ID, input({ phone: '992222222' }), 'actor-1');
 
-    expect(result.client.phone).toBe('0992222222');
+    expect(result.client.phone).toBe('992222222');
   });
 
   it('cambia el correo de un cliente sin cuenta del personal', async () => {

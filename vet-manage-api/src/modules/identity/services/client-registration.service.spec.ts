@@ -14,7 +14,7 @@ const valid = {
   lastName: 'López',
   email: 'MLopez@Vetmanage.com ',
   phoneCountryCode: '+593',
-  phone: '0991234567',
+  phone: '991234567',
   address: 'Av. Principal 123',
 };
 
@@ -91,7 +91,7 @@ describe('ClientRegistrationService', () => {
           lastName: 'López',
           email: 'mlopez@vetmanage.com',
           phoneCountryCode: '+593',
-          phone: '0991234567',
+          phone: '991234567',
           address: 'Av. Principal 123',
         },
       });
@@ -430,7 +430,7 @@ describe('ClientRegistrationService', () => {
       ['correo', { email: 'ana@' }, 'CLIENT_INVALID_EMAIL', ['email']],
       ['teléfono alfabético', { phone: '12ab' }, 'CLIENT_INVALID_PHONE', ['phone']],
       ['teléfono de 6 dígitos', { phone: '099123' }, 'CLIENT_INVALID_PHONE', ['phone']],
-      ['teléfono de 13 dígitos', { phone: '0991234567890' }, 'CLIENT_INVALID_PHONE', ['phone']],
+      ['teléfono de 13 dígitos', { phone: '9912345678901' }, 'CLIENT_INVALID_PHONE', ['phone']],
       ['teléfono con símbolos', { phone: '099-123-4567' }, 'CLIENT_INVALID_PHONE', ['phone']],
       ['código de país sin "+"', { phoneCountryCode: '593' }, 'CLIENT_INVALID_PHONE', ['phoneCountryCode']],
       ['código de país de 4 dígitos', { phoneCountryCode: '+5933' }, 'CLIENT_INVALID_PHONE', ['phoneCountryCode']],
@@ -452,7 +452,7 @@ describe('ClientRegistrationService', () => {
       expect(ctx.prisma.$transaction).not.toHaveBeenCalled();
     });
 
-    it.each(['0999999', '0999999999', '099999999999'])('acepta un teléfono de 7 a 12 dígitos: %s', async (phone) => {
+    it.each(['9999999', '999999999', '999999999999'])('acepta un teléfono de 7 a 12 dígitos: %s', async (phone) => {
       await ctx.service.register({ ...valid, phone }, 'admin-1');
 
       expect(ctx.tx.person.create.mock.calls[0][0].data.phone).toBe(phone);

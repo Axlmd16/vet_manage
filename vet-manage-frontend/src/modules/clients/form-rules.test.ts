@@ -3,7 +3,7 @@ import { ApiError } from '../../infrastructure/api/http-client';
 import {
   ADDRESS_REQUIRED, buildClientInput, buildClientUpdateInput, describeApiError, formatPhone, INVALID_ADDRESS, INVALID_EMAIL,
   INVALID_IDENTIFICATION, INVALID_NAME, INVALID_PHONE, INVALID_RUC, isEmailLocked, isValidRuc, MAIL_FAILED, MISSING_FIELDS,
-  registrationOutcome, sanitizePhone, sanitizePhoneCode, toEditForm, validateClientUpdate, validateRegistration,
+  normalizePhoneNumber, registrationOutcome, sanitizePhone, sanitizePhoneCode, toEditForm, validateClientUpdate, validateRegistration,
 } from './form-rules';
 import type { Form } from './form-rules';
 
@@ -14,7 +14,7 @@ const valid: Form = {
   lastName: 'López',
   email: 'maria@clinica.com',
   phoneCountryCode: '+593',
-  phone: '0991234567',
+  phone: '991234567',
   address: 'Av. Amazonas 123',
 };
 
@@ -58,7 +58,7 @@ describe('validateRegistration (HU-01)', () => {
     expect(validateRegistration({ ...valid, email: 'ana@clinica' }).errors.email).toBe(INVALID_EMAIL);
   });
 
-  it.each(['099123', '0991234567890', '12ab'])('rechaza el teléfono %s (escenario 9)', (phone) => {
+  it.each(['99123', '9912345678901', '12ab'])('rechaza el teléfono %s (escenario 9)', (phone) => {
     expect(validateRegistration({ ...valid, phone }).errors.phone).toBe(INVALID_PHONE);
   });
 
@@ -66,7 +66,7 @@ describe('validateRegistration (HU-01)', () => {
     expect(validateRegistration({ ...valid, phoneCountryCode }).errors).toEqual({ phoneCountryCode: INVALID_PHONE });
   });
 
-  it.each([['+593', '0991234'], ['+1', '2025550123'], ['+57', '300123456789']])('acepta %s %s', (phoneCountryCode, phone) => {
+  it.each([['+593', '9912345'], ['+1', '2025550123'], ['+57', '300123456789']])('acepta %s %s', (phoneCountryCode, phone) => {
     expect(validateRegistration({ ...valid, phoneCountryCode, phone }).errors).toEqual({});
   });
 
@@ -88,6 +88,14 @@ describe('isValidRuc', () => {
   it.each(['171003406500', '1710034065000', '5010034065001', '1770011674001'])('rechaza %s', (ruc) => expect(isValidRuc(ruc)).toBe(false));
 });
 
+describe('normalizePhoneNumber', () => {
+  it('quita el 0 inicial solo con el código de Ecuador', () => {
+    expect(normalizePhoneNumber('+593', '0985001169')).toBe('985001169');
+    expect(normalizePhoneNumber('+593', '985001169')).toBe('985001169');
+    expect(normalizePhoneNumber('+39', '0612345678')).toBe('0612345678');
+  });
+});
+
 describe('buildClientInput', () => {
   it('recorta los datos y envía tipo, código de país, dirección y el rol cliente', () => {
     expect(buildClientInput({ ...valid, phone: ' 0991234567 ', address: ' Av. Amazonas 123 ' })).toEqual({
@@ -97,7 +105,7 @@ describe('buildClientInput', () => {
       lastName: 'López',
       email: 'maria@clinica.com',
       phoneCountryCode: '+593',
-      phone: '0991234567',
+      phone: '991234567',
       address: 'Av. Amazonas 123',
       roles: ['client'],
     });
@@ -200,7 +208,10 @@ describe('buildClientUpdateInput, toEditForm y formatPhone', () => {
   });
 
   it('muestra el teléfono con su código de país (HU-06)', () => {
-    expect(formatPhone({ phoneCountryCode: '+593', phone: '0991234567' })).toBe('+593 0991234567');
+    expect(formatPhone({ phoneCountryCode: '+593', phone: '985001169' })).toBe('+593 98 500 1169');
+    expect(formatPhone({ phoneCountryCode: '+593', phone: '22456789' })).toBe('+593 2 245 6789');
+    expect(formatPhone({ phoneCountryCode: '+593', phone: '0985001169' })).toBe('+593 98 500 1169');
+    expect(formatPhone({ phoneCountryCode: '+57', phone: '3001234567' })).toBe('+57 3001234567');
     expect(formatPhone({ phoneCountryCode: null, phone: '0991234567' })).toBe('0991234567');
     expect(formatPhone({ phoneCountryCode: '+593', phone: null })).toBe('—');
   });

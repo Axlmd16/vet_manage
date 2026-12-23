@@ -77,6 +77,12 @@ export type ClientIdentification = { identificationType: IdentificationType; ide
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
+// En formato internacional el 0 inicial del número nacional se omite: +593 0991234567 se guarda como +593 991234567.
+// Solo se aplica con el código de Ecuador; en otros países el 0 inicial depende de su plan de numeración.
+export function normalizeClientPhone(phoneCountryCode: string | null | undefined, phone: string): string {
+  return phoneCountryCode === DEFAULT_PHONE_COUNTRY_CODE ? phone.replace(/^0/, '') : phone;
+}
+
 // Datos de contacto del cliente (HU-01 y HU-02): todos obligatorios. Normaliza (sin espacios, correo en
 // minúsculas) y valida; lanza ApiException con los campos rechazados.
 export function validateClientContact(input: ClientContactInput): ClientContact {
@@ -84,7 +90,7 @@ export function validateClientContact(input: ClientContactInput): ClientContact 
   const lastName = text(input.lastName);
   const email = text(input.email).toLowerCase();
   const phoneCountryCode = text(input.phoneCountryCode);
-  const phone = text(input.phone);
+  const phone = normalizeClientPhone(phoneCountryCode, text(input.phone));
   const address = text(input.address);
 
   const missing = [

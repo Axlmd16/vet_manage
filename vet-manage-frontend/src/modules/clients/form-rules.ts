@@ -39,10 +39,23 @@ export function sanitizePhoneCode(value: string): string {
   return `+${value.replace(/\D/g, '')}`.slice(0, 4);
 }
 
-// Teléfono para mostrar en la ficha: código de país y número.
+// En formato internacional el 0 inicial del número nacional se omite: +593 0991234567 se guarda como +593 991234567.
+// Solo se aplica con el código de Ecuador; en otros países el 0 inicial depende de su plan de numeración.
+export function normalizePhoneNumber(code: string | null | undefined, number: string): string {
+  return code === DEFAULT_PHONE_CODE ? number.replace(/^0/, '') : number;
+}
+
+// Teléfono para mostrar: código de país y número; en Ecuador agrupado (+593 98 500 1169 o +593 2 245 6789).
+// Tolera registros antiguos guardados con el 0 inicial.
 export function formatPhone(client: Pick<ClientListItem, 'phoneCountryCode' | 'phone'>): string {
   if (!client.phone) return '—';
-  return client.phoneCountryCode ? `${client.phoneCountryCode} ${client.phone}` : client.phone;
+  if (!client.phoneCountryCode) return client.phone;
+  const number = normalizePhoneNumber(client.phoneCountryCode, client.phone);
+  if (client.phoneCountryCode === DEFAULT_PHONE_CODE && /^\d+$/.test(number)) {
+    if (number.length === 9) return `${client.phoneCountryCode} ${number.slice(0, 2)} ${number.slice(2, 5)} ${number.slice(5)}`;
+    if (number.length === 8) return `${client.phoneCountryCode} ${number.slice(0, 1)} ${number.slice(1, 4)} ${number.slice(4)}`;
+  }
+  return `${client.phoneCountryCode} ${number}`;
 }
 
 // RUC ecuatoriano: 13 dígitos, provincia válida, establecimiento distinto de 000. Persona natural (tercer
@@ -99,7 +112,7 @@ function validateContact(form: EditForm, errors: FieldErrors, alsoMissing: boole
   if (!errors.lastName && outOfRange(form.lastName.trim())) errors.lastName = INVALID_NAME;
   if (!errors.email && !EMAIL_PATTERN.test(form.email.trim())) errors.email = INVALID_EMAIL;
   if (!errors.phoneCountryCode && !PHONE_CODE_PATTERN.test(form.phoneCountryCode.trim())) errors.phoneCountryCode = INVALID_PHONE;
-  if (!errors.phone && !PHONE_PATTERN.test(form.phone.trim())) errors.phone = INVALID_PHONE;
+  if (!errors.phone && !PHONE_PATTERN.test(normalizePhoneNumber(form.phoneCountryCode.trim(), form.phone.trim()))) errors.phone = INVALID_PHONE;
 
   const messages = Object.values(errors).filter(Boolean) as string[];
   return { errors, missing, message: missing ? MISSING_FIELDS : messages[0] ?? null };
@@ -131,7 +144,7 @@ export function buildClientUpdateInput(form: EditForm): UpdateClientInput {
     lastName: form.lastName.trim(),
     email: form.email.trim(),
     phoneCountryCode: form.phoneCountryCode.trim(),
-    phone: form.phone.trim(),
+    phone: normalizePhoneNumber(form.phoneCountryCode.trim(), form.phone.trim()),
     address: form.address.trim(),
   };
 }
@@ -144,7 +157,7 @@ export function toEditForm(
     lastName: client.lastName,
     email: client.email,
     phoneCountryCode: client.phoneCountryCode ?? DEFAULT_PHONE_CODE,
-    phone: client.phone ?? '',
+    phone: normalizePhoneNumber(client.phoneCountryCode ?? DEFAULT_PHONE_CODE, client.phone ?? ''),
     address: client.address ?? '',
   };
 }
@@ -163,7 +176,7 @@ export function buildClientInput(form: Form): RegisterClientInput {
     lastName: form.lastName.trim(),
     email: form.email.trim(),
     phoneCountryCode: form.phoneCountryCode.trim(),
-    phone: form.phone.trim(),
+    phone: normalizePhoneNumber(form.phoneCountryCode.trim(), form.phone.trim()),
     address: form.address.trim(),
     roles: [CLIENT_ROLE],
   };
